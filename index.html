@@ -1,1310 +1,2442 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <title>MarbleDraw PRO • Corrida de Bolinhas</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#111">
-  
-  <!-- Fontes e Ícones -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
-  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Marble Draw - Corrida e sorteio interativo de bolinhas com física em tempo real." />
+  <title>Marble Draw — Sorteio na Corrida</title>
+
+  <!-- Compatibilidade PWA com os arquivos existentes do repositório GitHub / Play Store -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
   <style>
-    :root {
-      --bg-dark: #0a0a16;
-      --card-bg: rgba(16, 16, 36, 0.95);
-      --neon-gold: #ffd700;
-      --neon-blue: #00f0ff;
-      --neon-pink: #ff007f;
-      --neon-green: #39ff14;
-      --primary: #8a2be2;
-      --text: #ffffff;
-    }
-    
     * {
       box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
-    body {
+    html, body {
       margin: 0;
       padding: 0;
-      background: var(--bg-dark);
-      color: var(--text);
-      font-family: 'Outfit', sans-serif;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      position: relative;
+      background-color: #090d16;
+      color: #f8fafc;
+      user-select: none;
     }
 
-    /* PWA Install e Lock Status no Topo */
-    #top-status-bar {
-      position: absolute;
-      top: 10px;
-      right: 15px;
-      z-index: 1000;
-      display: flex;
-      gap: 10px;
-      pointer-events: auto;
+    /* Scrollbar customizada discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.5);
+      border-radius: 9999px;
     }
 
-    .status-btn {
-      background: rgba(0, 0, 0, 0.6);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 13px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
-      backdrop-filter: blur(5px);
-      transition: all 0.2s ease;
+    /* Botão principal estilo arcade moderno */
+    .btn-race {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 6px 20px -4px rgba(16, 185, 129, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .btn-race:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+    }
+    .btn-race:active {
+      transform: translateY(1px) scale(0.98);
     }
 
-    .status-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
+    .btn-pro-gold {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      box-shadow: 0 6px 20px -4px rgba(245, 158, 11, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .btn-pro-gold:hover {
+      filter: brightness(1.08);
       transform: translateY(-1px);
     }
 
-    .status-btn.pro-active {
-      border-color: var(--neon-gold);
-      color: var(--neon-gold);
-      box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
-    }
-
-    #btn-install-pwa {
-      background: linear-gradient(135deg, #00f0ff, #8a2be2);
-      border: none;
-      display: none;
-    }
-
-    /* Principal Container de Simulação */
-    #game-container {
-      flex: 1;
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    canvas {
+    /* Canvas responsivo ocupando 100% do container do palco */
+    #raceCanvas {
       display: block;
-      background: #050510;
-      max-width: 100%;
-      max-height: 100%;
-      box-shadow: 0 0 30px rgba(0,0,0,0.8);
-    }
-
-    /* Botão Flutuante de Controle de Câmera e Configurações */
-    #controls-overlay {
-      position: absolute;
-      top: 15px;
-      left: 15px;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      pointer-events: auto;
-    }
-
-    .overlay-btn {
-      background: rgba(20, 20, 45, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #fff;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      cursor: pointer;
-      transition: all 0.2s;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-      backdrop-filter: blur(5px);
-    }
-
-    .overlay-btn:hover {
-      transform: scale(1.08);
-      border-color: var(--neon-blue);
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
-    }
-
-    .overlay-btn.active {
-      color: var(--neon-pink);
-      border-color: var(--neon-pink);
-    }
-
-    /* PAINEL LATERAL DE CONFIGURAÇÃO */
-    #sidebar {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 360px;
-      height: 100%;
-      background: var(--card-bg);
-      border-right: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 10px 0 30px rgba(0,0,0,0.5);
-      z-index: 500;
-      transform: translateX(-100%);
-      transition: transform 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
-      display: flex;
-      flex-direction: column;
-      pointer-events: auto;
-      backdrop-filter: blur(10px);
-    }
-
-    #sidebar.open {
-      transform: translateX(0);
-    }
-
-    .sidebar-header {
-      padding: 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .sidebar-header h2 {
-      margin: 0;
-      font-family: 'Fredoka One', cursive;
-      font-size: 20px;
-      background: linear-gradient(45deg, var(--neon-gold), var(--neon-blue));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .sidebar-content {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px;
-      display: flex;
-      flex-direction: flex-col;
-      gap: 15px;
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-group label {
-      font-weight: 600;
-      font-size: 13px;
-      color: rgba(255,255,255,0.7);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .form-group input, .form-group textarea, .form-group select {
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 8px;
-      color: #fff;
-      padding: 10px 12px;
-      font-family: inherit;
-      font-size: 14px;
-      transition: border 0.2s;
-    }
-
-    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
-      outline: none;
-      border-color: var(--neon-blue);
-    }
-
-    /* BADGE PRO NAS CONFIGURAÇÕES */
-    .pro-badge-inline {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      background: linear-gradient(45deg, #ffd700, #ff8c00);
-      color: #000;
-      font-size: 9px;
-      font-weight: 800;
-      padding: 2px 5px;
-      border-radius: 4px;
-      margin-left: auto;
-      text-transform: uppercase;
-    }
-
-    /* MODAL DO PRO E DESBLOQUEIO */
-    .modal {
-      position: absolute;
-      top: 0;
-      left: 0;
       width: 100%;
       height: 100%;
-      background: rgba(0,0,0,0.85);
-      z-index: 1200;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      backdrop-filter: blur(8px);
+      touch-action: none;
     }
 
-    .modal-content {
-      background: radial-gradient(circle at top, #1c153a 0%, #0d0c22 100%);
-      border: 1px solid rgba(255, 215, 0, 0.35);
-      width: 90%;
-      max-width: 460px;
-      border-radius: 24px;
-      padding: 30px;
-      text-align: center;
-      box-shadow: 0 10px 40px rgba(255, 215, 0, 0.15);
-      animation: modalOpen 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
     }
-
-    @keyframes modalOpen {
-      from { transform: scale(0.85); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .modal-crown {
-      font-size: 48px;
-      line-height: 1;
-      margin-bottom: 10px;
-      animation: crownBounce 2s infinite ease-in-out;
-    }
-
-    @keyframes crownBounce {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-8px) rotate(5deg); }
-    }
-
-    .modal h3 {
-      font-family: 'Fredoka One', cursive;
-      font-size: 24px;
-      margin: 10px 0;
-      background: linear-gradient(45deg, #ffd700, #fff2a3, #ff8c00);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .modal p {
-      color: rgba(255,255,255,0.7);
-      font-size: 14px;
-      line-height: 1.5;
-      margin-bottom: 20px;
-    }
-
-    .modal-features {
-      background: rgba(255, 255, 255, 0.04);
-      border-radius: 12px;
-      padding: 15px;
-      text-align: left;
-      margin-bottom: 25px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .feat-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 13.5px;
-      margin-bottom: 8px;
-    }
-
-    .feat-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .feat-item span {
-      color: var(--neon-gold);
-    }
-
-    .btn-action {
-      width: 100%;
-      background: linear-gradient(135deg, var(--neon-gold), #ff8c00);
-      color: #000;
-      border: none;
-      padding: 14px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.35);
-      transition: all 0.2s;
-    }
-
-    .btn-action:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(255, 215, 0, 0.5);
-    }
-
-    .btn-close-modal {
-      background: none;
-      border: none;
-      color: rgba(255,255,255,0.4);
-      margin-top: 15px;
-      font-size: 13px;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    /* BOTÕES DE INICIAR/REINICIAR */
-    #action-tray {
-      position: absolute;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 100;
-      display: flex;
-      gap: 12px;
-      pointer-events: auto;
-    }
-
-    .play-btn {
-      font-family: 'Fredoka One', cursive;
-      background: linear-gradient(135deg, #00f0ff, #8a2be2);
-      border: none;
-      border-radius: 30px;
-      color: #fff;
-      padding: 14px 32px;
-      font-size: 18px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0, 240, 255, 0.3);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    .play-btn:hover {
-      transform: translateY(-3px) scale(1.03);
-      box-shadow: 0 8px 25px rgba(0, 240, 255, 0.5);
-    }
-
-    /* TELA FINAL DE RESULTADOS */
-    #finish-overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(5, 5, 12, 0.85);
-      backdrop-filter: blur(10px);
-      z-index: 900;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      animation: fadeIn 0.4s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; } to { opacity: 1; }
-    }
-
-    .finish-card {
-      background: radial-gradient(circle at top, #161530 0%, #090915 100%);
-      border: 1.5px solid rgba(0, 240, 255, 0.25);
-      border-radius: 28px;
-      width: 90%;
-      max-width: 540px;
-      max-height: 85%;
-      padding: 30px;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 15px 40px rgba(0,0,0,0.7);
-      animation: zoomIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.1);
-    }
-
-    @keyframes zoomIn {
-      from { transform: scale(0.9); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
-    .finish-title {
-      font-family: 'Fredoka One', cursive;
-      font-size: 24px;
-      text-align: center;
-      margin: 0 0 10px 0;
-      background: linear-gradient(45deg, #00f0ff, #ff007f);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .results-group {
-      flex: 1;
-      overflow-y: auto;
-      margin: 15px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding-right: 5px;
-    }
-
-    .finish-tray-box {
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 16px;
-      border: 1px solid rgba(255,255,255,0.06);
-      padding: 15px;
-    }
-
-    .tray-title {
-      font-family: 'Fredoka One', cursive;
-      font-size: 15px;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .tray-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .tag-finish {
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 20px;
-      padding: 4px 10px;
-      font-size: 12.5px;
-      font-weight: 600;
-    }
-
-    .btn-finish-close {
-      background: linear-gradient(135deg, #00f0ff, #8a2be2);
-      color: #fff;
-      font-family: 'Fredoka One', cursive;
-      border: none;
-      padding: 12px 24px;
-      border-radius: 20px;
-      font-size: 15px;
-      cursor: pointer;
-      margin-top: 10px;
+    .animate-pulse-soft {
+      animation: pulseSoft 2.2s infinite ease-in-out;
     }
   </style>
 </head>
-<body>
+<body class="flex flex-col h-[100dvh] w-full bg-slate-950 text-slate-100 overflow-hidden">
 
-  <!-- TOP STATUS BAR (PWA + STATUS PRO) -->
-  <div id="top-status-bar">
-    <button id="btn-install-pwa" class="status-btn">📲 Instalar App</button>
-    <button id="btn-status-pro" class="status-btn" onclick="openProModal()">
-      <span>🔒</span> Modo Grátis (Desbloquear PRO)
-    </button>
-  </div>
-
-  <!-- CONTROL OVERLAY (Botões flutuantes) -->
-  <div id="controls-overlay">
-    <button class="overlay-btn" id="btn-sidebar-toggle" onclick="toggleSidebar()" title="Configurações">⚙️</button>
-    <button class="overlay-btn" id="btn-toggle-cam" onclick="toggleCamMode()" title="Seguir Líder/Visão Geral">🎥</button>
-    <button class="overlay-btn" id="btn-toggle-sound" onclick="toggleSound()" title="Sons">🔊</button>
-    <button class="overlay-btn" id="btn-toggle-music" onclick="toggleMusic()" title="Música">🎵</button>
-  </div>
-
-  <!-- CONTAINER DE JOGO -->
-  <div id="game-container">
-    <canvas id="gameCanvas"></canvas>
-  </div>
-
-  <!-- ACTION TRAY (Botões de jogar) -->
-  <div id="action-tray">
-    <button class="play-btn" id="btn-action-main" onclick="onActionMain()">
-      <span id="btn-action-icon">🚀</span> <span id="btn-action-text">INICIAR CORRIDA</span>
-    </button>
-  </div>
-
-  <!-- PAINEL LATERAL DE CONFIGURAÇÃO (SIDEBAR) -->
-  <div id="sidebar">
-    <div class="sidebar-header">
-      <h2>Painel MarbleDraw</h2>
-      <button class="overlay-btn" onclick="toggleSidebar()" style="width:32px; height:32px; font-size:14px;">✕</button>
-    </div>
-    <div class="sidebar-content">
-      
-      <!-- Lista de Participantes -->
-      <div class="form-group">
-        <label>Nomes (1 por linha)</label>
-        <textarea id="inp-names" rows="8" placeholder="Ex: Alexia Soares&#10;Ezequias Santos&#10;Guilherme Piovezan"></textarea>
-      </div>
-
-      <!-- Configuração de Destino / Cestas -->
-      <div class="form-group">
-        <label>Configuração de Vagas / Destinos</label>
-        <select id="inp-mode" onchange="onModeChange()">
-          <option value="festivo-natal">Vagas Fim de Ano (🎄 24/12 e 🎆 31/12)</option>
-          <option value="podio-completo">Modo Pódio (🏆 1º, 🥈 2º, 🥉 3º)</option>
-          <option value="custom">Destinos Personalizados</option>
-        </select>
-      </div>
-
-      <div id="custom-destinations-block" style="display:none; border-left:2px solid rgba(255,255,255,0.1); padding-left:12px; margin-bottom: 10px;">
-        <div class="form-group">
-          <label>Cesta A - Nome e Vagas</label>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="cesta-a-nome" value="Grupo A" style="flex:1;">
-            <input type="number" id="cesta-a-vagas" value="6" style="width:60px;">
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Cesta B - Nome e Vagas <span class="pro-badge-inline">PRO</span></label>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="cesta-b-nome" value="Grupo B" style="flex:1;">
-            <input type="number" id="cesta-b-vagas" value="7" style="width:60px;">
-          </div>
-        </div>
-        <div class="form-group pro-feature-group">
-          <label>Cesta C - Nome e Vagas <span class="pro-badge-inline">PRO</span></label>
-          <div style="display:flex; gap:6px;">
-            <input type="text" id="cesta-c-nome" value="Grupo C (Adicional)" style="flex:1;">
-            <input type="number" id="cesta-c-vagas" value="0" style="width:60px;">
-          </div>
+  <!-- ==================== CABEÇALHO SUPERIOR ==================== -->
+  <header class="shrink-0 h-14 px-3 sm:px-5 bg-slate-900/90 border-b border-slate-800/80 backdrop-blur-md flex items-center justify-between z-20">
+    <!-- Logo (5 cliques rápidos abre o Gerador de Chaves PRO do Administrador) -->
+    <div id="brandLogoTrigger" class="flex items-center gap-2.5 cursor-pointer select-none" title="Marble Draw">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-indigo-600 p-0.5 shadow-lg shadow-cyan-500/20">
+        <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center text-lg">
+          🔮
         </div>
       </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-black text-base sm:text-lg tracking-tight leading-none bg-gradient-to-r from-white via-slate-100 to-cyan-300 bg-clip-text text-transparent">
+            MARBLE DRAW
+          </h1>
+          <span id="planBadge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+            FREE
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block leading-tight">Corrida &amp; Sorteio Justo em Tempo Real</p>
+      </div>
+    </div>
 
-      <!-- Outros Ajustes (PRO) -->
-      <div class="form-group">
-        <label>Tema Visual <span class="pro-badge-inline">PRO</span></label>
-        <select id="inp-theme">
-          <option value="natal">🎄 Natal Encantado</option>
-          <option value="arcade">🚨 Neon Arcade (Grátis)</option>
-          <option value="gold">🏆 Corporativo Gold</option>
-        </select>
+    <!-- Ações Rápidas do Topo -->
+    <div class="flex items-center gap-2">
+      <!-- Botão Som -->
+      <button id="btnToggleSound" type="button" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-slate-200 transition text-sm" aria-label="Alternar som" title="Som">
+        🔊
+      </button>
+
+      <!-- Botão Configurar no Mobile -->
+      <button id="btnOpenMobileDrawer" type="button" class="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-100 transition">
+        <span>⚙️</span>
+        <span>Opções</span>
+      </button>
+
+      <!-- Botão Seja PRO / Status PRO -->
+      <button id="btnHeaderPro" type="button" class="btn-pro-gold flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-950 tracking-wide">
+        <span>👑</span>
+        <span id="btnHeaderProText">Seja PRO</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== ÁREA PRINCIPAL (SIDEBAR + PALCO DO JOGO) ==================== -->
+  <main class="flex-1 flex overflow-hidden relative">
+
+    <!-- OVERLAY MOBILE PARA O MENU LATERAL -->
+    <div id="drawerBackdrop" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- PAINEL DE CONFIGURAÇÃO (Fixo no Desktop / Gaveta no Mobile) -->
+    <aside id="configSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[88vw] max-w-[380px] lg:w-[370px] shrink-0 bg-slate-900 border-r border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <!-- Cabeçalho Mobile do Drawer -->
+      <div class="lg:hidden flex items-center justify-between px-4 py-3.5 border-b border-slate-800 bg-slate-900">
+        <span class="font-extrabold text-sm text-white flex items-center gap-2">⚙️ Configurar Sorteio</span>
+        <button id="btnCloseMobileDrawer" type="button" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 font-bold flex items-center justify-center">
+          ✕
+        </button>
       </div>
 
-      <div class="form-group">
-        <label>Duração Estimada <span class="pro-badge-inline">PRO</span></label>
-        <select id="inp-duration">
-          <option value="curto">⚡ Rápido (~45s) (Grátis)</option>
-          <option value="medio">⏱️ Padrão (~1m15s)</option>
-          <option value="longo">🌋 Épico (~2m00s)</option>
-        </select>
+      <!-- Conteúdo Rolável das Opções -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-5 select-text">
+
+        <!-- 1. PARTICIPANTES (MÁXIMO 5 NOMES GENÉRICOS INICIAIS, EDITÁVEIS) -->
+        <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="participantsInput" class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
+              <span>👥 Participantes</span>
+            </label>
+            <span id="participantCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
+              5 / 8 (Free)
+            </span>
+          </div>
+
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Digite <strong>um nome por linha</strong>. Você pode editar livremente os nomes abaixo:
+          </p>
+
+          <textarea
+            id="participantsInput"
+            rows="6"
+            spellcheck="false"
+            placeholder="Participante 1&#10;Participante 2&#10;Participante 3"
+            class="w-full rounded-xl bg-slate-900 border border-slate-700/80 focus:border-cyan-500 focus:outline-none px-3 py-2.5 text-sm text-slate-100 placeholder-slate-500 resize-y leading-snug"
+          ></textarea>
+
+          <div class="flex items-center justify-between gap-2">
+            <button id="btnShuffleNames" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+              🔀 Embaralhar
+            </button>
+            <button id="btnResetGenericNames" type="button" class="py-2 px-3 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-xs font-semibold text-slate-300 transition" title="Restaurar 5 nomes genéricos">
+              ↺ Padrão (5)
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. MODELOS DE TRAJETO / PISTA -->
+        <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+              🎢 Modelo de Trajeto
+            </h2>
+            <span class="text-[11px] text-slate-400" id="trackStagesLabel">3 Estágios</span>
+          </div>
+          <div id="trackModelsGrid" class="grid grid-cols-1 gap-2">
+            <!-- Preenchido via JS -->
+          </div>
+        </section>
+
+        <!-- 3. TEMAS VISUAIS (TODOS PADRONIZADOS PARA PÓDIO, NATAL E FIM DE ANO SEM 24/31) -->
+        <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">
+              🎨 Tema Visual
+            </h2>
+            <span class="text-[10px] text-slate-400">Padrão Pódio</span>
+          </div>
+          <div id="themesGrid" class="grid grid-cols-2 gap-2">
+            <!-- Preenchido via JS -->
+          </div>
+        </section>
+
+        <!-- 4. FORMATO DE CHEGADA (PÓDIO PADRÃO SEMPRE ATIVO; CESTAS OPCIONAIS SÓ SE CONFIGURAR) -->
+        <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-purple-400">
+              🏁 Formato de Chegada
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnModePodium" type="button" class="py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <span>🏆</span>
+              <span>Pódio Padrão</span>
+            </button>
+            <button id="btnModeBaskets" type="button" class="py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <span>🧺</span>
+              <span>Cestas</span>
+              <span id="basketsProTag" class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">PRO</span>
+            </button>
+          </div>
+
+          <!-- Painel de Cestas Adicionais (Oculto por padrão! Nunca aparece sem o usuário ativar) -->
+          <div id="customBasketsConfig" class="hidden pt-2 border-t border-slate-800 space-y-2">
+            <p class="text-[11px] text-slate-400">
+              Configure os nomes das cestas personalizadas (uma por linha, de 2 a 6 cestas):
+            </p>
+            <textarea
+              id="basketsInput"
+              rows="3"
+              spellcheck="false"
+              placeholder="Prêmio Principal&#10;Bônus Especial&#10;Tente Outra Vez"
+              class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 focus:outline-none px-3 py-2 text-xs text-slate-100"
+            ></textarea>
+          </div>
+        </section>
+
+        <!-- Rodapé com Privacidade (exigência Play Store) e Acesso Gerador Admin -->
+        <div class="pt-2 pb-4 text-center space-y-1.5 text-[11px] text-slate-500">
+          <div class="flex items-center justify-center gap-3">
+            <a href="privacidade.html" target="_blank" rel="noopener" class="hover:text-slate-300 underline">
+              Política de Privacidade
+            </a>
+            <span>•</span>
+            <button id="btnFooterActivateKey" type="button" class="hover:text-amber-400 underline">
+              Ativar Chave PRO
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-600">Marble Draw v2.0</p>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- ==================== PALCO CENTRAL DO JOGO (CANVAS) ==================== -->
+    <section class="flex-1 flex flex-col relative bg-slate-950 overflow-hidden">
+
+      <!-- BARRA FLUTUANTE NO TOPO DO CANVAS -->
+      <div class="absolute top-3 inset-x-3 z-10 flex items-center justify-between pointer-events-none gap-2">
+        <!-- Seletor de Estágio na Tela Inicial (Mostra 1 estágio por vez com nitidez!) -->
+        <div id="stagePreviewControls" class="pointer-events-auto flex items-center gap-1.5 bg-slate-900/90 border border-slate-700/80 backdrop-blur-md px-2.5 py-1.5 rounded-2xl shadow-lg">
+          <button id="btnPrevStage" type="button" class="w-7 h-7 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center transition" title="Estágio anterior">
+            ▲
+          </button>
+          <span id="stageIndicatorText" class="text-xs font-extrabold text-cyan-300 px-2 whitespace-nowrap">
+            Estágio 1 / 3
+          </span>
+          <button id="btnNextStage" type="button" class="w-7 h-7 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center transition" title="Próximo estágio">
+            ▼
+          </button>
+        </div>
+
+        <!-- Controle de Câmera durante a Corrida (Oculto no Idle) -->
+        <div id="raceCameraControls" class="hidden pointer-events-auto items-center gap-1.5 bg-slate-900/90 border border-slate-700/80 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-lg">
+          <span class="text-[11px] text-slate-400 font-semibold">Câmera:</span>
+          <button id="btnCamLeader" type="button" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+            Líder
+          </button>
+          <button id="btnCamPack" type="button" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">
+            Pelotão
+          </button>
+        </div>
+
+        <!-- Placar Ao Vivo Compacto -->
+        <div id="liveRankingCard" class="pointer-events-auto bg-slate-900/90 border border-slate-700/80 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-lg max-w-[190px] sm:max-w-[230px]">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between gap-2">
+            <span id="liveStatusTitle">Pronto p/ Largada</span>
+            <span id="liveFinishedCount" class="text-emerald-400"></span>
+          </div>
+          <div id="liveTopList" class="mt-0.5 space-y-0.5 text-xs">
+            <!-- Top 3 ao vivo -->
+          </div>
+        </div>
       </div>
 
-      <!-- Configurações Adicionais (PRO) -->
-      <div class="form-group pro-feature-group">
-        <label style="display:flex; align-items:center; gap:5px;">
-          <input type="checkbox" id="inp-hide-counters"> Ocultar vagas / contadores na call <span class="pro-badge-inline">PRO</span>
-        </label>
+      <!-- CONTAINER DO CANVAS -->
+      <div id="canvasContainer" class="flex-1 w-full h-full relative overflow-hidden">
+        <canvas id="raceCanvas"></canvas>
       </div>
 
+      <!-- BARRA INFERIOR DE CONTROLES DO JOGO -->
+      <div class="shrink-0 px-3 sm:px-6 py-3 bg-slate-900/95 border-t border-slate-800/90 backdrop-blur-md flex items-center justify-center gap-2.5 sm:gap-4 z-10">
+        <button id="btnOpenDrawerBottom" type="button" class="lg:hidden py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+          👥 Nomes
+        </button>
+
+        <button id="btnStartRace" type="button" class="btn-race flex-1 max-w-xs py-3.5 px-6 rounded-2xl font-black text-sm sm:text-base text-white tracking-wide flex items-center justify-center gap-2">
+          <span>▶</span>
+          <span>INICIAR SORTEIO</span>
+        </button>
+
+        <button id="btnPauseRace" type="button" class="hidden py-3.5 px-5 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-extrabold text-xs sm:text-sm transition">
+          ⏸ Pausar
+        </button>
+
+        <button id="btnResetRace" type="button" class="py-3.5 px-4 sm:px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition" title="Reiniciar pista">
+          🔄 Reiniciar
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL DE RESULTADO FINAL (PÓDIO / CESTAS) ==================== -->
+  <div id="resultsModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700/90 rounded-3xl shadow-2xl overflow-hidden animate-pulse-soft" style="animation-iteration-count: 1;">
+      <div class="px-6 py-5 bg-gradient-to-r from-emerald-600/20 via-cyan-600/20 to-indigo-600/20 border-b border-slate-800 text-center">
+        <div class="text-3xl mb-1">🏆</div>
+        <h3 id="resultsModalTitle" class="text-xl font-black text-white">Resultado do Pódio</h3>
+        <p id="resultsModalSubtitle" class="text-xs text-slate-400 mt-0.5">Classificação oficial da corrida</p>
+      </div>
+
+      <!-- Visual do Pódio 1º, 2º, 3º -->
+      <div id="podiumVisualBox" class="px-5 pt-6 pb-3 flex items-end justify-center gap-2.5">
+        <!-- Preenchido via JS -->
+      </div>
+
+      <!-- Lista Completa -->
+      <div class="px-5 py-3 max-h-52 overflow-y-auto space-y-1.5" id="fullResultsList">
+        <!-- Preenchido via JS -->
+      </div>
+
+      <div class="p-5 bg-slate-950/60 border-t border-slate-800 flex flex-wrap items-center gap-2.5">
+        <button id="btnCopyResults" type="button" class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
+          📋 Copiar Resultado
+        </button>
+        <button id="btnPlayAgainModal" type="button" class="btn-race flex-1 py-3 px-4 rounded-xl text-xs font-black text-white">
+          🔄 Novo Sorteio
+        </button>
+        <button id="btnCloseResultsModal" type="button" class="w-full py-2 text-xs font-semibold text-slate-400 hover:text-slate-200">
+          Fechar janela
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- MODAL PARA ATIVAÇÃO PRO (COBRANÇA / FREEMIUM) -->
-  <div id="modal-pro" class="modal">
-    <div class="modal-content">
-      <div class="modal-crown">👑</div>
-      <h3>MarbleDraw PRO</h3>
-      <p>Você encontrou um recurso de personalização avançada! Atualize para o PRO para usar em chamadas profissionais de qualquer tamanho.</p>
-      
-      <div class="modal-features">
-        <div class="feat-item"><span>✦</span> Mais de 8 bolinhas (até 60 nomes por vez)</div>
-        <div class="feat-item"><span>✦</span> Customizar tempos de corrida até 2 minutos</div>
-        <div class="feat-item"><span>✦</span> Três temas profissionais (Natal, Arcade e Gold)</div>
-        <div class="feat-item"><span>✦</span> Até 4 cestas ou sorteios em Pódio</div>
-        <div class="feat-item"><span>✦</span> "Modo Call Limpa" sem mostrar limites na tela</div>
+  <!-- ==================== MODAL UPGRADE & ATIVAÇÃO PRO (KIWIFY) ==================== -->
+  <div id="proModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-amber-500/40 rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-6 py-5 bg-gradient-to-br from-amber-500/20 via-amber-600/10 to-slate-900 border-b border-slate-800 flex items-start justify-between">
+        <div>
+          <span class="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1.5">
+            ACESSO VITALÍCIO / PRO
+          </span>
+          <h3 class="text-xl font-black text-white">Desbloqueie o Marble Draw PRO 👑</h3>
+          <p id="proModalReason" class="text-xs text-amber-200/90 mt-1">
+            Libere todos os recursos avançados para sorteios ilimitados!
+          </p>
+        </div>
+        <button id="btnCloseProModal" type="button" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white font-bold flex items-center justify-center shrink-0">
+          ✕
+        </button>
       </div>
 
-      <div class="form-group" style="margin-bottom:20px;">
-        <input type="text" id="inp-license-key" placeholder="Cole sua Chave PRO aqui">
-      </div>
+      <div class="p-6 space-y-4">
+        <ul class="space-y-2 text-xs sm:text-sm text-slate-200">
+          <li class="flex items-center gap-2.5">
+            <span class="text-emerald-400 font-bold">✔</span>
+            <span><strong>Participantes ilimitados</strong> (mais de 8 pessoas por corrida)</span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="text-emerald-400 font-bold">✔</span>
+            <span><strong>Todos os Modelos de Pista</strong> (Mega Maratona 5 estágios, Caos dos Rotores e Funil Extremo)</span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="text-emerald-400 font-bold">✔</span>
+            <span><strong>Todos os Temas Exclusivos</strong> (Neon Cyber, Ouro Imperial e Vulcão)</span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="text-emerald-400 font-bold">✔</span>
+            <span><strong>Cestas Personalizadas</strong> para sorteios de prêmios e grupos</span>
+          </li>
+        </ul>
 
-      <button class="btn-action" onclick="validateLicense()">ATIVAR CHAVE PRO</button>
-      
-      <div style="margin-top: 15px; font-size:12px; color: rgba(255,255,255,0.4);">
-        Não tem uma chave? <a href="#" onclick="alert('Demo: Use a chave DEMO-PRO-2026')" style="color:var(--neon-gold); font-weight:600;">Adquirir licença</a>
-      </div>
+        <!-- Link Oficial Kiwify do Criador -->
+        <a
+          href="https://pay.kiwify.com.br/ymPtZYf"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-pro-gold w-full py-3.5 px-5 rounded-2xl font-black text-sm text-slate-950 flex items-center justify-center gap-2 text-center shadow-lg"
+        >
+          <span>🛒</span>
+          <span>ADQUIRIR CHAVE PRO AGORA</span>
+        </a>
 
-      <button class="btn-close-modal" onclick="closeProModal()">Talvez mais tarde</button>
+        <!-- Campo de Ativação da Chave -->
+        <div class="pt-3 border-t border-slate-800 space-y-2">
+          <label for="proKeyInput" class="block text-xs font-bold text-slate-300">
+            Já possui sua Chave PRO? Ative abaixo:
+          </label>
+          <div class="flex gap-2">
+            <input
+              id="proKeyInput"
+              type="text"
+              placeholder="MDPRO-XXXX-XXXX-XXXX"
+              autocomplete="off"
+              class="flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2.5 text-xs sm:text-sm font-mono uppercase text-white placeholder-slate-600"
+            />
+            <button id="btnActivateProKey" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition shrink-0">
+              Ativar
+            </button>
+          </div>
+          <p id="proKeyFeedback" class="text-xs hidden"></p>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- TELA FINAL DE RESULTADOS -->
-  <div id="finish-overlay">
-    <div class="finish-card">
-      <h2 class="finish-title">🎉 FIM DA CORRIDA!</h2>
-      <div class="results-group" id="finish-results-container">
-        <!-- Renderizado dinamicamente -->
+  <!-- ==================== MODAL SECRETO DO CRIADOR: GERADOR DE CHAVES PRO ==================== -->
+  <div id="adminKeyGenModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-slate-900 border border-cyan-500/40 rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">
+            PAINEL DO CRIADOR
+          </span>
+          <h3 class="text-lg font-black text-white mt-0.5">🔑 Gerador de Chaves PRO</h3>
+        </div>
+        <button id="btnCloseAdminModal" type="button" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white font-bold">
+          ✕
+        </button>
       </div>
-      <button class="btn-finish-close" onclick="closeFinishOverlay()">FECHAR</button>
+
+      <!-- Etapa 1: Senha Admin -->
+      <div id="adminLoginBox" class="p-6 space-y-3">
+        <p class="text-xs text-slate-400">
+          Digite seu PIN Mestre de Administrador para gerar lotes de chaves válidas para venda:
+        </p>
+        <div class="flex gap-2">
+          <input
+            id="adminPinInput"
+            type="password"
+            placeholder="Digite o PIN Mestre"
+            class="flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none px-3.5 py-2.5 text-sm text-white"
+          />
+          <button id="btnUnlockAdmin" type="button" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold text-xs">
+            Entrar
+          </button>
+        </div>
+        <p id="adminPinError" class="text-xs text-rose-400 hidden">PIN incorreto.</p>
+      </div>
+
+      <!-- Etapa 2: Gerador Desbloqueado -->
+      <div id="adminGeneratorBox" class="hidden p-6 space-y-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="keyBatchSize" class="text-xs font-bold text-slate-300">Quantidade de chaves:</label>
+          <select id="keyBatchSize" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-bold text-white">
+            <option value="1">1 Chave única</option>
+            <option value="10">10 Chaves</option>
+            <option value="50" selected>50 Chaves (Lote Kiwify)</option>
+            <option value="100">100 Chaves</option>
+          </select>
+          <button id="btnGenerateBatch" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition">
+            ⚡ Gerar Chaves
+          </button>
+        </div>
+
+        <textarea
+          id="generatedKeysOutput"
+          rows="7"
+          readonly
+          placeholder="Clique em 'Gerar Chaves' para criar códigos MDPRO-XXXX-XXXX-XXXX prontos para enviar aos compradores..."
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 font-mono text-xs text-emerald-300 focus:outline-none"
+        ></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="btnCopyGeneratedKeys" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold text-xs transition">
+            📋 Copiar Todas as Chaves
+          </button>
+          <button id="btnToggleTestProAdmin" type="button" class="py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition">
+            Alternar Free/PRO neste aparelho
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
+  <!-- ==================== TOAST DE AVISO RÁPIDO (SEM ALERT/CONFIRM) ==================== -->
+  <div id="toastNotification" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toastInner" class="px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-slate-700 text-xs font-bold text-white shadow-2xl backdrop-blur-md">
+      Aviso
+    </div>
+  </div>
+
+  <!-- ==================== LÓGICA COMPLETA DO JOGO ==================== -->
   <script>
-    // -------------------------------------------------------------------------
-    // LICENÇA E FREEMIUM (SEGURANÇA SHA-256)
-    // -------------------------------------------------------------------------
-    let isPRO = false;
-    
-    // Hash SHA-256 da chave de demonstração "DEMO-PRO-2026"
-    // Caso use chaves pagas, pode verificar contra esse hash offline ou online
-    const HASH_DEMO_PRO = "0ec1ef960b784a9ec0f1bc8f89e223bdf27448d3c3dbe3b3815b3e6bf3986a7d"; 
+    (function () {
+      'use strict';
 
-    async function sha256(str) {
-      const buf = new TextEncoder().encode(str);
-      const hash = await crypto.subtle.digest('SHA-256', buf);
-      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
+      /* =========================================================================
+       * 1. CONFIGURAÇÕES DE MONETIZAÇÃO, SEGURANÇA DE CHAVES E LIMITES FREE/PRO
+       * =========================================================================
+       * DICA PARA O CRIADOR:
+       * Antes de subir para o GitHub, você pode alterar `ADMIN_MASTER_PIN` e
+       * `LICENSE_SECRET_SALT` para valores exclusivos seus.
+       */
+      const KIWIFY_CHECKOUT_URL = 'https://pay.kiwify.com.br/ymPtZYf';
+      const ADMIN_MASTER_PIN = '2026#PRO';
+      const LICENSE_SECRET_SALT = 'MARBLEDRAW_OTAVIO_KIWIFY_V2_9941';
+      const FREE_MAX_PARTICIPANTS = 8;
 
-    async function validateLicense() {
-      const key = document.getElementById('inp-license-key').value.trim();
-      const hash = await sha256(key);
-      
-      // Chave DEMO-PRO-2026 ou qualquer outra definida pelo servidor/lógica
-      if (key === "DEMO-PRO-2026" || hash === HASH_DEMO_PRO) {
-        localStorage.setItem('license_key_active', key);
-        isPRO = true;
-        updateProStatusUI();
-        closeProModal();
-        alert("🎉 MarbleDraw PRO ativado com sucesso!");
-      } else {
-        alert("⚠️ Chave inválida ou incorreta. Verifique e tente novamente.");
+      // Limpa chaves antigas legadas do localStorage para garantir que nenhum nome real antigo reapareça
+      try {
+        const legacyKeys = ['players', 'names', 'participants', 'marbledraw_names', 'marble_players', 'baskets'];
+        legacyKeys.forEach((k) => localStorage.removeItem(k));
+      } catch (e) {
+        // Ignora caso storage esteja restrito
       }
-    }
 
-    function updateProStatusUI() {
-      const btn = document.getElementById('btn-status-pro');
-      if (isPRO) {
-        btn.innerHTML = "👑 MarbleDraw PRO Ativado";
-        btn.classList.add('pro-active');
-      } else {
-        btn.innerHTML = "🔒 Modo Grátis (Desbloquear PRO)";
-        btn.classList.remove('pro-active');
+      const STORAGE_KEYS = {
+        PRO_LICENSE: 'mdraw_v2_pro_license',
+        PARTICIPANTS: 'mdraw_v2_participants',
+        THEME: 'mdraw_v2_theme',
+        TRACK: 'mdraw_v2_track'
+      };
+
+      // Exatamente 5 nomes genéricos iniciais editáveis pelo usuário
+      const DEFAULT_GENERIC_NAMES = [
+        'Participante 1',
+        'Participante 2',
+        'Participante 3',
+        'Participante 4',
+        'Participante 5'
+      ];
+
+      /* =========================================================================
+       * 2. ALGORITMO DE GERAÇÃO E VALIDAÇÃO DE CHAVES PRO (100% CUSTO ZERO / OFFLINE)
+       * Formato das chaves: MDPRO-XXXX-XXXX-CCCC (onde CCCC é assinatura verificável)
+       * ========================================================================= */
+      const KEY_CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Sem 0/O/1/I para evitar erros de digitação
+
+      function computeSignatureBlock(blockA, blockB) {
+        const raw = blockA + '-' + blockB + '::' + LICENSE_SECRET_SALT;
+        let h1 = 0x811c9dc5;
+        let h2 = 0x01000193;
+        for (let i = 0; i < raw.length; i++) {
+          const c = raw.charCodeAt(i);
+          h1 ^= c;
+          h1 = Math.imul(h1, 0x01000193) >>> 0;
+          h2 ^= (c + i * 17);
+          h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+        }
+        const c0 = KEY_CHARSET[(h1 >>> 2) & 31];
+        const c1 = KEY_CHARSET[(h1 >>> 11) & 31];
+        const c2 = KEY_CHARSET[(h2 >>> 5) & 31];
+        const c3 = KEY_CHARSET[((h1 ^ h2) >>> 15) & 31];
+        return c0 + c1 + c2 + c3;
       }
-    }
 
-    function checkProLimit() {
-      if (isPRO) return true;
-      
-      const namesList = getNamesList();
-      const needsPRO = namesList.length > 8 ||
-                       document.getElementById('inp-theme').value !== 'arcade' ||
-                       document.getElementById('inp-duration').value !== 'curto' ||
-                       document.getElementById('inp-mode').value === 'custom';
-                       
-      if (needsPRO) {
-        openProModal();
+      function generateSingleProKey() {
+        let blockA = '';
+        let blockB = '';
+        for (let i = 0; i < 4; i++) {
+          blockA += KEY_CHARSET[Math.floor(Math.random() * KEY_CHARSET.length)];
+          blockB += KEY_CHARSET[Math.floor(Math.random() * KEY_CHARSET.length)];
+        }
+        if (blockA === blockB) {
+          blockB = KEY_CHARSET[(KEY_CHARSET.indexOf(blockB[0]) + 7) % 32] + blockB.slice(1);
+        }
+        const sig = computeSignatureBlock(blockA, blockB);
+        return `MDPRO-${blockA}-${blockB}-${sig}`;
+      }
+
+      function validateProKey(inputKey) {
+        if (!inputKey || typeof inputKey !== 'string') return false;
+        const normalized = inputKey.trim().toUpperCase();
+        const match = normalized.match(/^MDPRO-([A-Z2-9]{4})-([A-Z2-9]{4})-([A-Z2-9]{4})$/);
+        if (!match) return false;
+        const [, blockA, blockB, providedSig] = match;
+        if (blockA === blockB) return false;
+        const expectedSig = computeSignatureBlock(blockA, blockB);
+        return providedSig === expectedSig;
+      }
+
+      /* =========================================================================
+       * 3. TEMAS VISUAIS (TODOS PADRONIZADOS PARA PÓDIO — SEM 24/31 EM NENHUM LUGAR)
+       * ========================================================================= */
+      const THEMES = {
+        classic: {
+          id: 'classic',
+          name: 'Clássico Arena',
+          icon: '🏟️',
+          isPro: false,
+          bgOuter: '#080d1a',
+          bgTrackTop: '#0f172a',
+          bgTrackBottom: '#1e293b',
+          wallColor: '#38bdf8',
+          pegColor: '#94a3b8',
+          bumperColor: '#38bdf8',
+          rotorColor: '#f59e0b',
+          rampColor: '#475569',
+          accentText: '#38bdf8',
+          snowParticles: false
+        },
+        holiday: {
+          id: 'holiday',
+          name: 'Natal e Fim de Ano',
+          icon: '🎄',
+          isPro: false, // Liberado no Free para fácil uso e padronizado 100% em formato de Pódio!
+          bgOuter: '#071a12',
+          bgTrackTop: '#0b291c',
+          bgTrackBottom: '#2a0e17',
+          wallColor: '#facc15',
+          pegColor: '#fde047',
+          bumperColor: '#ef4444',
+          rotorColor: '#22c55e',
+          rampColor: '#15803d',
+          accentText: '#fde047',
+          snowParticles: true
+        },
+        neon: {
+          id: 'neon',
+          name: 'Neon Cyber',
+          icon: '⚡',
+          isPro: true,
+          bgOuter: '#070412',
+          bgTrackTop: '#120826',
+          bgTrackBottom: '#09192b',
+          wallColor: '#e879f9',
+          pegColor: '#22d3ee',
+          bumperColor: '#f43f5e',
+          rotorColor: '#a855f7',
+          rampColor: '#6366f1',
+          accentText: '#e879f9',
+          snowParticles: false
+        },
+        gold: {
+          id: 'gold',
+          name: 'Ouro Imperial',
+          icon: '👑',
+          isPro: true,
+          bgOuter: '#120e05',
+          bgTrackTop: '#1c1608',
+          bgTrackBottom: '#291d09',
+          wallColor: '#fbbf24',
+          pegColor: '#fde68a',
+          bumperColor: '#f59e0b',
+          rotorColor: '#eab308',
+          rampColor: '#b45309',
+          accentText: '#fbbf24',
+          snowParticles: false
+        }
+      };
+
+      /* =========================================================================
+       * 4. MODELOS DE TRAJETO (DIVIDIDOS EM ESTÁGIOS EXATOS DE 600x800 UNIDADES)
+       * Na tela inicial (IDLE), a câmera enquadra EXATAMENTE 1 estágio (600x800),
+       * deixando tudo grande, nítido e bonito. Na corrida, a câmera segue a ação!
+       * ========================================================================= */
+      const WORLD_W = 600;
+      const STAGE_H = 800;
+
+      const TRACK_MODELS = {
+        classic3: {
+          id: 'classic3',
+          name: 'Arena Clássica',
+          desc: 'Pinos Plinko, Moinhos Duplos e Funil Final',
+          stagesCount: 3,
+          isPro: false,
+          stages: ['plinko_start', 'twin_rotors', 'funnel_finish']
+        },
+        zigzag3: {
+          id: 'zigzag3',
+          name: 'Desafio Zigue-Zague',
+          desc: 'Rampas Alternadas, Bumpers e Sprint',
+          stagesCount: 3,
+          isPro: false,
+          stages: ['zigzag_start', 'bumper_arena', 'funnel_finish']
+        },
+        marathon5: {
+          id: 'marathon5',
+          name: 'Mega Maratona',
+          desc: '5 Estágios completos de pura emoção',
+          stagesCount: 5,
+          isPro: true,
+          stages: ['plinko_start', 'zigzag_mid', 'twin_rotors', 'bumper_arena', 'funnel_finish']
+        },
+        chaos4: {
+          id: 'chaos4',
+          name: 'Caos dos Rotores',
+          desc: '4 Estágios com hélices giratórias e rebatedores',
+          stagesCount: 4,
+          isPro: true,
+          stages: ['zigzag_start', 'triple_rotors', 'bumper_arena', 'funnel_finish']
+        }
+      };
+
+      /* =========================================================================
+       * 5. ESTADO GLOBAL DA APLICAÇÃO
+       * ========================================================================= */
+      const state = {
+        isPro: false,
+        soundEnabled: true,
+        selectedThemeId: 'classic',
+        selectedTrackId: 'classic3',
+        finishMode: 'podium', // SEMPRE 'podium' por padrão! 'baskets' só se o usuário configurar.
+        customBaskets: ['Prêmio 1', 'Prêmio 2', 'Prêmio 3'],
+
+        gameState: 'IDLE', // 'IDLE' | 'RACING' | 'PAUSED' | 'FINISHED'
+        previewStageIndex: 0, // Estágio exibido na tela inicial (0 = Estágio 1)
+        cameraMode: 'leader', // 'leader' | 'pack'
+        camY: STAGE_H / 2,
+        targetCamY: STAGE_H / 2,
+
+        marbles: [],
+        finishedOrder: [],
+        obstacles: {
+          segments: [],
+          pegs: [],
+          bumpers: [],
+          rotors: [],
+          baskets: []
+        },
+        gateOpen: false,
+        particles: [],
+        ambientFlakes: [],
+        raceStartTime: 0,
+        lastFrameTime: 0
+      };
+
+      /* =========================================================================
+       * 6. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API — ZERO ARQUIVOS EXTERNOS)
+       * ========================================================================= */
+      let audioCtx = null;
+      let lastSoundTimestamp = 0;
+
+      function ensureAudio() {
+        if (!state.soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration = 0.07, type = 'sine', volume = 0.08) {
+        if (!state.soundEnabled) return;
+        const nowMs = performance.now();
+        if (nowMs - lastSoundTimestamp < 24) return; // Evita saturação sonora
+        lastSoundTimestamp = nowMs;
+
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(volume, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch (e) {
+          // Ignora falha de áudio silenciosamente
+        }
+      }
+
+      function playStartFanfare() {
+        if (!state.soundEnabled) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          setTimeout(() => playTone(f, 0.13, 'triangle', 0.12), idx * 70);
+        });
+      }
+
+      function playFinishFanfare() {
+        if (!state.soundEnabled) return;
+        [587.33, 739.99, 880, 1174.66].forEach((f, idx) => {
+          setTimeout(() => playTone(f, 0.22, 'triangle', 0.15), idx * 95);
+        });
+      }
+
+      /* =========================================================================
+       * 7. CONSTRUÇÃO GEOMÉTRICA DOS ESTÁGIOS DA PISTA
+       * ========================================================================= */
+      const MARBLE_PALETTE = [
+        '#38bdf8', '#f43f5e', '#10b981', '#f59e0b', '#a855f7',
+        '#ec4899', '#22d3ee', '#84cc16', '#fb7185', '#60a5fa',
+        '#facc15', '#34d399'
+      ];
+
+      function getCleanParticipantList() {
+        const rawText = document.getElementById('participantsInput').value || '';
+        let names = rawText
+          .split('\n')
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0);
+
+        if (names.length === 0) {
+          names = [...DEFAULT_GENERIC_NAMES];
+        }
+
+        if (!state.isPro && names.length > FREE_MAX_PARTICIPANTS) {
+          names = names.slice(0, FREE_MAX_PARTICIPANTS);
+        } else if (names.length > 100) {
+          names = names.slice(0, 100);
+        }
+        return names;
+      }
+
+      function getCleanBasketsList() {
+        const raw = document.getElementById('basketsInput').value || '';
+        let list = raw
+          .split('\n')
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0);
+        if (list.length < 2) {
+          list = ['Cesta A', 'Cesta B'];
+        }
+        return list.slice(0, 6);
+      }
+
+      function buildWorld() {
+        const track = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
+        const stages = track.stages;
+        const totalH = stages.length * STAGE_H;
+
+        const segments = [];
+        const pegs = [];
+        const bumpers = [];
+        const rotors = [];
+        const baskets = [];
+
+        const WALL_LEFT = 36;
+        const WALL_RIGHT = WORLD_W - 36;
+
+        // Paredes externas contínuas ao longo de todos os estágios
+        segments.push({ x1: WALL_LEFT, y1: 30, x2: WALL_LEFT, y2: totalH - 35, isWall: true });
+        segments.push({ x1: WALL_RIGHT, y1: 30, x2: WALL_RIGHT, y2: totalH - 35, isWall: true });
+        // Teto e Piso
+        segments.push({ x1: WALL_LEFT, y1: 30, x2: WALL_RIGHT, y2: 30, isWall: true });
+        segments.push({ x1: WALL_LEFT, y1: totalH - 35, x2: WALL_RIGHT, y2: totalH - 35, isWall: true });
+
+        // Constrói cada estágio individualmente dentro de sua janela [y0, y0 + 800]
+        stages.forEach((stageType, idx) => {
+          const y0 = idx * STAGE_H;
+
+          if (stageType === 'plinko_start') {
+            // Funil superior suave da área de largada (y0 + 30 até y0 + 210)
+            segments.push({ x1: WALL_LEFT, y1: y0 + 150, x2: 120, y2: y0 + 215 });
+            segments.push({ x1: WALL_RIGHT, y1: y0 + 150, x2: WORLD_W - 120, y2: y0 + 215 });
+
+            // Matriz de Pinos Plinko bem espaçados no Estágio 1
+            const rows = 6;
+            for (let r = 0; r < rows; r++) {
+              const py = y0 + 290 + r * 76;
+              const cols = r % 2 === 0 ? 6 : 5;
+              const spacing = 82;
+              const startX = WORLD_W / 2 - ((cols - 1) * spacing) / 2;
+              for (let c = 0; c < cols; c++) {
+                pegs.push({ x: startX + c * spacing, y: py, r: 9 });
+              }
+              // Defletores laterais nas linhas ímpares para evitar queda reta junto à parede
+              if (r % 2 === 1) {
+                segments.push({ x1: WALL_LEFT, y1: py - 24, x2: WALL_LEFT + 44, y2: py + 12 });
+                segments.push({ x1: WALL_RIGHT, y1: py - 24, x2: WALL_RIGHT - 44, y2: py + 12 });
+              }
+            }
+          } else if (stageType === 'zigzag_start') {
+            // Largada com rampas alternadas em zigue-zague
+            segments.push({ x1: WALL_LEFT, y1: y0 + 150, x2: 115, y2: y0 + 215 });
+            segments.push({ x1: WALL_RIGHT, y1: y0 + 150, x2: WORLD_W - 115, y2: y0 + 215 });
+
+            segments.push({ x1: WALL_LEFT, y1: y0 + 280, x2: 410, y2: y0 + 365 });
+            pegs.push({ x: 465, y: y0 + 380, r: 11 });
+
+            segments.push({ x1: WALL_RIGHT, y1: y0 + 445, x2: 190, y2: y0 + 530 });
+            pegs.push({ x: 135, y: y0 + 545, r: 11 });
+
+            segments.push({ x1: WALL_LEFT, y1: y0 + 610, x2: 390, y2: y0 + 695 });
+            bumpers.push({ x: 475, y: y0 + 715, r: 22, flash: 0 });
+          } else if (stageType === 'zigzag_mid') {
+            segments.push({ x1: WALL_LEFT, y1: y0 + 90, x2: 400, y2: y0 + 185 });
+            bumpers.push({ x: 485, y: y0 + 200, r: 20, flash: 0 });
+
+            segments.push({ x1: WALL_RIGHT, y1: y0 + 290, x2: 200, y2: y0 + 385 });
+            bumpers.push({ x: 115, y: y0 + 400, r: 20, flash: 0 });
+
+            segments.push({ x1: WALL_LEFT, y1: y0 + 495, x2: 395, y2: y0 + 590 });
+            rotors.push({ x: 300, y: y0 + 700, halfLen: 85, angle: 0, speed: 2.1 });
+          } else if (stageType === 'twin_rotors') {
+            // Estágio de Moinhos Duplos + Pinos Guia
+            segments.push({ x1: WALL_LEFT, y1: y0 + 80, x2: 135, y2: y0 + 150 });
+            segments.push({ x1: WALL_RIGHT, y1: y0 + 80, x2: WORLD_W - 135, y2: y0 + 150 });
+
+            rotors.push({ x: 205, y: y0 + 260, halfLen: 78, angle: 0.3, speed: 2.2 });
+            rotors.push({ x: 395, y: y0 + 260, halfLen: 78, angle: 1.1, speed: -2.2 });
+
+            bumpers.push({ x: 300, y: y0 + 410, r: 26, flash: 0 });
+            bumpers.push({ x: 135, y: y0 + 430, r: 20, flash: 0 });
+            bumpers.push({ x: 465, y: y0 + 430, r: 20, flash: 0 });
+
+            rotors.push({ x: 300, y: y0 + 590, halfLen: 105, angle: 0.7, speed: 1.85 });
+
+            for (let c = 0; c < 5; c++) {
+              pegs.push({ x: 120 + c * 90, y: y0 + 725, r: 9 });
+            }
+          } else if (stageType === 'triple_rotors') {
+            rotors.push({ x: 300, y: y0 + 170, halfLen: 100, angle: 0, speed: -2.5 });
+            rotors.push({ x: 185, y: y0 + 390, halfLen: 82, angle: 0.9, speed: 2.6 });
+            rotors.push({ x: 415, y: y0 + 390, halfLen: 82, angle: 0.2, speed: -2.6 });
+            rotors.push({ x: 300, y: y0 + 610, halfLen: 105, angle: 1.4, speed: 2.3 });
+            segments.push({ x1: WALL_LEFT, y1: y0 + 490, x2: 120, y2: y0 + 545 });
+            segments.push({ x1: WALL_RIGHT, y1: y0 + 490, x2: WORLD_W - 120, y2: y0 + 545 });
+          } else if (stageType === 'bumper_arena') {
+            // Arena estilo Pinball com Bumpers Elásticos
+            const layout = [
+              { x: 200, y: y0 + 140, r: 24 },
+              { x: 400, y: y0 + 140, r: 24 },
+              { x: 300, y: y0 + 265, r: 28 },
+              { x: 135, y: y0 + 370, r: 22 },
+              { x: 465, y: y0 + 370, r: 22 },
+              { x: 230, y: y0 + 495, r: 25 },
+              { x: 370, y: y0 + 495, r: 25 },
+              { x: 300, y: y0 + 635, r: 26 }
+            ];
+            layout.forEach((b) => bumpers.push({ ...b, flash: 0 }));
+
+            segments.push({ x1: WALL_LEFT, y1: y0 + 210, x2: 95, y2: y0 + 255 });
+            segments.push({ x1: WALL_RIGHT, y1: y0 + 210, x2: WORLD_W - 95, y2: y0 + 255 });
+            segments.push({ x1: WALL_LEFT, y1: y0 + 550, x2: 110, y2: y0 + 605 });
+            segments.push({ x1: WALL_RIGHT, y1: y0 + 550, x2: WORLD_W - 110, y2: y0 + 605 });
+          } else if (stageType === 'funnel_finish') {
+            // Estágio Final: Pinos + Funil de Suspense + Zona de Chegada (Pódio Padrão ou Cestas Opcionais)
+            for (let r = 0; r < 3; r++) {
+              const py = y0 + 115 + r * 72;
+              const cols = r % 2 === 0 ? 5 : 4;
+              const startX = WORLD_W / 2 - ((cols - 1) * 86) / 2;
+              for (let c = 0; c < cols; c++) {
+                pegs.push({ x: startX + c * 86, y: py, r: 9 });
+              }
+            }
+
+            rotors.push({ x: 300, y: y0 + 355, halfLen: 76, angle: 0.4, speed: 2.0 });
+
+            if (state.finishMode === 'baskets' && state.isPro) {
+              // Modo Cestas Personalizadas (configuradas pelo usuário PRO)
+              const labels = getCleanBasketsList();
+              state.customBaskets = labels;
+              const count = labels.length;
+              const usableW = WALL_RIGHT - WALL_LEFT;
+              const basketW = usableW / count;
+              const dividerTopY = y0 + 605;
+              const dividerBottomY = totalH - 35;
+
+              // Pinos espalhadores antes das cestas
+              for (let i = 0; i < count + 2; i++) {
+                pegs.push({
+                  x: WALL_LEFT + 45 + (i * (usableW - 90)) / (count + 1),
+                  y: y0 + 510,
+                  r: 9
+                });
+              }
+
+              for (let i = 0; i < count; i++) {
+                const bx1 = WALL_LEFT + i * basketW;
+                const bx2 = bx1 + basketW;
+                if (i > 0) {
+                  segments.push({ x1: bx1, y1: dividerTopY, x2: bx1, y2: dividerBottomY });
+                  pegs.push({ x: bx1, y: dividerTopY, r: 6 });
+                }
+                baskets.push({
+                  index: i,
+                  label: labels[i],
+                  x1: bx1,
+                  x2: bx2,
+                  triggerY: y0 + 685
+                });
+              }
+            } else {
+              // MODO PADRÃO UNIVERSAL DE TODOS OS TEMAS: FORMATO DE PÓDIO (1º, 2º, 3º)
+              // Grande funil dramático direcionando para a linha oficial do Pódio
+              segments.push({ x1: WALL_LEFT, y1: y0 + 445, x2: 232, y2: y0 + 615 });
+              segments.push({ x1: WALL_RIGHT, y1: y0 + 445, x2: 368, y2: y0 + 615 });
+              // Corredor de chegada central
+              segments.push({ x1: 232, y1: y0 + 615, x2: 232, y2: totalH - 35 });
+              segments.push({ x1: 368, y1: y0 + 615, x2: 368, y2: totalH - 35 });
+            }
+          }
+        });
+
+        state.obstacles = { segments, pegs, bumpers, rotors, baskets };
+        spawnMarbles();
+      }
+
+      function spawnMarbles() {
+        const names = getCleanParticipantList();
+        const count = names.length;
+        const radius = count > 30 ? 10 : count > 15 ? 12 : 14;
+
+        const marbles = [];
+        const cols = Math.min(8, Math.max(4, Math.ceil(Math.sqrt(count * 1.5))));
+        const spacingX = Math.min(44, 340 / cols);
+        const spacingY = radius * 2.35;
+
+        names.forEach((name, idx) => {
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          const rowCols = Math.min(cols, count - row * cols);
+          const startX = WORLD_W / 2 - ((rowCols - 1) * spacingX) / 2;
+          const jitter = (Math.random() - 0.5) * 4;
+
+          marbles.push({
+            id: idx,
+            name,
+            x: startX + col * spacingX + jitter,
+            y: 145 - row * spacingY,
+            vx: (Math.random() - 0.5) * 25,
+            vy: 0,
+            r: radius,
+            color: MARBLE_PALETTE[idx % MARBLE_PALETTE.length],
+            finished: false,
+            finishRank: null,
+            finishBasket: null,
+            finishTimeMs: 0,
+            stuckTimer: 0
+          });
+        });
+
+        state.marbles = marbles;
+        state.finishedOrder = [];
+        state.gateOpen = false;
+        updateLiveLeaderboardUI();
+      }
+
+      /* =========================================================================
+       * 8. MOTOR DE FÍSICA 2D SUB-STEPPED (COLISÕES PRECISAS E ANTI-TRAVAMENTO)
+       * ========================================================================= */
+      function resolveCircleSegment(m, x1, y1, x2, y2, restitution = 0.55, extraTangentialVx = 0, extraTangentialVy = 0) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return false;
+
+        let t = ((m.x - x1) * dx + (m.y - y1) * dy) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+
+        const closestX = x1 + t * dx;
+        const closestY = y1 + t * dy;
+        const distX = m.x - closestX;
+        const distY = m.y - closestY;
+        const distSq = distX * distX + distY * distY;
+
+        if (distSq < m.r * m.r && distSq > 1e-9) {
+          const dist = Math.sqrt(distSq);
+          const nx = distX / dist;
+          const ny = distY / dist;
+          const overlap = m.r - dist;
+
+          m.x += nx * overlap;
+          m.y += ny * overlap;
+
+          const relVx = m.vx - extraTangentialVx;
+          const relVy = m.vy - extraTangentialVy;
+          const vn = relVx * nx + relVy * ny;
+
+          if (vn < 0) {
+            m.vx -= (1 + restitution) * vn * nx;
+            m.vy -= (1 + restitution) * vn * ny;
+            // Leve transferência de movimento do rotor/superfície
+            m.vx += extraTangentialVx * 0.25;
+            m.vy += extraTangentialVy * 0.25;
+          }
+          return true;
+        }
         return false;
       }
-      return true;
-    }
 
-    function openProModal() {
-      document.getElementById('modal-pro').style.display = 'flex';
-    }
-    
-    function closeProModal() {
-      document.getElementById('modal-pro').style.display = 'none';
-    }
+      function stepPhysics(dt) {
+        const track = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
+        const totalH = track.stages.length * STAGE_H;
+        const finishLineY = totalH - 115;
 
-    // -------------------------------------------------------------------------
-    // SISTEMA DE ÁUDIO WEB AUDIO API (Sem dependência de arquivo de som)
-    // -------------------------------------------------------------------------
-    let soundEnabled = true;
-    let musicEnabled = false;
-    let audioCtx = null;
-    let musicInterval = null;
+        const SUBSTEPS = 4;
+        const subDt = dt / SUBSTEPS;
+        const GRAVITY = 540; // px/s²
 
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      const btn = document.getElementById('btn-toggle-sound');
-      btn.innerHTML = soundEnabled ? "🔊" : "🔇";
-      btn.classList.toggle('active', !soundEnabled);
-    }
+        for (let step = 0; step < SUBSTEPS; step++) {
+          // Atualiza ângulo dos moinhos giratórios
+          state.obstacles.rotors.forEach((rot) => {
+            rot.angle += rot.speed * subDt;
+          });
 
-    function toggleMusic() {
-      musicEnabled = !musicEnabled;
-      const btn = document.getElementById('btn-toggle-music');
-      btn.innerHTML = musicEnabled ? "🎵" : "🔇";
-      btn.classList.toggle('active', musicEnabled);
-      
-      if (musicEnabled && isRunning) {
-        startMusic();
-      } else {
-        stopMusic();
-      }
-    }
+          // Integração de movimento de cada bolinha
+          for (let i = 0; i < state.marbles.length; i++) {
+            const m = state.marbles[i];
+            if (m.finished) {
+              // Bolinhas que já cruzaram a linha desaceleram suavemente no fundo
+              m.vx *= 0.92;
+              m.vy = Math.min(m.vy + GRAVITY * subDt * 0.4, 90);
+              m.x += m.vx * subDt;
+              m.y = Math.min(totalH - 35 - m.r, m.y + m.vy * subDt);
+              continue;
+            }
 
-    function initAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-    }
+            m.vy += GRAVITY * subDt;
+            // Leve resistência do ar para estabilidade
+            m.vx *= 0.9985;
+            m.vy *= 0.999;
 
-    function playSound(type) {
-      if (!soundEnabled || !audioCtx) return;
-      initAudio();
-      const t = audioCtx.currentTime;
-      
-      if (type === 'bounce') {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.frequency.setValueAtTime(150 + Math.random() * 80, t);
-        osc.frequency.exponentialRampToValueAtTime(60, t + 0.08);
-        gain.gain.setValueAtTime(0.06, t);
-        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.08);
-        osc.start();
-        osc.stop(t + 0.08);
-      } else if (type === 'pass') {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.frequency.setValueAtTime(500, t);
-        osc.frequency.setValueAtTime(600, t + 0.05);
-        gain.gain.setValueAtTime(0.03, t);
-        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
-        osc.start();
-        osc.stop(t + 0.1);
-      } else if (type === 'score') {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.frequency.setValueAtTime(330, t);
-        osc.frequency.exponentialRampToValueAtTime(660, t + 0.2);
-        gain.gain.setValueAtTime(0.08, t);
-        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
-        osc.start();
-        osc.stop(t + 0.25);
-      }
-    }
+            m.x += m.vx * subDt;
+            m.y += m.vy * subDt;
 
-    // Gerador de música estilo arcade retro
-    function startMusic() {
-      if (!musicEnabled) return;
-      initAudio();
-      let step = 0;
-      const notes = [130, 0, 164, 130, 146, 0, 164, 196]; // Padrão simples
-      
-      musicInterval = setInterval(() => {
-        if (!musicEnabled || !isRunning) return;
-        const note = notes[step % notes.length];
-        if (note > 0) {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(note, audioCtx.currentTime);
-          gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.25);
+            // Portão de Largada fechado no modo IDLE
+            if (!state.gateOpen) {
+              resolveCircleSegment(m, 95, 195, WORLD_W - 95, 195, 0.3);
+            }
+
+            // Colisão com paredes e rampas
+            for (let s = 0; s < state.obstacles.segments.length; s++) {
+              const seg = state.obstacles.segments[s];
+              resolveCircleSegment(m, seg.x1, seg.y1, seg.x2, seg.y2, 0.52);
+            }
+
+            // Colisão com pinos fixos
+            for (let p = 0; p < state.obstacles.pegs.length; p++) {
+              const peg = state.obstacles.pegs[p];
+              const dx = m.x - peg.x;
+              const dy = m.y - peg.y;
+              const minDist = m.r + peg.r;
+              const dSq = dx * dx + dy * dy;
+              if (dSq < minDist * minDist && dSq > 1e-9) {
+                const d = Math.sqrt(dSq);
+                const nx = dx / d;
+                const ny = dy / d;
+                m.x += nx * (minDist - d);
+                m.y += ny * (minDist - d);
+                const vn = m.vx * nx + m.vy * ny;
+                if (vn < 0) {
+                  m.vx -= 1.62 * vn * nx + (Math.random() - 0.5) * 14;
+                  m.vy -= 1.62 * vn * ny;
+                  if (Math.abs(vn) > 65 && step === 0) {
+                    playTone(440 + ((peg.y % 5) * 70), 0.045, 'sine', 0.045);
+                  }
+                }
+              }
+            }
+
+            // Colisão com bumpers elásticos de impulso
+            for (let b = 0; b < state.obstacles.bumpers.length; b++) {
+              const bmp = state.obstacles.bumpers[b];
+              const dx = m.x - bmp.x;
+              const dy = m.y - bmp.y;
+              const minDist = m.r + bmp.r;
+              const dSq = dx * dx + dy * dy;
+              if (dSq < minDist * minDist && dSq > 1e-9) {
+                const d = Math.sqrt(dSq);
+                const nx = dx / d;
+                const ny = dy / d;
+                m.x += nx * (minDist - d);
+                m.y += ny * (minDist - d);
+                const vn = m.vx * nx + m.vy * ny;
+                if (vn < 0) {
+                  const boost = Math.max(220, -vn * 1.25);
+                  m.vx = nx * boost + (Math.random() - 0.5) * 30;
+                  m.vy = ny * boost;
+                  bmp.flash = 1.0;
+                  if (step === 0) playTone(310, 0.09, 'triangle', 0.09);
+                }
+              }
+            }
+
+            // Colisão com moinhos / rotores giratórios
+            for (let r = 0; r < state.obstacles.rotors.length; r++) {
+              const rot = state.obstacles.rotors[r];
+              const cos = Math.cos(rot.angle);
+              const sin = Math.sin(rot.angle);
+              const x1 = rot.x - cos * rot.halfLen;
+              const y1 = rot.y - sin * rot.halfLen;
+              const x2 = rot.x + cos * rot.halfLen;
+              const y2 = rot.y + sin * rot.halfLen;
+
+              // Velocidade tangencial aproximada no ponto de contato
+              const rx = m.x - rot.x;
+              const ry = m.y - rot.y;
+              const tangVx = -rot.speed * ry;
+              const tangVy = rot.speed * rx;
+
+              resolveCircleSegment(m, x1, y1, x2, y2, 0.65, tangVx, tangVy);
+            }
+
+            // Verificação de Chegada (Pódio ou Cestas)
+            if (state.gateOpen) {
+              if (state.finishMode === 'baskets' && state.isPro && state.obstacles.baskets.length > 0) {
+                for (let k = 0; k < state.obstacles.baskets.length; k++) {
+                  const bsk = state.obstacles.baskets[k];
+                  if (m.y >= bsk.triggerY && m.x >= bsk.x1 && m.x <= bsk.x2) {
+                    registerMarbleFinish(m, bsk.label);
+                    break;
+                  }
+                }
+              } else if (m.y >= finishLineY) {
+                registerMarbleFinish(m, null);
+              }
+            }
+          }
+
+          // Colisão Bolinha vs Bolinha (ultrapassagens reais!)
+          for (let i = 0; i < state.marbles.length; i++) {
+            for (let j = i + 1; j < state.marbles.length; j++) {
+              const a = state.marbles[i];
+              const b = state.marbles[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const minDist = a.r + b.r;
+              const dSq = dx * dx + dy * dy;
+              if (dSq < minDist * minDist && dSq > 1e-9) {
+                const d = Math.sqrt(dSq);
+                const nx = dx / d;
+                const ny = dy / d;
+                const overlap = (minDist - d) * 0.5;
+
+                a.x -= nx * overlap;
+                a.y -= ny * overlap;
+                b.x += nx * overlap;
+                b.y += ny * overlap;
+
+                const dvx = b.vx - a.vx;
+                const dvy = b.vy - a.vy;
+                const vn = dvx * nx + dvy * ny;
+                if (vn < 0) {
+                  const impulse = vn * 0.82;
+                  a.vx += impulse * nx;
+                  a.vy += impulse * ny;
+                  b.vx -= impulse * nx;
+                  b.vy -= impulse * ny;
+                }
+              }
+            }
+          }
         }
-        step++;
-      }, 150);
-    }
 
-    function stopMusic() {
-      if (musicInterval) {
-        clearInterval(musicInterval);
-        musicInterval = null;
-      }
-    }
+        // Sistema anti-travamento durante corrida ativa
+        if (state.gameState === 'RACING' && state.gateOpen) {
+          state.marbles.forEach((m) => {
+            if (m.finished) return;
+            const speed = Math.hypot(m.vx, m.vy);
+            if (speed < 18) {
+              m.stuckTimer += dt;
+              if (m.stuckTimer > 1.1) {
+                m.vx += (Math.random() < 0.5 ? -1 : 1) * (95 + Math.random() * 50);
+                m.vy -= 115;
+                m.stuckTimer = 0;
+              }
+            } else {
+              m.stuckTimer = 0;
+            }
+          });
+        }
 
-    // -------------------------------------------------------------------------
-    // LARGURA E ELEMENTOS DA CORRIDA (CANVAS)
-    // -------------------------------------------------------------------------
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    
-    // Dimensões do Canvas virtual longo
-    let w = 800;
-    let h = 5000; 
+        // Decaimento de brilho dos bumpers e partículas de confete
+        state.obstacles.bumpers.forEach((b) => {
+          if (b.flash > 0) b.flash = Math.max(0, b.flash - dt * 3.5);
+        });
 
-    // Ajustar responsividade do Canvas
-    function resizeCanvas() {
-      const container = document.getElementById('game-container');
-      const maxW = container.clientWidth;
-      const maxH = container.clientHeight;
-      
-      // Proporção ideal
-      const targetAspect = 800 / 950; // Visualizador adaptado de acordo com a altura da janela
-      let displayW = maxW;
-      let displayH = maxW / targetAspect;
-      
-      if (displayH > maxH) {
-        displayH = maxH;
-        displayW = maxH * targetAspect;
-      }
-      
-      canvas.width = 800;
-      canvas.height = h;
-      canvas.style.width = displayW + 'px';
-      canvas.style.height = displayH + 'px';
-    }
-    
-    window.addEventListener('resize', resizeCanvas);
-
-    // Lista Padrão de Nomes
-    const defaultNames = "Alexia Soares\nEzequias Santos\nGuilherme Piovezan\nLeticia Beraldo\nLetícia Monteiro\nRosimere\nDamáres Santos\nGabrielle Hessel\nGuilherme Luzes\nLeticia Furini\nRaquel Graff\nVitor Barbosa\nWaleska Langone";
-    document.getElementById('inp-names').value = defaultNames;
-
-    function getNamesList() {
-      return document.getElementById('inp-names').value
-        .split('\n')
-        .map(n => n.trim())
-        .filter(n => n.length > 0);
-    }
-
-    function onModeChange() {
-      const mode = document.getElementById('inp-mode').value;
-      const customBlock = document.getElementById('custom-destinations-block');
-      if (mode === 'custom') {
-        customBlock.style.display = 'block';
-      } else {
-        customBlock.style.display = 'none';
-      }
-    }
-
-    function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('open');
-    }
-
-    // -------------------------------------------------------------------------
-    // FÍSICA E ENGINE DO JOGO (Plinko de Corrida adaptado e rápido)
-    // -------------------------------------------------------------------------
-    let isRunning = false;
-    let isFinished = false;
-    let balls = [];
-    let pegs = [];
-    let barriers = [];
-    let finishLines = [];
-    let finishCaskets = [];
-    let cameraY = 120;
-    let followCam = true;
-    
-    // Configurações do percurso baseadas no tempo
-    let durationMode = 'medio'; 
-
-    function toggleCamMode() {
-      followCam = !followCam;
-      const btn = document.getElementById('btn-toggle-cam');
-      btn.innerHTML = followCam ? "🎥" : "🛰️";
-      btn.classList.toggle('active', !followCam);
-    }
-
-    // Definição da física e do palco do jogo
-    class Ball {
-      constructor(x, y, radius, name, color) {
-        this.x = x;
-        this.y = y;
-        this.radius = radius;
-        this.name = name;
-        this.color = color;
-        this.vx = 0;
-        this.vy = 0;
-        this.stuckTimer = 0;
-        this.completed = false;
-        this.place = 0;
-        this.time = 0;
-        this.bounceCooldown = 0;
-      }
-    }
-
-    function generateMap() {
-      pegs = [];
-      barriers = [];
-      finishCaskets = [];
-      
-      const names = getNamesList();
-      const totalBalls = names.length;
-      
-      // Ajustar altura total com base na duração desejada
-      durationMode = document.getElementById('inp-duration').value;
-      let stages = 6;
-      if (durationMode === 'medio') stages = 12;
-      if (durationMode === 'longo') stages = 18;
-      
-      h = 1000 + (stages * 380);
-      canvas.height = h;
-      resizeCanvas();
-
-      // Gerador das barreiras laterais
-      barriers.push({ x1: 50, y1: 150, x2: 50, y2: h - 150 });
-      barriers.push({ x1: 750, y1: 150, x2: 750, y2: h - 150 });
-      
-      // Funil de Estreitamento inferior para a Árvore ou final das cestas
-      barriers.push({ x1: 50, y1: h - 150, x2: 120, y2: h - 80 });
-      barriers.push({ x1: 750, y1: h - 150, x2: 680, y2: h - 80 });
-
-      // Cestas de Destino Finais
-      const mode = document.getElementById('inp-mode').value;
-      if (mode === 'festivo-natal') {
-        finishCaskets.push({ name: "🎄 DIA 24", targetCount: 6, max: 6, current: 0, xStart: 120, xEnd: 400 });
-        finishCaskets.push({ name: "🎆 DIA 31", targetCount: 7, max: 7, current: 0, xStart: 400, xEnd: 680 });
-      } else if (mode === 'podio-completo') {
-        finishCaskets.push({ name: "🏆 1º Lugar", max: 1, current: 0, xStart: 120, xEnd: 290 });
-        finishCaskets.push({ name: "🥈 2º Lugar", max: 1, current: 0, xStart: 290, xEnd: 460 });
-        finishCaskets.push({ name: "🥉 3º Lugar", max: 1, current: 0, xStart: 460, xEnd: 630 });
-      } else {
-        const nameA = document.getElementById('cesta-a-nome').value || "A";
-        const valA = parseInt(document.getElementById('cesta-a-vagas').value) || 10;
-        const nameB = document.getElementById('cesta-b-nome').value || "B";
-        const valB = parseInt(document.getElementById('cesta-b-vagas').value) || 10;
-        
-        finishCaskets.push({ name: nameA, max: valA, current: 0, xStart: 120, xEnd: 400 });
-        finishCaskets.push({ name: nameB, max: valB, current: 0, xStart: 400, xEnd: 680 });
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 260 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
       }
 
-      // 1. Estágio Especial de Árvore de Natal (Pinos Formatos Estágio 1-2)
-      for (let r = 0; r < 9; r++) {
-        let cols = r + 1;
-        let startX = 400 - (cols - 1) * 20;
-        for (let c = 0; c < cols; c++) {
-          pegs.push({
-            x: startX + c * 40,
-            y: 280 + r * 30,
-            r: 6,
-            color: (c + r) % 2 === 0 ? '#ff1493' : '#39ff14',
-            light: 0.8 + Math.random() * 0.4
+      function spawnConfettiBurst(x, y, color) {
+        for (let i = 0; i < 20; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const spd = 70 + Math.random() * 170;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd - 90,
+            color: i % 2 === 0 ? color : '#facc15',
+            size: 3 + Math.random() * 4,
+            life: 0.9 + Math.random() * 0.6
           });
         }
       }
 
-      // Pinos Dinâmicos dos estágios normais intermediários
-      let currentY = 650;
-      while (currentY < h - 400) {
-        let rows = 4;
-        let spacing = 75;
-        for (let j = 0; j < rows; j++) {
-          let cols = (j % 2 === 0) ? 9 : 10;
-          let offset = (j % 2 === 0) ? 90 : 55;
-          for (let i = 0; i < cols; i++) {
-            pegs.push({
-              x: offset + i * 72,
-              y: currentY + j * 45,
-              r: 5,
-              color: 'rgba(255, 255, 255, 0.45)'
-            });
-          }
-        }
-        currentY += 240;
-      }
-    }
+      function registerMarbleFinish(m, basketLabel) {
+        if (m.finished) return;
+        m.finished = true;
+        state.finishedOrder.push(m);
+        m.finishRank = state.finishedOrder.length;
+        m.finishBasket = basketLabel;
+        m.finishTimeMs = Math.max(100, Math.round(performance.now() - state.raceStartTime));
 
-    function setupParticipants() {
-      const names = getNamesList();
-      balls = [];
-      const count = names.length;
-      
-      for (let i = 0; i < count; i++) {
-        const hHue = (i * (360 / count)) % 360;
-        const color = `hsl(${hHue}, 100%, 60%)`;
-        
-        // Dispor bolinhas organizadas para evitar acúmulos na largada
-        const cRow = Math.floor(i / 4);
-        const cCol = i % 4;
-        
-        balls.push(new Ball(
-          280 + cCol * 80 + (Math.random() - 0.5) * 10,
-          100 - cRow * 35,
-          13,
-          names[i],
-          color
-        ));
-      }
-    }
+        spawnConfettiBurst(m.x, m.y, m.color);
 
-    function solveCollision(b, peg) {
-      const dx = b.x - peg.x;
-      const dy = b.y - peg.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      const overlap = (b.radius + peg.r) - dist;
-      if (overlap > 0) {
-        // Enviar bolinha de volta ou lateral
-        const nx = dx / dist;
-        const ny = dy / dist;
-        b.x += nx * overlap;
-        b.y += ny * overlap;
-        
-        // Responder à força de colisão
-        const bounce = 0.5;
-        const dot = b.vx * nx + b.vy * ny;
-        b.vx -= (1 + bounce) * dot * nx;
-        b.vy -= (1 + bounce) * dot * ny;
-        
-        // Pequena força descendente/dispersiva de movimento aleatório
-        b.vx += (Math.random() - 0.5) * 0.4;
-        b.vy += Math.random() * 0.15;
-        
-        if (b.bounceCooldown <= 0) {
-          playSound('bounce');
-          b.bounceCooldown = 4;
-        }
-      }
-    }
-
-    // -------------------------------------------------------------------------
-    // LOOP PRINCIPAL DE RENDERIZAÇÃO E ATUALIZAÇÃO
-    // -------------------------------------------------------------------------
-    function updatePhysics() {
-      // Gravidade dependendo da velocidade acelerada pedida (~2min)
-      const gravity = 0.155;
-      const airResistance = 0.998;
-
-      for (let b of balls) {
-        if (b.completed) continue;
-        
-        b.vy += gravity;
-        b.vx *= airResistance;
-        b.vy *= airResistance;
-        b.x += b.vx;
-        b.y += b.vy;
-
-        b.bounceCooldown = Math.max(0, b.bounceCooldown - 1);
-
-        // Barreiras de colisão das laterais
-        for (let bar of barriers) {
-          // Resolver física lateral simples
-          if (b.x - b.radius < bar.x1 && bar.x1 === 50) {
-            b.x = bar.x1 + b.radius;
-            b.vx = -b.vx * 0.4;
-          }
-          if (b.x + b.radius > bar.x2 && bar.x2 === 750) {
-            b.x = bar.x2 - b.radius;
-            b.vx = -b.vx * 0.4;
-          }
-        }
-        
-        // Pinos normais de obstáculo
-        for (let peg of pegs) {
-          solveCollision(b, peg);
-        }
-
-        // F failsafe para desatolar bolinhas paradas ou lentas
-        if (Math.abs(b.vx) < 0.1 && Math.abs(b.vy) < 0.25) {
-          b.stuckTimer++;
-          if (b.stuckTimer > 50) {
-            b.vx += (Math.random() - 0.5) * 4;
-            b.vy += Math.random() * 2 + 1;
-            b.stuckTimer = 0;
-          }
+        if (m.finishRank <= 3) {
+          playTone(587 + (4 - m.finishRank) * 140, 0.16, 'triangle', 0.14);
         } else {
-          b.stuckTimer = 0;
+          playTone(520, 0.08, 'sine', 0.07);
         }
 
-        // Processamento do Final do Percurso
-        if (b.y > h - 110) {
-          // Determina a cesta final com base na largura
-          let selectedCasket = null;
-          for (let cask of finishCaskets) {
-            if (b.x >= cask.xStart && b.x <= cask.xEnd) {
-              selectedCasket = cask;
-              break;
+        updateLiveLeaderboardUI();
+
+        // Verifica se todos concluíram a corrida
+        if (state.finishedOrder.length >= state.marbles.length) {
+          state.gameState = 'FINISHED';
+          playFinishFanfare();
+          syncActionButtonsUI();
+          setTimeout(() => {
+            if (state.gameState === 'FINISHED') {
+              openResultsModal();
+            }
+          }, 850);
+        }
+      }
+
+      /* =========================================================================
+       * 9. SISTEMA DE CÂMERA (1 ESTÁGIO POR VEZ NA TELA INICIAL + DINÂMICA NO JOGO)
+       * ========================================================================= */
+      function updateCamera(dt) {
+        const track = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
+        const maxStages = track.stages.length;
+        const totalH = maxStages * STAGE_H;
+
+        if (state.gameState === 'IDLE') {
+          // REQUISITO 4: Na tela inicial mostra APENAS 1 estágio por vez (nunca espreme a pista toda!)
+          const clampedStage = Math.max(0, Math.min(maxStages - 1, state.previewStageIndex));
+          state.targetCamY = clampedStage * STAGE_H + STAGE_H / 2;
+        } else if (state.gameState === 'RACING' || state.gameState === 'PAUSED') {
+          // Durante o jogo: câmera acompanha dinamicamente as bolinhas sem alterar a jogabilidade
+          const active = state.marbles.filter((m) => !m.finished);
+          if (active.length > 0) {
+            if (state.cameraMode === 'leader') {
+              let leaderY = active[0].y;
+              for (let i = 1; i < active.length; i++) {
+                if (active[i].y > leaderY) leaderY = active[i].y;
+              }
+              state.targetCamY = leaderY + 110;
+            } else {
+              const sumY = active.reduce((acc, m) => acc + m.y, 0);
+              state.targetCamY = sumY / active.length + 60;
+            }
+          } else {
+            state.targetCamY = totalH - STAGE_H / 2;
+          }
+        } else if (state.gameState === 'FINISHED') {
+          state.targetCamY = totalH - STAGE_H / 2;
+        }
+
+        // Limita câmera dentro dos limites da pista mantendo escala nítida de 1 estágio
+        const minCamY = STAGE_H / 2;
+        const maxCamY = totalH - STAGE_H / 2;
+        const clampedTarget = Math.max(minCamY, Math.min(maxCamY, state.targetCamY));
+
+        const lerpFactor = 1 - Math.exp(-6.5 * dt);
+        state.camY += (clampedTarget - state.camY) * lerpFactor;
+      }
+
+      /* =========================================================================
+       * 10. RENDERIZAÇÃO DO CANVAS (ALTA DEFINIÇÃO / RESPONSIVO)
+       * ========================================================================= */
+      const canvas = document.getElementById('raceCanvas');
+      const ctx = canvas.getContext('2d');
+      let viewW = 600;
+      let viewH = 800;
+
+      function initAmbientFlakes() {
+        state.ambientFlakes = [];
+        for (let i = 0; i < 45; i++) {
+          state.ambientFlakes.push({
+            x: Math.random() * WORLD_W,
+            y: Math.random() * STAGE_H,
+            r: 1.5 + Math.random() * 2.5,
+            spdY: 22 + Math.random() * 35,
+            drift: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        const container = document.getElementById('canvasContainer');
+        const rect = container.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = Math.max(280, rect.width);
+        viewH = Math.max(320, rect.height);
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function renderScene(dt) {
+        const theme = THEMES[state.selectedThemeId] || THEMES.classic;
+        const track = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
+        const totalStages = track.stages.length;
+        const totalH = totalStages * STAGE_H;
+
+        // Fundo externo da janela
+        ctx.fillStyle = theme.bgOuter;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Escala que enquadra EXATAMENTE 1 estágio (600 x 800) de forma grande e nítida!
+        const scale = Math.min(viewW / WORLD_W, viewH / STAGE_H);
+        const offsetX = (viewW - WORLD_W * scale) / 2;
+        const offsetY = viewH / 2 - state.camY * scale;
+
+        ctx.save();
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scale, scale);
+
+        // Janela visível em coordenadas do mundo para otimizar desenho
+        const visTop = state.camY - (viewH / scale) * 0.6;
+        const visBottom = state.camY + (viewH / scale) * 0.6;
+
+        // Fundo da pista com gradiente do tema
+        const trackGrad = ctx.createLinearGradient(0, Math.max(0, visTop), 0, Math.min(totalH, visBottom));
+        trackGrad.addColorStop(0, theme.bgTrackTop);
+        trackGrad.addColorStop(1, theme.bgTrackBottom);
+        ctx.fillStyle = trackGrad;
+        ctx.fillRect(36, 30, WORLD_W - 72, totalH - 65);
+
+        // Divisórias sutis identificando cada estágio no fundo
+        ctx.textAlign = 'center';
+        for (let s = 0; s < totalStages; s++) {
+          const sy = s * STAGE_H;
+          if (sy + STAGE_H < visTop || sy > visBottom) continue;
+
+          if (s > 0) {
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+            ctx.setLineDash([8, 8]);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(45, sy);
+            ctx.lineTo(WORLD_W - 45, sy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+          ctx.font = '900 30px Inter, sans-serif';
+          ctx.fillText(`ESTÁGIO ${s + 1}`, WORLD_W / 2, sy + 72);
+        }
+
+        // Efeito festivo de neve suave exclusivo do tema "Natal e Fim de Ano"
+        if (theme.snowParticles) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+          const baseStageTop = state.camY - STAGE_H / 2;
+          state.ambientFlakes.forEach((f) => {
+            f.y = (f.y + f.spdY * dt) % STAGE_H;
+            f.drift += dt * 1.5;
+            const fx = f.x + Math.sin(f.drift) * 10;
+            const fy = baseStageTop + f.y;
+            ctx.beginPath();
+            ctx.arc(fx, fy, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // Zona de Chegada no último estágio
+        const finishLineY = totalH - 115;
+        if (visBottom > totalH - 220) {
+          if (state.finishMode === 'baskets' && state.isPro && state.obstacles.baskets.length > 0) {
+            // Desenha Cestas Personalizadas (somente quando o usuário configurou)
+            state.obstacles.baskets.forEach((bsk, idx) => {
+              ctx.fillStyle = idx % 2 === 0 ? 'rgba(168, 85, 247, 0.16)' : 'rgba(56, 189, 248, 0.16)';
+              ctx.fillRect(bsk.x1, totalH - 180, bsk.x2 - bsk.x1, 145);
+
+              ctx.fillStyle = '#f8fafc';
+              ctx.font = '800 13px Inter, sans-serif';
+              const cx = (bsk.x1 + bsk.x2) / 2;
+              const label = bsk.label.length > 12 ? bsk.label.slice(0, 11) + '…' : bsk.label;
+              ctx.fillText(label, cx, totalH - 55);
+            });
+          } else {
+            // Desenha Linha Quadriculada + Pódio Padrão (1º, 2º, 3º)
+            const sqSize = 17;
+            for (let x = 234; x < 366; x += sqSize) {
+              for (let r = 0; r < 2; r++) {
+                const isWhite = ((Math.floor((x - 234) / sqSize) + r) % 2) === 0;
+                ctx.fillStyle = isWhite ? 'rgba(255,255,255,0.85)' : 'rgba(15,23,42,0.85)';
+                ctx.fillRect(x, finishLineY + r * sqSize, Math.min(sqSize, 366 - x), sqSize);
+              }
+            }
+
+            // Ícone e título de Pódio Oficial
+            ctx.fillStyle = theme.accentText;
+            ctx.font = '900 14px Inter, sans-serif';
+            ctx.fillText('🏆 CHEGADA — PÓDIO', WORLD_W / 2, totalH - 52);
+          }
+        }
+
+        // Portão de Largada no Estágio 1
+        if (!state.gateOpen && visTop < 260) {
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(95, 195);
+          ctx.lineTo(WORLD_W - 95, 195);
+          ctx.stroke();
+
+          ctx.fillStyle = '#fde68a';
+          ctx.font = '800 11px Inter, sans-serif';
+          ctx.fillText('PORTÃO DE LARGADA', WORLD_W / 2, 214);
+        }
+
+        // Paredes e Rampas
+        ctx.lineCap = 'round';
+        state.obstacles.segments.forEach((seg) => {
+          const minY = Math.min(seg.y1, seg.y2);
+          const maxY = Math.max(seg.y1, seg.y2);
+          if (maxY < visTop || minY > visBottom) return;
+
+          ctx.strokeStyle = seg.isWall ? theme.wallColor : theme.rampColor;
+          ctx.lineWidth = seg.isWall ? 7 : 9;
+          ctx.beginPath();
+          ctx.moveTo(seg.x1, seg.y1);
+          ctx.lineTo(seg.x2, seg.y2);
+          ctx.stroke();
+        });
+
+        // Moinhos / Rotores Giratórios
+        state.obstacles.rotors.forEach((rot) => {
+          if (rot.y + rot.halfLen < visTop || rot.y - rot.halfLen > visBottom) return;
+          const cos = Math.cos(rot.angle);
+          const sin = Math.sin(rot.angle);
+
+          ctx.strokeStyle = theme.rotorColor;
+          ctx.lineWidth = 11;
+          ctx.beginPath();
+          ctx.moveTo(rot.x - cos * rot.halfLen, rot.y - sin * rot.halfLen);
+          ctx.lineTo(rot.x + cos * rot.halfLen, rot.y + sin * rot.halfLen);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(rot.x, rot.y, 8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Pinos Plinko
+        state.obstacles.pegs.forEach((peg) => {
+          if (peg.y + 20 < visTop || peg.y - 20 > visBottom) return;
+          ctx.fillStyle = theme.pegColor;
+          ctx.beginPath();
+          ctx.arc(peg.x, peg.y, peg.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.beginPath();
+          ctx.arc(peg.x - 2.5, peg.y - 2.5, peg.r * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Bumpers Elásticos
+        state.obstacles.bumpers.forEach((bmp) => {
+          if (bmp.y + 40 < visTop || bmp.y - 40 > visBottom) return;
+          const pulseR = bmp.r + bmp.flash * 5;
+
+          ctx.fillStyle = bmp.flash > 0.1 ? '#ffffff' : theme.bumperColor;
+          ctx.beginPath();
+          ctx.arc(bmp.x, bmp.y, pulseR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(bmp.x, bmp.y, pulseR * 0.62, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Bolinhas dos Participantes
+        state.marbles.forEach((m) => {
+          if (m.y + 45 < visTop || m.y - 45 > visBottom) return;
+
+          // Sombra da bolinha
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+          ctx.beginPath();
+          ctx.arc(m.x + 2, m.y + 4, m.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Corpo esférico
+          ctx.fillStyle = m.color;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Brilho especular 3D
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+          ctx.beginPath();
+          ctx.arc(m.x - m.r * 0.32, m.y - m.r * 0.32, m.r * 0.34, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Etiqueta com o nome do participante acima da bolinha
+          const displayName = m.name.length > 14 ? m.name.slice(0, 13) + '…' : m.name;
+          ctx.font = '700 11px Inter, sans-serif';
+          const textW = ctx.measureText(displayName).width + 10;
+          const labelY = m.y - m.r - 11;
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.beginPath();
+          ctx.roundRect(m.x - textW / 2, labelY - 9, textW, 16, 6);
+          ctx.fill();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(displayName, m.x, labelY + 3);
+        });
+
+        // Partículas de Confete
+        state.particles.forEach((pt) => {
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+        });
+
+        ctx.restore();
+      }
+
+      /* =========================================================================
+       * 11. INTERFACE, EVENTOS, MODAIS E CONTROLE FREE vs PRO
+       * ========================================================================= */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toastNotification');
+        const inner = document.getElementById('toastInner');
+        inner.textContent = msg;
+        el.classList.remove('opacity-0');
+        el.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100');
+          el.classList.add('opacity-0');
+        }, 2800);
+      }
+
+      function openProModal(reasonText) {
+        const reasonEl = document.getElementById('proModalReason');
+        reasonEl.textContent =
+          reasonText || 'Libere todos os recursos avançados para sorteios ilimitados!';
+        document.getElementById('proKeyFeedback').classList.add('hidden');
+        const modal = document.getElementById('proModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeProModal() {
+        const modal = document.getElementById('proModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function updateProStatusUI() {
+        const badge = document.getElementById('planBadge');
+        const headerBtnText = document.getElementById('btnHeaderProText');
+        const basketsProTag = document.getElementById('basketsProTag');
+
+        if (state.isPro) {
+          badge.textContent = 'PRO ATIVO 👑';
+          badge.className =
+            'text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40';
+          headerBtnText.textContent = 'PRO Ativo';
+          basketsProTag.classList.add('hidden');
+        } else {
+          badge.textContent = 'FREE';
+          badge.className =
+            'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+          headerBtnText.textContent = 'Seja PRO';
+          basketsProTag.classList.remove('hidden');
+
+          // Se estiver no Free, garante que opções PRO não fiquem selecionadas indevidamente
+          if (THEMES[state.selectedThemeId]?.isPro) state.selectedThemeId = 'classic';
+          if (TRACK_MODELS[state.selectedTrackId]?.isPro) state.selectedTrackId = 'classic3';
+          if (state.finishMode === 'baskets') state.finishMode = 'podium';
+        }
+
+        renderTrackModelsSelector();
+        renderThemesSelector();
+        updateFinishModeUI();
+        updateParticipantCounterUI();
+      }
+
+      function renderTrackModelsSelector() {
+        const grid = document.getElementById('trackModelsGrid');
+        grid.innerHTML = '';
+
+        Object.values(TRACK_MODELS).forEach((trk) => {
+          const isSelected = state.selectedTrackId === trk.id;
+          const locked = trk.isPro && !state.isPro;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ' +
+            (isSelected
+              ? 'bg-emerald-500/15 border-emerald-400 text-white'
+              : 'bg-slate-900/90 hover:bg-slate-800 border-slate-800 text-slate-300');
+
+          btn.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold flex items-center gap-1.5">
+                <span>${trk.name}</span>
+                ${
+                  locked
+                    ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">PRO 👑</span>'
+                    : '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">GRÁTIS</span>'
+                }
+              </div>
+              <p class="text-[11px] text-slate-400 truncate mt-0.5">${trk.desc}</p>
+            </div>
+            <span class="text-[11px] font-bold text-slate-400 shrink-0">${trk.stagesCount} est.</span>
+          `;
+
+          btn.addEventListener('click', () => {
+            if (locked) {
+              openProModal(`O modelo "${trk.name}" (${trk.stagesCount} estágios) é exclusivo da versão PRO.`);
+              return;
+            }
+            if (state.gameState === 'RACING') return showToast('Reinicie a corrida antes de trocar a pista.');
+            state.selectedTrackId = trk.id;
+            state.previewStageIndex = 0;
+            try {
+              localStorage.setItem(STORAGE_KEYS.TRACK, trk.id);
+            } catch (e) {}
+            document.getElementById('trackStagesLabel').textContent = `${trk.stagesCount} Estágios`;
+            renderTrackModelsSelector();
+            resetToIdleStageOne();
+          });
+
+          grid.appendChild(btn);
+        });
+
+        const currentTrack = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
+        document.getElementById('trackStagesLabel').textContent = `${currentTrack.stagesCount} Estágios`;
+      }
+
+      function renderThemesSelector() {
+        const grid = document.getElementById('themesGrid');
+        grid.innerHTML = '';
+
+        Object.values(THEMES).forEach((thm) => {
+          const isSelected = state.selectedThemeId === thm.id;
+          const locked = thm.isPro && !state.isPro;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'p-2.5 rounded-xl border text-left transition flex flex-col justify-between gap-1 ' +
+            (isSelected
+              ? 'bg-amber-500/15 border-amber-400 text-white'
+              : 'bg-slate-900/90 hover:bg-slate-800 border-slate-800 text-slate-300');
+
+          btn.innerHTML = `
+            <div class="flex items-center justify-between w-full">
+              <span class="text-base">${thm.icon}</span>
+              ${
+                locked
+                  ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">PRO</span>'
+                  : '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-bold">FREE</span>'
+              }
+            </div>
+            <div class="text-xs font-bold leading-tight mt-0.5">${thm.name}</div>
+          `;
+
+          btn.addEventListener('click', () => {
+            if (locked) {
+              openProModal(`O tema visual "${thm.name}" faz parte do pacote Marble Draw PRO.`);
+              return;
+            }
+            // REQUISITO 2: Trocar de tema altera apenas o visual e NUNCA tira do formato de pódio!
+            state.selectedThemeId = thm.id;
+            try {
+              localStorage.setItem(STORAGE_KEYS.THEME, thm.id);
+            } catch (e) {}
+            renderThemesSelector();
+          });
+
+          grid.appendChild(btn);
+        });
+      }
+
+      function updateFinishModeUI() {
+        const btnPodium = document.getElementById('btnModePodium');
+        const btnBaskets = document.getElementById('btnModeBaskets');
+        const basketsBox = document.getElementById('customBasketsConfig');
+
+        if (state.finishMode === 'baskets' && state.isPro) {
+          btnBaskets.className =
+            'py-2.5 px-3 rounded-xl border border-purple-400 bg-purple-500/20 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition';
+          btnPodium.className =
+            'py-2.5 px-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 text-xs font-bold flex items-center justify-center gap-1.5 transition';
+          basketsBox.classList.remove('hidden');
+        } else {
+          state.finishMode = 'podium';
+          btnPodium.className =
+            'py-2.5 px-3 rounded-xl border border-purple-400 bg-purple-500/20 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition';
+          btnBaskets.className =
+            'py-2.5 px-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 text-xs font-bold flex items-center justify-center gap-1.5 transition';
+          basketsBox.classList.add('hidden');
+        }
+      }
+
+      function updateParticipantCounterUI() {
+        const textarea = document.getElementById('participantsInput');
+        const lines = textarea.value
+          .split('\n')
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0);
+
+        const badge = document.getElementById('participantCountBadge');
+        if (state.isPro) {
+          badge.textContent = `${lines.length} participantes (PRO)`;
+          badge.className =
+            'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
+        } else {
+          badge.textContent = `${Math.min(lines.length, FREE_MAX_PARTICIPANTS)} / ${FREE_MAX_PARTICIPANTS} (Free)`;
+          badge.className =
+            lines.length > FREE_MAX_PARTICIPANTS
+              ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300'
+              : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300';
+        }
+      }
+
+      function updateStageIndicatorUI() {
+        const track = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
+        const total = track.stages.length;
+        document.getElementById('stageIndicatorText').textContent = `Estágio ${state.previewStageIndex + 1} / ${total}`;
+      }
+
+      function updateLiveLeaderboardUI() {
+        const statusTitle = document.getElementById('liveStatusTitle');
+        const finishedCountEl = document.getElementById('liveFinishedCount');
+        const listEl = document.getElementById('liveTopList');
+
+        const total = state.marbles.length;
+        const done = state.finishedOrder.length;
+
+        if (state.gameState === 'IDLE') {
+          statusTitle.textContent = `${total} na Largada`;
+          finishedCountEl.textContent = '';
+        } else {
+          statusTitle.textContent = state.finishMode === 'baskets' ? 'Cestas' : 'Pódio Ao Vivo';
+          finishedCountEl.textContent = `${done}/${total}`;
+        }
+
+        // Ordena: quem já terminou (por ordem de chegada) seguido por quem está mais abaixo na pista
+        const ranked = [...state.marbles].sort((a, b) => {
+          if (a.finished && b.finished) return a.finishRank - b.finishRank;
+          if (a.finished) return -1;
+          if (b.finished) return 1;
+          return b.y - a.y;
+        });
+
+        const medals = ['🥇', '🥈', '🥉'];
+        listEl.innerHTML = ranked
+          .slice(0, 3)
+          .map((m, idx) => {
+            const tag = m.finishBasket ? ` <span class="text-purple-300">(${m.finishBasket})</span>` : '';
+            return `
+              <div class="flex items-center gap-1.5 truncate">
+                <span>${medals[idx] || `${idx + 1}º`}</span>
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${m.color}"></span>
+                <span class="font-bold text-slate-100 truncate">${escapeHtml(m.name)}${tag}</span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function syncActionButtonsUI() {
+        const btnStart = document.getElementById('btnStartRace');
+        const btnPause = document.getElementById('btnPauseRace');
+        const stageCtrl = document.getElementById('stagePreviewControls');
+        const camCtrl = document.getElementById('raceCameraControls');
+
+        if (state.gameState === 'IDLE') {
+          btnStart.classList.remove('hidden');
+          btnStart.innerHTML = '<span>▶</span><span>INICIAR SORTEIO</span>';
+          btnPause.classList.add('hidden');
+          stageCtrl.classList.remove('hidden');
+          stageCtrl.classList.add('flex');
+          camCtrl.classList.add('hidden');
+          camCtrl.classList.remove('flex');
+        } else if (state.gameState === 'RACING') {
+          btnStart.classList.add('hidden');
+          btnPause.classList.remove('hidden');
+          btnPause.textContent = '⏸ Pausar';
+          stageCtrl.classList.add('hidden');
+          stageCtrl.classList.remove('flex');
+          camCtrl.classList.remove('hidden');
+          camCtrl.classList.add('flex');
+        } else if (state.gameState === 'PAUSED') {
+          btnStart.classList.add('hidden');
+          btnPause.classList.remove('hidden');
+          btnPause.textContent = '▶ Continuar';
+        } else if (state.gameState === 'FINISHED') {
+          btnStart.classList.remove('hidden');
+          btnStart.innerHTML = '<span>🏆</span><span>VER PÓDIO</span>';
+          btnPause.classList.add('hidden');
+        }
+      }
+
+      function resetToIdleStageOne() {
+        state.gameState = 'IDLE';
+        state.previewStageIndex = 0;
+        state.camY = STAGE_H / 2;
+        state.targetCamY = STAGE_H / 2;
+        buildWorld();
+        updateStageIndicatorUI();
+        syncActionButtonsUI();
+      }
+
+      function startRace() {
+        if (state.gameState === 'FINISHED') {
+          openResultsModal();
+          return;
+        }
+
+        // Verifica se o usuário digitou mais nomes que o limite Free para avisar gentilmente, mas ainda permite jogar com até 8 no Free!
+        const rawLines = document
+          .getElementById('participantsInput')
+          .value.split('\n')
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0);
+
+        if (!state.isPro && rawLines.length > FREE_MAX_PARTICIPANTS) {
+          openProModal(
+            `A versão Gratuita permite até ${FREE_MAX_PARTICIPANTS} participantes por corrida (você digitou ${rawLines.length}). Ative o PRO para participantes ilimitados ou remova alguns nomes!`
+          );
+          return;
+        }
+
+        if (rawLines.length < 2) {
+          showToast('Adicione pelo menos 2 participantes para iniciar o sorteio!');
+          return;
+        }
+
+        buildWorld();
+        ensureAudio();
+        playStartFanfare();
+
+        state.gameState = 'RACING';
+        state.gateOpen = true;
+        state.raceStartTime = performance.now();
+        closeMobileDrawer();
+        syncActionButtonsUI();
+      }
+
+      function openResultsModal() {
+        const modal = document.getElementById('resultsModal');
+        const podiumBox = document.getElementById('podiumVisualBox');
+        const listBox = document.getElementById('fullResultsList');
+        const titleEl = document.getElementById('resultsModalTitle');
+        const subEl = document.getElementById('resultsModalSubtitle');
+
+        const winners = state.finishedOrder;
+        if (state.finishMode === 'baskets' && state.isPro) {
+          titleEl.textContent = 'Resultado das Cestas';
+          subEl.textContent = 'Destino de cada bolinha sorteada';
+          podiumBox.classList.add('hidden');
+        } else {
+          titleEl.textContent = 'Pódio Oficial';
+          subEl.textContent = 'Classificação final da corrida';
+          podiumBox.classList.remove('hidden');
+
+          const first = winners[0];
+          const second = winners[1];
+          const third = winners[2];
+
+          const renderPedestal = (m, place, heightClass, medal, bgBorder) => {
+            if (!m) return '';
+            return `
+              <div class="flex-1 flex flex-col items-center max-w-[115px]">
+                <div class="w-8 h-8 rounded-full mb-1 border-2 border-white shadow-md flex items-center justify-center text-sm" style="background:${m.color}">
+                  ${medal}
+                </div>
+                <div class="text-xs font-extrabold text-white truncate w-full text-center mb-1.5">${escapeHtml(m.name)}</div>
+                <div class="w-full ${heightClass} rounded-t-2xl border ${bgBorder} flex items-center justify-center font-black text-lg text-white">
+                  ${place}º
+                </div>
+              </div>
+            `;
+          };
+
+          podiumBox.innerHTML =
+            renderPedestal(second, 2, 'h-16', '🥈', 'bg-slate-700/60 border-slate-500') +
+            renderPedestal(first, 1, 'h-24', '🥇', 'bg-amber-500/30 border-amber-400') +
+            renderPedestal(third, 3, 'h-12', '🥉', 'bg-amber-800/30 border-amber-700');
+        }
+
+        listBox.innerHTML = winners
+          .map((m, idx) => {
+            const sec = (m.finishTimeMs / 1000).toFixed(2) + 's';
+            const rightText = m.finishBasket
+              ? `<span class="px-2 py-0.5 rounded-lg bg-purple-500/20 text-purple-300 font-bold text-xs">${escapeHtml(m.finishBasket)}</span>`
+              : `<span class="text-[11px] text-slate-400 font-mono">${sec}</span>`;
+
+            return `
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800/80 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-black text-slate-400 w-6">${idx + 1}º</span>
+                  <span class="w-3 h-3 rounded-full shrink-0" style="background:${m.color}"></span>
+                  <span class="font-bold text-white truncate">${escapeHtml(m.name)}</span>
+                </div>
+                ${rightText}
+              </div>
+            `;
+          })
+          .join('');
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeResultsModal() {
+        const modal = document.getElementById('resultsModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function copyTextSafe(text, successMsg) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg || 'Copiado para a área de transferência!');
+        } catch (e) {
+          showToast('Não foi possível copiar automaticamente.');
+        }
+        document.body.removeChild(temp);
+      }
+
+      /* =========================================================================
+       * 12. GAVETA MOBILE E NAVEGAÇÃO DE ESTÁGIOS POR TOQUE / BOTÕES
+       * ========================================================================= */
+      function openMobileDrawer() {
+        document.getElementById('configSidebar').classList.remove('-translate-x-full');
+        document.getElementById('drawerBackdrop').classList.remove('hidden');
+      }
+
+      function closeMobileDrawer() {
+        document.getElementById('configSidebar').classList.add('-translate-x-full');
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+      }
+
+      /* =========================================================================
+       * 13. INICIALIZAÇÃO DE EVENTOS E LOOP PRINCIPAL
+       * ========================================================================= */
+      function bindUIEvents() {
+        // Gaveta mobile
+        document.getElementById('btnOpenMobileDrawer').addEventListener('click', openMobileDrawer);
+        document.getElementById('btnOpenDrawerBottom').addEventListener('click', openMobileDrawer);
+        document.getElementById('btnCloseMobileDrawer').addEventListener('click', closeMobileDrawer);
+        document.getElementById('drawerBackdrop').addEventListener('click', closeMobileDrawer);
+
+        // Som
+        document.getElementById('btnToggleSound').addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          document.getElementById('btnToggleSound').textContent = state.soundEnabled ? '🔊' : '🔇';
+          showToast(state.soundEnabled ? 'Som ativado' : 'Som silenciado');
+        });
+
+        // Controles de Corrida (100% funcionais no Free!)
+        document.getElementById('btnStartRace').addEventListener('click', startRace);
+
+        document.getElementById('btnPauseRace').addEventListener('click', () => {
+          if (state.gameState === 'RACING') {
+            state.gameState = 'PAUSED';
+          } else if (state.gameState === 'PAUSED') {
+            state.gameState = 'RACING';
+          }
+          syncActionButtonsUI();
+        });
+
+        document.getElementById('btnResetRace').addEventListener('click', () => {
+          closeResultsModal();
+          resetToIdleStageOne();
+        });
+
+        // Navegação entre estágios individuais na tela inicial (1 estágio por vez!)
+        document.getElementById('btnPrevStage').addEventListener('click', () => {
+          if (state.gameState !== 'IDLE') return;
+          state.previewStageIndex = Math.max(0, state.previewStageIndex - 1);
+          updateStageIndicatorUI();
+        });
+
+        document.getElementById('btnNextStage').addEventListener('click', () => {
+          if (state.gameState !== 'IDLE') return;
+          const track = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
+          state.previewStageIndex = Math.min(track.stages.length - 1, state.previewStageIndex + 1);
+          updateStageIndicatorUI();
+        });
+
+        // Swipe vertical no canvas quando em IDLE para inspecionar estágios 1 por 1
+        let touchStartY = null;
+        canvas.addEventListener('touchstart', (e) => {
+          if (state.gameState === 'IDLE' && e.touches.length === 1) {
+            touchStartY = e.touches[0].clientY;
+          }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', (e) => {
+          if (state.gameState === 'IDLE' && touchStartY !== null && e.changedTouches.length === 1) {
+            const deltaY = e.changedTouches[0].clientY - touchStartY;
+            const track = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
+            if (deltaY < -45) {
+              state.previewStageIndex = Math.min(track.stages.length - 1, state.previewStageIndex + 1);
+              updateStageIndicatorUI();
+            } else if (deltaY > 45) {
+              state.previewStageIndex = Math.max(0, state.previewStageIndex - 1);
+              updateStageIndicatorUI();
             }
           }
+          touchStartY = null;
+        }, { passive: true });
 
-          // Atribuição de Resultado
-          if (selectedCasket) {
-            selectedCasket.current++;
-            b.completed = true;
-            b.place = selectedCasket.name;
-            playSound('score');
+        // Câmera durante a corrida
+        document.getElementById('btnCamLeader').addEventListener('click', () => {
+          state.cameraMode = 'leader';
+          document.getElementById('btnCamLeader').className =
+            'text-[11px] font-bold px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+          document.getElementById('btnCamPack').className =
+            'text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700';
+        });
+
+        document.getElementById('btnCamPack').addEventListener('click', () => {
+          state.cameraMode = 'pack';
+          document.getElementById('btnCamPack').className =
+            'text-[11px] font-bold px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+          document.getElementById('btnCamLeader').className =
+            'text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700';
+        });
+
+        // Edição de Participantes
+        const participantsInput = document.getElementById('participantsInput');
+        participantsInput.addEventListener('input', () => {
+          updateParticipantCounterUI();
+          try {
+            localStorage.setItem(STORAGE_KEYS.PARTICIPANTS, participantsInput.value);
+          } catch (e) {}
+          if (state.gameState === 'IDLE') {
+            spawnMarbles();
+          }
+        });
+
+        document.getElementById('btnShuffleNames').addEventListener('click', () => {
+          const lines = participantsInput.value
+            .split('\n')
+            .map((s) => s.trim())
+            .filter((s) => s.length > 0);
+          for (let i = lines.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [lines[i], lines[j]] = [lines[j], lines[i]];
+          }
+          participantsInput.value = lines.join('\n');
+          try {
+            localStorage.setItem(STORAGE_KEYS.PARTICIPANTS, participantsInput.value);
+          } catch (e) {}
+          if (state.gameState === 'IDLE') spawnMarbles();
+          showToast('Ordem embaralhada!');
+        });
+
+        document.getElementById('btnResetGenericNames').addEventListener('click', () => {
+          participantsInput.value = DEFAULT_GENERIC_NAMES.join('\n');
+          try {
+            localStorage.setItem(STORAGE_KEYS.PARTICIPANTS, participantsInput.value);
+          } catch (e) {}
+          updateParticipantCounterUI();
+          if (state.gameState === 'IDLE') spawnMarbles();
+          showToast('5 nomes genéricos restaurados!');
+        });
+
+        // Formato de Chegada (Pódio Padrão vs Cestas Opcionais)
+        document.getElementById('btnModePodium').addEventListener('click', () => {
+          if (state.gameState === 'RACING') return showToast('Reinicie antes de mudar o formato.');
+          state.finishMode = 'podium';
+          updateFinishModeUI();
+          buildWorld();
+        });
+
+        document.getElementById('btnModeBaskets').addEventListener('click', () => {
+          if (!state.isPro) {
+            openProModal('O modo de Cestas Personalizadas é um recurso exclusivo da versão PRO.');
+            return;
+          }
+          if (state.gameState === 'RACING') return showToast('Reinicie antes de mudar o formato.');
+          state.finishMode = 'baskets';
+          updateFinishModeUI();
+          buildWorld();
+        });
+
+        document.getElementById('basketsInput').addEventListener('input', () => {
+          if (state.gameState === 'IDLE' && state.finishMode === 'baskets') {
+            buildWorld();
+          }
+        });
+
+        // Modal Resultados
+        document.getElementById('btnCloseResultsModal').addEventListener('click', closeResultsModal);
+        document.getElementById('btnPlayAgainModal').addEventListener('click', () => {
+          closeResultsModal();
+          resetToIdleStageOne();
+          startRace();
+        });
+        document.getElementById('btnCopyResults').addEventListener('click', () => {
+          const lines = state.finishedOrder.map((m, idx) =>
+            m.finishBasket ? `${idx + 1}º ${m.name} -> ${m.finishBasket}` : `${idx + 1}º Lugar: ${m.name}`
+          );
+          copyTextSafe('🏆 Resultado Marble Draw:\n' + lines.join('\n'), 'Resultado copiado!');
+        });
+
+        // Modal PRO & Ativação de Chave
+        document.getElementById('btnHeaderPro').addEventListener('click', () => {
+          if (state.isPro) {
+            showToast('Sua versão PRO já está ativa neste dispositivo! 👑');
           } else {
-            // Se cair fora dos limites, direciona para o primeiro livre
-            const fallback = finishCaskets[0];
-            fallback.current++;
-            b.completed = true;
-            b.place = fallback.name;
-            playSound('score');
+            openProModal();
           }
-        }
-      }
+        });
+        document.getElementById('btnFooterActivateKey').addEventListener('click', () => openProModal());
+        document.getElementById('btnCloseProModal').addEventListener('click', closeProModal);
 
-      // Controle de Câmera (Seguir o primeiro da descida ou ficar livre)
-      if (followCam && balls.length > 0) {
-        const activeBalls = balls.filter(b => !b.completed);
-        if (activeBalls.length > 0) {
-          // Focar no líder atual
-          const leaderY = Math.max(...activeBalls.map(b => b.y));
-          const targetCam = Math.min(Math.max(leaderY - 140, 150), h - 350);
-          cameraY += (targetCam - cameraY) * 0.08;
-        }
-      }
+        document.getElementById('btnActivateProKey').addEventListener('click', () => {
+          const keyVal = document.getElementById('proKeyInput').value;
+          const feedback = document.getElementById('proKeyFeedback');
+          feedback.classList.remove('hidden');
 
-      // Concluir Corrida quando todos estiverem em baixo
-      if (balls.every(b => b.completed) && !isFinished) {
-        isFinished = true;
-        isRunning = false;
-        stopMusic();
-        showResults();
-      }
-    }
-
-    function showResults() {
-      const container = document.getElementById('finish-results-container');
-      container.innerHTML = "";
-      
-      for (let cask of finishCaskets) {
-        const groupBalls = balls.filter(b => b.place === cask.name);
-        
-        let trayHtml = `
-          <div class="finish-tray-box">
-            <div class="tray-title">📍 ${cask.name}</div>
-            <div class="tray-list">
-        `;
-        
-        if (groupBalls.length > 0) {
-          for (let gb of groupBalls) {
-            trayHtml += `<span class="tag-finish" style="background-color: ${gb.color}; color:#000;">● ${gb.name}</span>`;
+          if (validateProKey(keyVal)) {
+            state.isPro = true;
+            try {
+              localStorage.setItem(STORAGE_KEYS.PRO_LICENSE, keyVal.trim().toUpperCase());
+            } catch (e) {}
+            feedback.textContent = '✔ Chave válida! Versão PRO desbloqueada com sucesso!';
+            feedback.className = 'text-xs font-bold text-emerald-400';
+            playFinishFanfare();
+            updateProStatusUI();
+            setTimeout(closeProModal, 900);
+          } else {
+            feedback.textContent = '✕ Chave inválida. Verifique os caracteres no formato MDPRO-XXXX-XXXX-XXXX.';
+            feedback.className = 'text-xs font-bold text-rose-400';
           }
-        } else {
-          trayHtml += `<span style="opacity:0.5; font-size:12.5px;">Nenhuma</span>`;
+        });
+
+        // Painel Secreto Gerador de Chaves do Criador (5 cliques rápidos no Logo OU ?admin=1 na URL)
+        let logoTapCount = 0;
+        let logoTapTimer = null;
+        document.getElementById('brandLogoTrigger').addEventListener('click', () => {
+          logoTapCount++;
+          clearTimeout(logoTapTimer);
+          logoTapTimer = setTimeout(() => {
+            logoTapCount = 0;
+          }, 1600);
+          if (logoTapCount >= 5) {
+            logoTapCount = 0;
+            openAdminModal();
+          }
+        });
+
+        document.getElementById('btnCloseAdminModal').addEventListener('click', () => {
+          const m = document.getElementById('adminKeyGenModal');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        });
+
+        document.getElementById('btnUnlockAdmin').addEventListener('click', () => {
+          const pin = document.getElementById('adminPinInput').value.trim();
+          if (pin === ADMIN_MASTER_PIN) {
+            document.getElementById('adminPinError').classList.add('hidden');
+            document.getElementById('adminLoginBox').classList.add('hidden');
+            document.getElementById('adminGeneratorBox').classList.remove('hidden');
+          } else {
+            document.getElementById('adminPinError').classList.remove('hidden');
+          }
+        });
+
+        document.getElementById('btnGenerateBatch').addEventListener('click', () => {
+          const qty = parseInt(document.getElementById('keyBatchSize').value, 10) || 10;
+          const keys = [];
+          const used = new Set();
+          while (keys.length < qty) {
+            const k = generateSingleProKey();
+            if (!used.has(k)) {
+              used.add(k);
+              keys.push(k);
+            }
+          }
+          document.getElementById('generatedKeysOutput').value = keys.join('\n');
+          showToast(`${qty} chave(s) PRO gerada(s) com sucesso!`);
+        });
+
+        document.getElementById('btnCopyGeneratedKeys').addEventListener('click', () => {
+          const val = document.getElementById('generatedKeysOutput').value;
+          if (!val) return showToast('Gere as chaves primeiro.');
+          copyTextSafe(val, 'Lote de chaves PRO copiado!');
+        });
+
+        document.getElementById('btnToggleTestProAdmin').addEventListener('click', () => {
+          state.isPro = !state.isPro;
+          if (!state.isPro) {
+            try {
+              localStorage.removeItem(STORAGE_KEYS.PRO_LICENSE);
+            } catch (e) {}
+          }
+          updateProStatusUI();
+          resetToIdleStageOne();
+          showToast(state.isPro ? 'Modo PRO ativado para teste' : 'Voltou para modo FREE');
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+      }
+
+      function openAdminModal() {
+        const modal = document.getElementById('adminKeyGenModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function loadInitialState() {
+        // Verifica licença PRO salva
+        try {
+          const savedKey = localStorage.getItem(STORAGE_KEYS.PRO_LICENSE);
+          if (savedKey && validateProKey(savedKey)) {
+            state.isPro = true;
+          }
+        } catch (e) {}
+
+        // Carrega participantes salvos na v2 ou inicia com os 5 nomes genéricos
+        const participantsInput = document.getElementById('participantsInput');
+        let initialNamesText = DEFAULT_GENERIC_NAMES.join('\n');
+        try {
+          const savedNames = localStorage.getItem(STORAGE_KEYS.PARTICIPANTS);
+          if (savedNames && savedNames.trim().length > 0) {
+            initialNamesText = savedNames;
+          }
+        } catch (e) {}
+        participantsInput.value = initialNamesText;
+
+        // Carrega cestas neutras padrão para caso o usuário PRO ative no futuro (sem 24 ou 31)
+        document.getElementById('basketsInput').value = 'Prêmio 1\nPrêmio 2\nPrêmio 3';
+
+        // Carrega tema e pista
+        try {
+          const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+          if (savedTheme && THEMES[savedTheme] && (!THEMES[savedTheme].isPro || state.isPro)) {
+            state.selectedThemeId = savedTheme;
+          }
+          const savedTrack = localStorage.getItem(STORAGE_KEYS.TRACK);
+          if (savedTrack && TRACK_MODELS[savedTrack] && (!TRACK_MODELS[savedTrack].isPro || state.isPro)) {
+            state.selectedTrackId = savedTrack;
+          }
+        } catch (e) {}
+
+        // Verifica parâmetro ?admin=1 ou ?gerador=1 na URL para abrir o gerador de chaves
+        if (window.location.search.includes('admin=1') || window.location.search.includes('gerador=1')) {
+          openAdminModal();
         }
-        
-        trayHtml += `</div></div>`;
-        container.innerHTML += trayHtml;
-      }
-      
-      document.getElementById('finish-overlay').style.display = 'flex';
-    }
-
-    function closeFinishOverlay() {
-      document.getElementById('finish-overlay').style.display = 'none';
-      setupParticipants();
-      isFinished = false;
-      cameraY = 120;
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, 800, h);
-      
-      ctx.save();
-      // Aplica movimentação com base na Câmera vertical
-      ctx.translate(0, -cameraY + 80);
-
-      // 1. Estágios Laterais de Iluminação e Enfeites
-      ctx.strokeStyle = "rgba(0, 240, 255, 0.15)";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(50, 100);
-      ctx.lineTo(50, h - 150);
-      ctx.lineTo(120, h - 80);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(750, 100);
-      ctx.lineTo(750, h - 150);
-      ctx.lineTo(680, h - 80);
-      ctx.stroke();
-
-      // Enfeite da Árvore de Natal (Estágio 1-2)
-      ctx.fillStyle = "rgba(57, 255, 20, 0.05)";
-      ctx.beginPath();
-      ctx.moveTo(400, 200);
-      ctx.lineTo(100, 560);
-      ctx.lineTo(700, 560);
-      ctx.closePath();
-      ctx.fill();
-
-      // Desenhar Pinos
-      for (let peg of pegs) {
-        ctx.fillStyle = peg.color || '#fff';
-        ctx.beginPath();
-        ctx.arc(peg.x, peg.y, peg.r, 0, Math.PI * 2);
-        ctx.fill();
       }
 
-      // Desenhar Cestas Finais e Barreiras do Funil
-      for (let cask of finishCaskets) {
-        ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
-        ctx.fillRect(cask.xStart, h - 110, cask.xEnd - cask.xStart, 110);
-        
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
-        ctx.strokeRect(cask.xStart, h - 110, cask.xEnd - cask.xStart, 110);
+      function mainLoop(timestamp) {
+        if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+        const rawDt = (timestamp - state.lastFrameTime) / 1000;
+        state.lastFrameTime = timestamp;
+        const dt = Math.min(rawDt, 0.04); // Cap seguro para evitar saltos de física
 
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 16px Outfit";
-        ctx.textAlign = "center";
-        
-        // Exibir contadores apenas se PRO não for ocultado
-        const hideCounters = document.getElementById('inp-hide-counters').checked;
-        if (hideCounters && isPRO) {
-          ctx.fillText(`${cask.name}`, cask.xStart + (cask.xEnd - cask.xStart) / 2, h - 80);
-        } else {
-          ctx.fillText(`${cask.name}`, cask.xStart + (cask.xEnd - cask.xStart) / 2, h - 60);
-          ctx.font = "12px Outfit";
-          ctx.fillStyle = "rgba(255,255,255,0.4)";
-          ctx.fillText(`Registrados: ${cask.current}`, cask.xStart + (cask.xEnd - cask.xStart) / 2, h - 35);
+        if (state.gameState === 'RACING' || state.gameState === 'IDLE' || state.gameState === 'FINISHED') {
+          stepPhysics(dt);
         }
+        updateCamera(dt);
+        renderScene(dt);
+
+        requestAnimationFrame(mainLoop);
       }
 
-      // Desenhar Bolinhas
-      for (let b of balls) {
-        if (b.completed) continue;
-        
-        ctx.fillStyle = b.color;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
-        ctx.fill();
-        
-        // Nome de Identificação Individual
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 11px Outfit";
-        ctx.textAlign = "center";
-        ctx.fillText(b.name, b.x, b.y - b.radius - 4);
+      // Registro seguro do Service Worker existente no repositório PWA (sw.js)
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
       }
 
-      ctx.restore();
-    }
-
-    // Loop de Animação
-    function animateLoop() {
-      if (isRunning) {
-        updatePhysics();
-      }
-      draw();
-      requestAnimationFrame(animateLoop);
-    }
-
-    function onActionMain() {
-      // 1. Validar e restringir modo PRO se violar limites
-      if (!checkProLimit()) return;
-
-      initAudio();
-      
-      if (!isRunning) {
-        setupParticipants();
-        generateMap();
-        isRunning = true;
-        isFinished = false;
-        cameraY = 120;
-        
-        // Altera texto e inicia
-        document.getElementById('btn-action-icon').innerHTML = "⏳";
-        document.getElementById('btn-action-text').innerHTML = "CORRENDO...";
-        
-        startMusic();
-      } else {
-        // Pausar ou resetar corrida
-        isRunning = false;
-        document.getElementById('btn-action-icon').innerHTML = "🚀";
-        document.getElementById('btn-action-text').innerHTML = "INICIAR CORRIDA";
-        stopMusic();
-      }
-    }
-
-    // Inicialização
-    isPRO = localStorage.getItem('license_key_active') ? true : false;
-    updateProStatusUI();
-    generateMap();
-    setupParticipants();
-    resizeCanvas();
-    requestAnimationFrame(animateLoop);
+      window.onload = function () {
+        initAmbientFlakes();
+        loadInitialState();
+        bindUIEvents();
+        resizeCanvas();
+        updateProStatusUI();
+        resetToIdleStageOne();
+        requestAnimationFrame(mainLoop);
+      };
+    })();
   </script>
 </body>
 </html>
