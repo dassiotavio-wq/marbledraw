@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>MarbleDraw PRO • Corrida de Bolinhas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#111">
+  
+  <!-- Fontes e Ícones -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #0a0a16;
+      --card-bg: rgba(16, 16, 36, 0.95);
+      --neon-gold: #ffd700;
+      --neon-blue: #00f0ff;
+      --neon-pink: #ff007f;
+      --neon-green: #39ff14;
+      --primary: #8a2be2;
+      --text: #ffffff;
+    }
+    
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* PWA Install e Lock Status no Topo */
+    #top-status-bar {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      z-index: 1000;
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .status-btn {
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      backdrop-filter: blur(5px);
+      transition: all 0.2s ease;
+    }
+
+    .status-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .status-btn.pro-active {
+      border-color: var(--neon-gold);
+      color: var(--neon-gold);
+      box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+    }
+
+    #btn-install-pwa {
+      background: linear-gradient(135deg, #00f0ff, #8a2be2);
+      border: none;
+      display: none;
+    }
+
+    /* Principal Container de Simulação */
+    #game-container {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    canvas {
+      display: block;
+      background: #050510;
+      max-width: 100%;
+      max-height: 100%;
+      box-shadow: 0 0 30px rgba(0,0,0,0.8);
+    }
+
+    /* Botão Flutuante de Controle de Câmera e Configurações */
+    #controls-overlay {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .overlay-btn {
+      background: rgba(20, 20, 45, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      backdrop-filter: blur(5px);
+    }
+
+    .overlay-btn:hover {
+      transform: scale(1.08);
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+    }
+
+    .overlay-btn.active {
+      color: var(--neon-pink);
+      border-color: var(--neon-pink);
+    }
+
+    /* PAINEL LATERAL DE CONFIGURAÇÃO */
+    #sidebar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 360px;
+      height: 100%;
+      background: var(--card-bg);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+      z-index: 500;
+      transform: translateX(-100%);
+      transition: transform 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      pointer-events: auto;
+      backdrop-filter: blur(10px);
+    }
+
+    #sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sidebar-header h2 {
+      margin: 0;
+      font-family: 'Fredoka One', cursive;
+      font-size: 20px;
+      background: linear-gradient(45deg, var(--neon-gold), var(--neon-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: flex-col;
+      gap: 15px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      font-size: 13px;
+      color: rgba(255,255,255,0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input, .form-group textarea, .form-group select {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      color: #fff;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      transition: border 0.2s;
+    }
+
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      outline: none;
+      border-color: var(--neon-blue);
+    }
+
+    /* BADGE PRO NAS CONFIGURAÇÕES */
+    .pro-badge-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: linear-gradient(45deg, #ffd700, #ff8c00);
+      color: #000;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+      margin-left: auto;
+      text-transform: uppercase;
+    }
+
+    /* MODAL DO PRO E DESBLOQUEIO */
+    .modal {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.85);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-content {
+      background: radial-gradient(circle at top, #1c153a 0%, #0d0c22 100%);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      width: 90%;
+      max-width: 460px;
+      border-radius: 24px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(255, 215, 0, 0.15);
+      animation: modalOpen 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+    }
+
+    @keyframes modalOpen {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-crown {
+      font-size: 48px;
+      line-height: 1;
+      margin-bottom: 10px;
+      animation: crownBounce 2s infinite ease-in-out;
+    }
+
+    @keyframes crownBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(5deg); }
+    }
+
+    .modal h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 24px;
+      margin: 10px 0;
+      background: linear-gradient(45deg, #ffd700, #fff2a3, #ff8c00);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .modal p {
+      color: rgba(255,255,255,0.7);
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .modal-features {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 15px;
+      text-align: left;
+      margin-bottom: 25px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .feat-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      margin-bottom: 8px;
+    }
+
+    .feat-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .feat-item span {
+      color: var(--neon-gold);
+    }
+
+    .btn-action {
+      width: 100%;
+      background: linear-gradient(135deg, var(--neon-gold), #ff8c00);
+      color: #000;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.35);
+      transition: all 0.2s;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 215, 0, 0.5);
+    }
+
+    .btn-close-modal {
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.4);
+      margin-top: 15px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* BOTÕES DE INICIAR/REINICIAR */
+    #action-tray {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .play-btn {
+      font-family: 'Fredoka One', cursive;
+      background: linear-gradient(135deg, #00f0ff, #8a2be2);
+      border: none;
+      border-radius: 30px;
+      color: #fff;
+      padding: 14px 32px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 240, 255, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .play-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 8px 25px rgba(0, 240, 255, 0.5);
+    }
+
+    /* TELA FINAL DE RESULTADOS */
+    #finish-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(5, 5, 12, 0.85);
+      backdrop-filter: blur(10px);
+      z-index: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    .finish-card {
+      background: radial-gradient(circle at top, #161530 0%, #090915 100%);
+      border: 1.5px solid rgba(0, 240, 255, 0.25);
+      border-radius: 28px;
+      width: 90%;
+      max-width: 540px;
+      max-height: 85%;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.7);
+      animation: zoomIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+    }
+
+    @keyframes zoomIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .finish-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 24px;
+      text-align: center;
+      margin: 0 0 10px 0;
+      background: linear-gradient(45deg, #00f0ff, #ff007f);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .results-group {
+      flex: 1;
+      overflow-y: auto;
+      margin: 15px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 5px;
+    }
+
+    .finish-tray-box {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 15px;
+    }
+
+    .tray-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 15px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tray-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-finish {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .btn-finish-close {
+      background: linear-gradient(135deg, #00f0ff, #8a2be2);
+      color: #fff;
+      font-family: 'Fredoka One', cursive;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 20px;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP STATUS BAR (PWA + STATUS PRO) -->
+  <div id="top-status-bar">
+    <button id="btn-install-pwa" class="status-btn">📲 Instalar App</button>
+    <button id="btn-status-pro" class="status-btn" onclick="openProModal()">
+      <span>🔒</span> Modo Grátis (Desbloquear PRO)
+    </button>
+  </div>
+
+  <!-- CONTROL OVERLAY (Botões flutuantes) -->
+  <div id="controls-overlay">
+    <button class="overlay-btn" id="btn-sidebar-toggle" onclick="toggleSidebar()" title="Configurações">⚙️</button>
+    <button class="overlay-btn" id="btn-toggle-cam" onclick="toggleCamMode()" title="Seguir Líder/Visão Geral">🎥</button>
+    <button class="overlay-btn" id="btn-toggle-sound" onclick="toggleSound()" title="Sons">🔊</button>
+    <button class="overlay-btn" id="btn-toggle-music" onclick="toggleMusic()" title="Música">🎵</button>
+  </div>
+
+  <!-- CONTAINER DE JOGO -->
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+  </div>
+
+  <!-- ACTION TRAY (Botões de jogar) -->
+  <div id="action-tray">
+    <button class="play-btn" id="btn-action-main" onclick="onActionMain()">
+      <span id="btn-action-icon">🚀</span> <span id="btn-action-text">INICIAR CORRIDA</span>
+    </button>
+  </div>
+
+  <!-- PAINEL LATERAL DE CONFIGURAÇÃO (SIDEBAR) -->
+  <div id="sidebar">
+    <div class="sidebar-header">
+      <h2>Painel MarbleDraw</h2>
+      <button class="overlay-btn" onclick="toggleSidebar()" style="width:32px; height:32px; font-size:14px;">✕</button>
+    </div>
+    <div class="sidebar-content">
+      
+      <!-- Lista de Participantes -->
+      <div class="form-group">
+        <label>Nomes (1 por linha)</label>
+        <textarea id="inp-names" rows="8" placeholder="Ex: Alexia Soares&#10;Ezequias Santos&#10;Guilherme Piovezan"></textarea>
+      </div>
+
+      <!-- Configuração de Destino / Cestas -->
+      <div class="form-group">
+        <label>Configuração de Vagas / Destinos</label>
+        <select id="inp-mode" onchange="onModeChange()">
+          <option value="festivo-natal">Vagas Fim de Ano (🎄 24/12 e 🎆 31/12)</option>
+          <option value="podio-completo">Modo Pódio (🏆 1º, 🥈 2º, 🥉 3º)</option>
+          <option value="custom">Destinos Personalizados</option>
+        </select>
+      </div>
+
+      <div id="custom-destinations-block" style="display:none; border-left:2px solid rgba(255,255,255,0.1); padding-left:12px; margin-bottom: 10px;">
+        <div class="form-group">
+          <label>Cesta A - Nome e Vagas</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="cesta-a-nome" value="Grupo A" style="flex:1;">
+            <input type="number" id="cesta-a-vagas" value="6" style="width:60px;">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Cesta B - Nome e Vagas <span class="pro-badge-inline">PRO</span></label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="cesta-b-nome" value="Grupo B" style="flex:1;">
+            <input type="number" id="cesta-b-vagas" value="7" style="width:60px;">
+          </div>
+        </div>
+        <div class="form-group pro-feature-group">
+          <label>Cesta C - Nome e Vagas <span class="pro-badge-inline">PRO</span></label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="cesta-c-nome" value="Grupo C (Adicional)" style="flex:1;">
+            <input type="number" id="cesta-c-vagas" value="0" style="width:60px;">
+          </div>
+        </div>
+      </div>
+
+      <!-- Outros Ajustes (PRO) -->
+      <div class="form-group">
+        <label>Tema Visual <span class="pro-badge-inline">PRO</span></label>
+        <select id="inp-theme">
+          <option value="natal">🎄 Natal Encantado</option>
+          <option value="arcade">🚨 Neon Arcade (Grátis)</option>
+          <option value="gold">🏆 Corporativo Gold</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Duração Estimada <span class="pro-badge-inline">PRO</span></label>
+        <select id="inp-duration">
+          <option value="curto">⚡ Rápido (~45s) (Grátis)</option>
+          <option value="medio">⏱️ Padrão (~1m15s)</option>
+          <option value="longo">🌋 Épico (~2m00s)</option>
+        </select>
+      </div>
+
+      <!-- Configurações Adicionais (PRO) -->
+      <div class="form-group pro-feature-group">
+        <label style="display:flex; align-items:center; gap:5px;">
+          <input type="checkbox" id="inp-hide-counters"> Ocultar vagas / contadores na call <span class="pro-badge-inline">PRO</span>
+        </label>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL PARA ATIVAÇÃO PRO (COBRANÇA / FREEMIUM) -->
+  <div id="modal-pro" class="modal">
+    <div class="modal-content">
+      <div class="modal-crown">👑</div>
+      <h3>MarbleDraw PRO</h3>
+      <p>Você encontrou um recurso de personalização avançada! Atualize para o PRO para usar em chamadas profissionais de qualquer tamanho.</p>
+      
+      <div class="modal-features">
+        <div class="feat-item"><span>✦</span> Mais de 8 bolinhas (até 60 nomes por vez)</div>
+        <div class="feat-item"><span>✦</span> Customizar tempos de corrida até 2 minutos</div>
+        <div class="feat-item"><span>✦</span> Três temas profissionais (Natal, Arcade e Gold)</div>
+        <div class="feat-item"><span>✦</span> Até 4 cestas ou sorteios em Pódio</div>
+        <div class="feat-item"><span>✦</span> "Modo Call Limpa" sem mostrar limites na tela</div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:20px;">
+        <input type="text" id="inp-license-key" placeholder="Cole sua Chave PRO aqui">
+      </div>
+
+      <button class="btn-action" onclick="validateLicense()">ATIVAR CHAVE PRO</button>
+      
+      <div style="margin-top: 15px; font-size:12px; color: rgba(255,255,255,0.4);">
+        Não tem uma chave? <a href="#" onclick="alert('Demo: Use a chave DEMO-PRO-2026')" style="color:var(--neon-gold); font-weight:600;">Adquirir licença</a>
+      </div>
+
+      <button class="btn-close-modal" onclick="closeProModal()">Talvez mais tarde</button>
+    </div>
+  </div>
+
+  <!-- TELA FINAL DE RESULTADOS -->
+  <div id="finish-overlay">
+    <div class="finish-card">
+      <h2 class="finish-title">🎉 FIM DA CORRIDA!</h2>
+      <div class="results-group" id="finish-results-container">
+        <!-- Renderizado dinamicamente -->
+      </div>
+      <button class="btn-finish-close" onclick="closeFinishOverlay()">FECHAR</button>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------------------
+    // LICENÇA E FREEMIUM (SEGURANÇA SHA-256)
+    // -------------------------------------------------------------------------
+    let isPRO = false;
+    
+    // Hash SHA-256 da chave de demonstração "DEMO-PRO-2026"
+    // Caso use chaves pagas, pode verificar contra esse hash offline ou online
+    const HASH_DEMO_PRO = "0ec1ef960b784a9ec0f1bc8f89e223bdf27448d3c3dbe3b3815b3e6bf3986a7d"; 
+
+    async function sha256(str) {
+      const buf = new TextEncoder().encode(str);
+      const hash = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function validateLicense() {
+      const key = document.getElementById('inp-license-key').value.trim();
+      const hash = await sha256(key);
+      
+      // Chave DEMO-PRO-2026 ou qualquer outra definida pelo servidor/lógica
+      if (key === "DEMO-PRO-2026" || hash === HASH_DEMO_PRO) {
+        localStorage.setItem('license_key_active', key);
+        isPRO = true;
+        updateProStatusUI();
+        closeProModal();
+        alert("🎉 MarbleDraw PRO ativado com sucesso!");
+      } else {
+        alert("⚠️ Chave inválida ou incorreta. Verifique e tente novamente.");
+      }
+    }
+
+    function updateProStatusUI() {
+      const btn = document.getElementById('btn-status-pro');
+      if (isPRO) {
+        btn.innerHTML = "👑 MarbleDraw PRO Ativado";
+        btn.classList.add('pro-active');
+      } else {
+        btn.innerHTML = "🔒 Modo Grátis (Desbloquear PRO)";
+        btn.classList.remove('pro-active');
+      }
+    }
+
+    function checkProLimit() {
+      if (isPRO) return true;
+      
+      const namesList = getNamesList();
+      const needsPRO = namesList.length > 8 ||
+                       document.getElementById('inp-theme').value !== 'arcade' ||
+                       document.getElementById('inp-duration').value !== 'curto' ||
+                       document.getElementById('inp-mode').value === 'custom';
+                       
+      if (needsPRO) {
+        openProModal();
+        return false;
+      }
+      return true;
+    }
+
+    function openProModal() {
+      document.getElementById('modal-pro').style.display = 'flex';
+    }
+    
+    function closeProModal() {
+      document.getElementById('modal-pro').style.display = 'none';
+    }
+
+    // -------------------------------------------------------------------------
+    // SISTEMA DE ÁUDIO WEB AUDIO API (Sem dependência de arquivo de som)
+    // -------------------------------------------------------------------------
+    let soundEnabled = true;
+    let musicEnabled = false;
+    let audioCtx = null;
+    let musicInterval = null;
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btn-toggle-sound');
+      btn.innerHTML = soundEnabled ? "🔊" : "🔇";
+      btn.classList.toggle('active', !soundEnabled);
+    }
+
+    function toggleMusic() {
+      musicEnabled = !musicEnabled;
+      const btn = document.getElementById('btn-toggle-music');
+      btn.innerHTML = musicEnabled ? "🎵" : "🔇";
+      btn.classList.toggle('active', musicEnabled);
+      
+      if (musicEnabled && isRunning) {
+        startMusic();
+      } else {
+        stopMusic();
+      }
+    }
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playSound(type) {
+      if (!soundEnabled || !audioCtx) return;
+      initAudio();
+      const t = audioCtx.currentTime;
+      
+      if (type === 'bounce') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(150 + Math.random() * 80, t);
+        osc.frequency.exponentialRampToValueAtTime(60, t + 0.08);
+        gain.gain.setValueAtTime(0.06, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.08);
+        osc.start();
+        osc.stop(t + 0.08);
+      } else if (type === 'pass') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(500, t);
+        osc.frequency.setValueAtTime(600, t + 0.05);
+        gain.gain.setValueAtTime(0.03, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+        osc.start();
+        osc.stop(t + 0.1);
+      } else if (type === 'score') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(330, t);
+        osc.frequency.exponentialRampToValueAtTime(660, t + 0.2);
+        gain.gain.setValueAtTime(0.08, t);
+        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.25);
+        osc.start();
+        osc.stop(t + 0.25);
+      }
+    }
+
+    // Gerador de música estilo arcade retro
+    function startMusic() {
+      if (!musicEnabled) return;
+      initAudio();
+      let step = 0;
+      const notes = [130, 0, 164, 130, 146, 0, 164, 196]; // Padrão simples
+      
+      musicInterval = setInterval(() => {
+        if (!musicEnabled || !isRunning) return;
+        const note = notes[step % notes.length];
+        if (note > 0) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(note, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.25);
+        }
+        step++;
+      }, 150);
+    }
+
+    function stopMusic() {
+      if (musicInterval) {
+        clearInterval(musicInterval);
+        musicInterval = null;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // LARGURA E ELEMENTOS DA CORRIDA (CANVAS)
+    // -------------------------------------------------------------------------
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Dimensões do Canvas virtual longo
+    let w = 800;
+    let h = 5000; 
+
+    // Ajustar responsividade do Canvas
+    function resizeCanvas() {
+      const container = document.getElementById('game-container');
+      const maxW = container.clientWidth;
+      const maxH = container.clientHeight;
+      
+      // Proporção ideal
+      const targetAspect = 800 / 950; // Visualizador adaptado de acordo com a altura da janela
+      let displayW = maxW;
+      let displayH = maxW / targetAspect;
+      
+      if (displayH > maxH) {
+        displayH = maxH;
+        displayW = maxH * targetAspect;
+      }
+      
+      canvas.width = 800;
+      canvas.height = h;
+      canvas.style.width = displayW + 'px';
+      canvas.style.height = displayH + 'px';
+    }
+    
+    window.addEventListener('resize', resizeCanvas);
+
+    // Lista Padrão de Nomes
+    const defaultNames = "Alexia Soares\nEzequias Santos\nGuilherme Piovezan\nLeticia Beraldo\nLetícia Monteiro\nRosimere\nDamáres Santos\nGabrielle Hessel\nGuilherme Luzes\nLeticia Furini\nRaquel Graff\nVitor Barbosa\nWaleska Langone";
+    document.getElementById('inp-names').value = defaultNames;
+
+    function getNamesList() {
+      return document.getElementById('inp-names').value
+        .split('\n')
+        .map(n => n.trim())
+        .filter(n => n.length > 0);
+    }
+
+    function onModeChange() {
+      const mode = document.getElementById('inp-mode').value;
+      const customBlock = document.getElementById('custom-destinations-block');
+      if (mode === 'custom') {
+        customBlock.style.display = 'block';
+      } else {
+        customBlock.style.display = 'none';
+      }
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    // -------------------------------------------------------------------------
+    // FÍSICA E ENGINE DO JOGO (Plinko de Corrida adaptado e rápido)
+    // -------------------------------------------------------------------------
+    let isRunning = false;
+    let isFinished = false;
+    let balls = [];
+    let pegs = [];
+    let barriers = [];
+    let finishLines = [];
+    let finishCaskets = [];
+    let cameraY = 120;
+    let followCam = true;
+    
+    // Configurações do percurso baseadas no tempo
+    let durationMode = 'medio'; 
+
+    function toggleCamMode() {
+      followCam = !followCam;
+      const btn = document.getElementById('btn-toggle-cam');
+      btn.innerHTML = followCam ? "🎥" : "🛰️";
+      btn.classList.toggle('active', !followCam);
+    }
+
+    // Definição da física e do palco do jogo
+    class Ball {
+      constructor(x, y, radius, name, color) {
+        this.x = x;
+        this.y = y;
+        this.radius = radius;
+        this.name = name;
+        this.color = color;
+        this.vx = 0;
+        this.vy = 0;
+        this.stuckTimer = 0;
+        this.completed = false;
+        this.place = 0;
+        this.time = 0;
+        this.bounceCooldown = 0;
+      }
+    }
+
+    function generateMap() {
+      pegs = [];
+      barriers = [];
+      finishCaskets = [];
+      
+      const names = getNamesList();
+      const totalBalls = names.length;
+      
+      // Ajustar altura total com base na duração desejada
+      durationMode = document.getElementById('inp-duration').value;
+      let stages = 6;
+      if (durationMode === 'medio') stages = 12;
+      if (durationMode === 'longo') stages = 18;
+      
+      h = 1000 + (stages * 380);
+      canvas.height = h;
+      resizeCanvas();
+
+      // Gerador das barreiras laterais
+      barriers.push({ x1: 50, y1: 150, x2: 50, y2: h - 150 });
+      barriers.push({ x1: 750, y1: 150, x2: 750, y2: h - 150 });
+      
+      // Funil de Estreitamento inferior para a Árvore ou final das cestas
+      barriers.push({ x1: 50, y1: h - 150, x2: 120, y2: h - 80 });
+      barriers.push({ x1: 750, y1: h - 150, x2: 680, y2: h - 80 });
+
+      // Cestas de Destino Finais
+      const mode = document.getElementById('inp-mode').value;
+      if (mode === 'festivo-natal') {
+        finishCaskets.push({ name: "🎄 DIA 24", targetCount: 6, max: 6, current: 0, xStart: 120, xEnd: 400 });
+        finishCaskets.push({ name: "🎆 DIA 31", targetCount: 7, max: 7, current: 0, xStart: 400, xEnd: 680 });
+      } else if (mode === 'podio-completo') {
+        finishCaskets.push({ name: "🏆 1º Lugar", max: 1, current: 0, xStart: 120, xEnd: 290 });
+        finishCaskets.push({ name: "🥈 2º Lugar", max: 1, current: 0, xStart: 290, xEnd: 460 });
+        finishCaskets.push({ name: "🥉 3º Lugar", max: 1, current: 0, xStart: 460, xEnd: 630 });
+      } else {
+        const nameA = document.getElementById('cesta-a-nome').value || "A";
+        const valA = parseInt(document.getElementById('cesta-a-vagas').value) || 10;
+        const nameB = document.getElementById('cesta-b-nome').value || "B";
+        const valB = parseInt(document.getElementById('cesta-b-vagas').value) || 10;
+        
+        finishCaskets.push({ name: nameA, max: valA, current: 0, xStart: 120, xEnd: 400 });
+        finishCaskets.push({ name: nameB, max: valB, current: 0, xStart: 400, xEnd: 680 });
+      }
+
+      // 1. Estágio Especial de Árvore de Natal (Pinos Formatos Estágio 1-2)
+      for (let r = 0; r < 9; r++) {
+        let cols = r + 1;
+        let startX = 400 - (cols - 1) * 20;
+        for (let c = 0; c < cols; c++) {
+          pegs.push({
+            x: startX + c * 40,
+            y: 280 + r * 30,
+            r: 6,
+            color: (c + r) % 2 === 0 ? '#ff1493' : '#39ff14',
+            light: 0.8 + Math.random() * 0.4
+          });
+        }
+      }
+
+      // Pinos Dinâmicos dos estágios normais intermediários
+      let currentY = 650;
+      while (currentY < h - 400) {
+        let rows = 4;
+        let spacing = 75;
+        for (let j = 0; j < rows; j++) {
+          let cols = (j % 2 === 0) ? 9 : 10;
+          let offset = (j % 2 === 0) ? 90 : 55;
+          for (let i = 0; i < cols; i++) {
+            pegs.push({
+              x: offset + i * 72,
+              y: currentY + j * 45,
+              r: 5,
+              color: 'rgba(255, 255, 255, 0.45)'
+            });
+          }
+        }
+        currentY += 240;
+      }
+    }
+
+    function setupParticipants() {
+      const names = getNamesList();
+      balls = [];
+      const count = names.length;
+      
+      for (let i = 0; i < count; i++) {
+        const hHue = (i * (360 / count)) % 360;
+        const color = `hsl(${hHue}, 100%, 60%)`;
+        
+        // Dispor bolinhas organizadas para evitar acúmulos na largada
+        const cRow = Math.floor(i / 4);
+        const cCol = i % 4;
+        
+        balls.push(new Ball(
+          280 + cCol * 80 + (Math.random() - 0.5) * 10,
+          100 - cRow * 35,
+          13,
+          names[i],
+          color
+        ));
+      }
+    }
+
+    function solveCollision(b, peg) {
+      const dx = b.x - peg.x;
+      const dy = b.y - peg.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const overlap = (b.radius + peg.r) - dist;
+      if (overlap > 0) {
+        // Enviar bolinha de volta ou lateral
+        const nx = dx / dist;
+        const ny = dy / dist;
+        b.x += nx * overlap;
+        b.y += ny * overlap;
+        
+        // Responder à força de colisão
+        const bounce = 0.5;
+        const dot = b.vx * nx + b.vy * ny;
+        b.vx -= (1 + bounce) * dot * nx;
+        b.vy -= (1 + bounce) * dot * ny;
+        
+        // Pequena força descendente/dispersiva de movimento aleatório
+        b.vx += (Math.random() - 0.5) * 0.4;
+        b.vy += Math.random() * 0.15;
+        
+        if (b.bounceCooldown <= 0) {
+          playSound('bounce');
+          b.bounceCooldown = 4;
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // LOOP PRINCIPAL DE RENDERIZAÇÃO E ATUALIZAÇÃO
+    // -------------------------------------------------------------------------
+    function updatePhysics() {
+      // Gravidade dependendo da velocidade acelerada pedida (~2min)
+      const gravity = 0.155;
+      const airResistance = 0.998;
+
+      for (let b of balls) {
+        if (b.completed) continue;
+        
+        b.vy += gravity;
+        b.vx *= airResistance;
+        b.vy *= airResistance;
+        b.x += b.vx;
+        b.y += b.vy;
+
+        b.bounceCooldown = Math.max(0, b.bounceCooldown - 1);
+
+        // Barreiras de colisão das laterais
+        for (let bar of barriers) {
+          // Resolver física lateral simples
+          if (b.x - b.radius < bar.x1 && bar.x1 === 50) {
+            b.x = bar.x1 + b.radius;
+            b.vx = -b.vx * 0.4;
+          }
+          if (b.x + b.radius > bar.x2 && bar.x2 === 750) {
+            b.x = bar.x2 - b.radius;
+            b.vx = -b.vx * 0.4;
+          }
+        }
+        
+        // Pinos normais de obstáculo
+        for (let peg of pegs) {
+          solveCollision(b, peg);
+        }
+
+        // F failsafe para desatolar bolinhas paradas ou lentas
+        if (Math.abs(b.vx) < 0.1 && Math.abs(b.vy) < 0.25) {
+          b.stuckTimer++;
+          if (b.stuckTimer > 50) {
+            b.vx += (Math.random() - 0.5) * 4;
+            b.vy += Math.random() * 2 + 1;
+            b.stuckTimer = 0;
+          }
+        } else {
+          b.stuckTimer = 0;
+        }
+
+        // Processamento do Final do Percurso
+        if (b.y > h - 110) {
+          // Determina a cesta final com base na largura
+          let selectedCasket = null;
+          for (let cask of finishCaskets) {
+            if (b.x >= cask.xStart && b.x <= cask.xEnd) {
+              selectedCasket = cask;
+              break;
+            }
+          }
+
+          // Atribuição de Resultado
+          if (selectedCasket) {
+            selectedCasket.current++;
+            b.completed = true;
+            b.place = selectedCasket.name;
+            playSound('score');
+          } else {
+            // Se cair fora dos limites, direciona para o primeiro livre
+            const fallback = finishCaskets[0];
+            fallback.current++;
+            b.completed = true;
+            b.place = fallback.name;
+            playSound('score');
+          }
+        }
+      }
+
+      // Controle de Câmera (Seguir o primeiro da descida ou ficar livre)
+      if (followCam && balls.length > 0) {
+        const activeBalls = balls.filter(b => !b.completed);
+        if (activeBalls.length > 0) {
+          // Focar no líder atual
+          const leaderY = Math.max(...activeBalls.map(b => b.y));
+          const targetCam = Math.min(Math.max(leaderY - 140, 150), h - 350);
+          cameraY += (targetCam - cameraY) * 0.08;
+        }
+      }
+
+      // Concluir Corrida quando todos estiverem em baixo
+      if (balls.every(b => b.completed) && !isFinished) {
+        isFinished = true;
+        isRunning = false;
+        stopMusic();
+        showResults();
+      }
+    }
+
+    function showResults() {
+      const container = document.getElementById('finish-results-container');
+      container.innerHTML = "";
+      
+      for (let cask of finishCaskets) {
+        const groupBalls = balls.filter(b => b.place === cask.name);
+        
+        let trayHtml = `
+          <div class="finish-tray-box">
+            <div class="tray-title">📍 ${cask.name}</div>
+            <div class="tray-list">
+        `;
+        
+        if (groupBalls.length > 0) {
+          for (let gb of groupBalls) {
+            trayHtml += `<span class="tag-finish" style="background-color: ${gb.color}; color:#000;">● ${gb.name}</span>`;
+          }
+        } else {
+          trayHtml += `<span style="opacity:0.5; font-size:12.5px;">Nenhuma</span>`;
+        }
+        
+        trayHtml += `</div></div>`;
+        container.innerHTML += trayHtml;
+      }
+      
+      document.getElementById('finish-overlay').style.display = 'flex';
+    }
+
+    function closeFinishOverlay() {
+      document.getElementById('finish-overlay').style.display = 'none';
+      setupParticipants();
+      isFinished = false;
+      cameraY = 120;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, 800, h);
+      
+      ctx.save();
+      // Aplica movimentação com base na Câmera vertical
+      ctx.translate(0, -cameraY + 80);
+
+      // 1. Estágios Laterais de Iluminação e Enfeites
+      ctx.strokeStyle = "rgba(0, 240, 255, 0.15)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(50, 100);
+      ctx.lineTo(50, h - 150);
+      ctx.lineTo(120, h - 80);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(750, 100);
+      ctx.lineTo(750, h - 150);
+      ctx.lineTo(680, h - 80);
+      ctx.stroke();
+
+      // Enfeite da Árvore de Natal (Estágio 1-2)
+      ctx.fillStyle = "rgba(57, 255, 20, 0.05)";
+      ctx.beginPath();
+      ctx.moveTo(400, 200);
+      ctx.lineTo(100, 560);
+      ctx.lineTo(700, 560);
+      ctx.closePath();
+      ctx.fill();
+
+      // Desenhar Pinos
+      for (let peg of pegs) {
+        ctx.fillStyle = peg.color || '#fff';
+        ctx.beginPath();
+        ctx.arc(peg.x, peg.y, peg.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Desenhar Cestas Finais e Barreiras do Funil
+      for (let cask of finishCaskets) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+        ctx.fillRect(cask.xStart, h - 110, cask.xEnd - cask.xStart, 110);
+        
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
+        ctx.strokeRect(cask.xStart, h - 110, cask.xEnd - cask.xStart, 110);
+
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 16px Outfit";
+        ctx.textAlign = "center";
+        
+        // Exibir contadores apenas se PRO não for ocultado
+        const hideCounters = document.getElementById('inp-hide-counters').checked;
+        if (hideCounters && isPRO) {
+          ctx.fillText(`${cask.name}`, cask.xStart + (cask.xEnd - cask.xStart) / 2, h - 80);
+        } else {
+          ctx.fillText(`${cask.name}`, cask.xStart + (cask.xEnd - cask.xStart) / 2, h - 60);
+          ctx.font = "12px Outfit";
+          ctx.fillStyle = "rgba(255,255,255,0.4)";
+          ctx.fillText(`Registrados: ${cask.current}`, cask.xStart + (cask.xEnd - cask.xStart) / 2, h - 35);
+        }
+      }
+
+      // Desenhar Bolinhas
+      for (let b of balls) {
+        if (b.completed) continue;
+        
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Nome de Identificação Individual
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 11px Outfit";
+        ctx.textAlign = "center";
+        ctx.fillText(b.name, b.x, b.y - b.radius - 4);
+      }
+
+      ctx.restore();
+    }
+
+    // Loop de Animação
+    function animateLoop() {
+      if (isRunning) {
+        updatePhysics();
+      }
+      draw();
+      requestAnimationFrame(animateLoop);
+    }
+
+    function onActionMain() {
+      // 1. Validar e restringir modo PRO se violar limites
+      if (!checkProLimit()) return;
+
+      initAudio();
+      
+      if (!isRunning) {
+        setupParticipants();
+        generateMap();
+        isRunning = true;
+        isFinished = false;
+        cameraY = 120;
+        
+        // Altera texto e inicia
+        document.getElementById('btn-action-icon').innerHTML = "⏳";
+        document.getElementById('btn-action-text').innerHTML = "CORRENDO...";
+        
+        startMusic();
+      } else {
+        // Pausar ou resetar corrida
+        isRunning = false;
+        document.getElementById('btn-action-icon').innerHTML = "🚀";
+        document.getElementById('btn-action-text').innerHTML = "INICIAR CORRIDA";
+        stopMusic();
+      }
+    }
+
+    // Inicialização
+    isPRO = localStorage.getItem('license_key_active') ? true : false;
+    updateProStatusUI();
+    generateMap();
+    setupParticipants();
+    resizeCanvas();
+    requestAnimationFrame(animateLoop);
+  </script>
+</body>
+</html>
