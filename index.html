@@ -95,7 +95,7 @@
 <body class="flex flex-col h-[100dvh] w-full bg-slate-950 text-slate-100 overflow-hidden">
 
   <!-- ==================== CABEÇALHO SUPERIOR ==================== -->
-  <header class="shrink-0 h-14 px-3 sm:px-5 bg-slate-900/90 border-b border-slate-800/80 backdrop-blur-md flex items-center justify-between z-20">
+  <header id="appHeader" class="shrink-0 h-14 px-3 sm:px-5 bg-slate-900/90 border-b border-slate-800/80 backdrop-blur-md flex items-center justify-between z-20">
     <!-- Logo (5 cliques rápidos abre o Gerador de Chaves PRO do Administrador) -->
     <div id="brandLogoTrigger" class="flex items-center gap-2.5 cursor-pointer select-none" title="Marble Draw">
       <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-indigo-600 p-0.5 shadow-lg shadow-cyan-500/20">
@@ -118,6 +118,13 @@
 
     <!-- Ações Rápidas do Topo -->
     <div class="flex items-center gap-2">
+      <!-- Botão Modo Apresentação Limpa para Call (PRO) -->
+      <button id="btnCleanCallMode" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-xs font-bold text-slate-200 transition" title="Modo Apresentação Limpa para Call">
+        <span>🎥</span>
+        <span class="hidden sm:inline">Modo Call</span>
+        <span id="cleanCallProBadge" class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">PRO</span>
+      </button>
+
       <!-- Botão Som -->
       <button id="btnToggleSound" type="button" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-slate-200 transition text-sm" aria-label="Alternar som" title="Som">
         🔊
@@ -153,43 +160,43 @@
         </button>
       </div>
 
-      <!-- Conteúdo Rolável das Opções -->
-      <div class="flex-1 overflow-y-auto p-4 space-y-5 select-text">
+      <!-- Conteúdo Rolável da Barra Lateral -->
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
 
-        <!-- 1. PARTICIPANTES (MÁXIMO 5 NOMES GENÉRICOS INICIAIS, EDITÁVEIS) -->
-        <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-3">
-          <div class="flex items-center justify-between">
-            <label for="participantsInput" class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
-              <span>👥 Participantes</span>
-            </label>
+        <!-- 1. PARTICIPANTES (INICIA COM 5 NOMES GENÉRICOS EDITÁVEIS) -->
+        <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">
+              👥 Participantes
+            </h2>
             <span id="participantCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
               5 / 8 (Free)
             </span>
           </div>
 
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            Digite <strong>um nome por linha</strong>. Você pode editar livremente os nomes abaixo:
+          <p class="text-[11px] text-slate-400 leading-tight">
+            Digite 1 nome por linha (edite livremente):
           </p>
 
           <textarea
             id="participantsInput"
-            rows="6"
-            spellcheck="false"
+            rows="5"
             placeholder="Participante 1&#10;Participante 2&#10;Participante 3"
-            class="w-full rounded-xl bg-slate-900 border border-slate-700/80 focus:border-cyan-500 focus:outline-none px-3 py-2.5 text-sm text-slate-100 placeholder-slate-500 resize-y leading-snug"
+            class="w-full rounded-xl bg-slate-900 border border-slate-700/90 focus:border-cyan-400 focus:outline-none p-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 resize-y leading-relaxed"
           ></textarea>
 
-          <div class="flex items-center justify-between gap-2">
-            <button id="btnShuffleNames" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
-              🔀 Embaralhar
+          <div class="flex items-center gap-2">
+            <button id="btnShuffleNames" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition flex items-center justify-center gap-1.5">
+              <span>🔀</span>
+              <span>Embaralhar</span>
             </button>
-            <button id="btnResetGenericNames" type="button" class="py-2 px-3 rounded-xl bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-xs font-semibold text-slate-300 transition" title="Restaurar 5 nomes genéricos">
-              ↺ Padrão (5)
+            <button id="btnResetGenericNames" type="button" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition" title="Restaurar os 5 nomes genéricos">
+              ↺ Padrão
             </button>
           </div>
         </section>
 
-        <!-- 2. MODELOS DE TRAJETO / PISTA -->
+        <!-- 2. MODELOS DE TRAJETO / PISTA (FREE: CLÁSSICO E ZIGUE-ZAGUE | PRO: + PERSONALIZADO ATÉ 7 ESTÁGIOS) -->
         <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
@@ -199,6 +206,30 @@
           </div>
           <div id="trackModelsGrid" class="grid grid-cols-1 gap-2">
             <!-- Preenchido via JS -->
+          </div>
+
+          <!-- Construtor de Trajeto Personalizado PRO (Conecta de 2 até 7 estágios) -->
+          <div id="customTrackBuilderBox" class="hidden pt-3 border-t border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-emerald-300">🛠️ Conectar Estágios (máx. 7)</span>
+              <span id="customStagesCountBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+                4 / 7
+              </span>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-snug">
+              Escolha a sequência dos estágios. Clique no número para pré-visualizar na tela:
+            </p>
+            <div id="customStagesList" class="space-y-1.5">
+              <!-- Linhas de estágios geradas via JS -->
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button id="btnAddCustomStage" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold transition">
+                + Adicionar Estágio
+              </button>
+              <button id="btnRandomCustomStages" type="button" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition" title="Sortear combinação de estágios">
+                🎲 Sortear
+              </button>
+            </div>
           </div>
         </section>
 
@@ -215,7 +246,7 @@
           </div>
         </section>
 
-        <!-- 4. FORMATO DE CHEGADA (PÓDIO PADRÃO SEMPRE ATIVO; CESTAS OPCIONAIS SÓ SE CONFIGURAR) -->
+        <!-- 4. FORMATO DE CHEGADA (PÓDIO PADRÃO SEMPRE ATIVO; CESTAS COM VAGAS EXATAS SÓ APARECEM AQUI NO PRO) -->
         <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-xs font-extrabold uppercase tracking-wider text-purple-400">
@@ -235,18 +266,30 @@
             </button>
           </div>
 
-          <!-- Painel de Cestas Adicionais (Oculto por padrão! Nunca aparece sem o usuário ativar) -->
-          <div id="customBasketsConfig" class="hidden pt-2 border-t border-slate-800 space-y-2">
-            <p class="text-[11px] text-slate-400">
-              Configure os nomes das cestas personalizadas (uma por linha, de 2 a 6 cestas):
+          <!-- Painel Exclusivo de Cestas com Controle Exato de Vagas (Oculto em todo o resto do jogo!) -->
+          <div id="customBasketsConfig" class="hidden pt-3 border-t border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-2">
+              <div class="text-[11px] text-slate-300 leading-tight">
+                Vagas: <strong id="totalBasketSlotsText" class="text-purple-300">5</strong>
+                <span class="text-slate-600 mx-1">•</span>
+                Pessoas: <strong id="totalParticipantsForBasketsText" class="text-cyan-300">5</strong>
+              </div>
+              <button id="btnAutoDistributeSlots" type="button" class="px-2 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-[10px] font-extrabold text-purple-200 transition" title="Distribuir vagas exatamente igual ao total de participantes">
+                ⚖️ Igualar Vagas
+              </button>
+            </div>
+
+            <p class="text-[10px] text-slate-400 leading-snug">
+              Defina o nome e o limite exato de vagas de cada cesta. Ao lotar, a cesta fecha automaticamente:
             </p>
-            <textarea
-              id="basketsInput"
-              rows="3"
-              spellcheck="false"
-              placeholder="Prêmio Principal&#10;Bônus Especial&#10;Tente Outra Vez"
-              class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-purple-500 focus:outline-none px-3 py-2 text-xs text-slate-100"
-            ></textarea>
+
+            <div id="basketRowsContainer" class="space-y-1.5">
+              <!-- Linhas (Nome da Cesta + Vagas exatas) geradas via JS -->
+            </div>
+
+            <button id="btnAddBasketRow" type="button" class="w-full py-2 px-3 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-200 text-xs font-extrabold transition">
+              + Adicionar Cesta
+            </button>
           </div>
         </section>
 
@@ -311,10 +354,23 @@
       <!-- CONTAINER DO CANVAS -->
       <div id="canvasContainer" class="flex-1 w-full h-full relative overflow-hidden">
         <canvas id="raceCanvas"></canvas>
+
+        <!-- Barra Flutuante Discreta exclusiva do Modo Apresentação Limpa para Call (PRO) -->
+        <div id="cleanCallTopBar" class="hidden absolute bottom-3 right-3 z-20 items-center gap-1.5 bg-slate-900/80 hover:bg-slate-900/95 border border-slate-700/70 backdrop-blur-md px-2.5 py-1.5 rounded-2xl shadow-xl opacity-60 hover:opacity-100 transition-opacity">
+          <button id="btnCallFullscreen" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 transition" title="Alternar Tela Cheia">
+            ⛶ Tela Cheia
+          </button>
+          <button id="btnCallSound" type="button" class="px-2 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition" title="Alternar Som">
+            🔊
+          </button>
+          <button id="btnExitCleanCall" type="button" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-[11px] font-extrabold text-rose-200 transition">
+            ✕ Sair do Modo Call
+          </button>
+        </div>
       </div>
 
       <!-- BARRA INFERIOR DE CONTROLES DO JOGO -->
-      <div class="shrink-0 px-3 sm:px-6 py-3 bg-slate-900/95 border-t border-slate-800/90 backdrop-blur-md flex items-center justify-center gap-2.5 sm:gap-4 z-10">
+      <div id="bottomControlsBar" class="shrink-0 px-3 sm:px-6 py-3 bg-slate-900/95 border-t border-slate-800/90 backdrop-blur-md flex items-center justify-center gap-2.5 sm:gap-4 z-10">
         <button id="btnOpenDrawerBottom" type="button" class="lg:hidden py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">
           👥 Nomes
         </button>
@@ -390,19 +446,19 @@
         <ul class="space-y-2 text-xs sm:text-sm text-slate-200">
           <li class="flex items-center gap-2.5">
             <span class="text-emerald-400 font-bold">✔</span>
+            <span><strong>Sem Marca d'Água</strong> + <strong>Modo Apresentação Limpa para Calls</strong></span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="text-emerald-400 font-bold">✔</span>
             <span><strong>Participantes ilimitados</strong> (mais de 8 pessoas por corrida)</span>
           </li>
           <li class="flex items-center gap-2.5">
             <span class="text-emerald-400 font-bold">✔</span>
-            <span><strong>Todos os Modelos de Pista</strong> (Mega Maratona 5 estágios, Caos dos Rotores e Funil Extremo)</span>
+            <span><strong>Trajeto Personalizado</strong> (conecte até 7 estágios) + Todas as Pistas</span>
           </li>
           <li class="flex items-center gap-2.5">
             <span class="text-emerald-400 font-bold">✔</span>
-            <span><strong>Todos os Temas Exclusivos</strong> (Neon Cyber, Ouro Imperial e Vulcão)</span>
-          </li>
-          <li class="flex items-center gap-2.5">
-            <span class="text-emerald-400 font-bold">✔</span>
-            <span><strong>Cestas Personalizadas</strong> para sorteios de prêmios e grupos</span>
+            <span><strong>Cestas Personalizadas</strong> com controle exato de vagas + Todos os Temas</span>
           </li>
         </ul>
 
@@ -525,30 +581,31 @@
        * 1. CONFIGURAÇÕES DE MONETIZAÇÃO, SEGURANÇA DE CHAVES E LIMITES FREE/PRO
        * =========================================================================
        * DICA PARA O CRIADOR:
-       * Antes de subir para o GitHub, você pode alterar `ADMIN_MASTER_PIN` e
-       * `LICENSE_SECRET_SALT` para valores exclusivos seus.
+       * Antes de subir para o GitHub, troque `ADMIN_MASTER_PIN` e `LICENSE_SECRET_SALT`
+       * por códigos secretos exclusivos seus.
        */
-      const KIWIFY_CHECKOUT_URL = 'https://pay.kiwify.com.br/ymPtZYf';
       const ADMIN_MASTER_PIN = '2026#PRO';
       const LICENSE_SECRET_SALT = 'MARBLEDRAW_OTAVIO_KIWIFY_V2_9941';
       const FREE_MAX_PARTICIPANTS = 8;
+      const MAX_CUSTOM_STAGES = 7;
+      const MIN_CUSTOM_STAGES = 2;
 
-      // Limpa chaves antigas legadas do localStorage para garantir que nenhum nome real antigo reapareça
+      // Remove chaves antigas legadas para garantir que nomes reais antigos nunca apareçam
       try {
         const legacyKeys = ['players', 'names', 'participants', 'marbledraw_names', 'marble_players', 'baskets'];
         legacyKeys.forEach((k) => localStorage.removeItem(k));
-      } catch (e) {
-        // Ignora caso storage esteja restrito
-      }
+      } catch (e) {}
 
       const STORAGE_KEYS = {
         PRO_LICENSE: 'mdraw_v2_pro_license',
         PARTICIPANTS: 'mdraw_v2_participants',
         THEME: 'mdraw_v2_theme',
-        TRACK: 'mdraw_v2_track'
+        TRACK: 'mdraw_v2_track',
+        CUSTOM_STAGES: 'mdraw_v2_custom_stages',
+        BASKET_CONFIGS: 'mdraw_v2_basket_configs'
       };
 
-      // Exatamente 5 nomes genéricos iniciais editáveis pelo usuário
+      // Máximo de 5 nomes genéricos iniciais editáveis
       const DEFAULT_GENERIC_NAMES = [
         'Participante 1',
         'Participante 2',
@@ -558,10 +615,10 @@
       ];
 
       /* =========================================================================
-       * 2. ALGORITMO DE GERAÇÃO E VALIDAÇÃO DE CHAVES PRO (100% CUSTO ZERO / OFFLINE)
-       * Formato das chaves: MDPRO-XXXX-XXXX-CCCC (onde CCCC é assinatura verificável)
+       * 2. ALGORITMO DE GERAÇÃO E VALIDAÇÃO DE CHAVES PRO (CUSTO ZERO / OFFLINE)
+       * Formato: MDPRO-XXXX-XXXX-CCCC
        * ========================================================================= */
-      const KEY_CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Sem 0/O/1/I para evitar erros de digitação
+      const KEY_CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
       function computeSignatureBlock(blockA, blockB) {
         const raw = blockA + '-' + blockB + '::' + LICENSE_SECRET_SALT;
@@ -607,7 +664,7 @@
       }
 
       /* =========================================================================
-       * 3. TEMAS VISUAIS (TODOS PADRONIZADOS PARA PÓDIO — SEM 24/31 EM NENHUM LUGAR)
+       * 3. TEMAS VISUAIS (TODOS PADRONIZADOS PARA FORMATO DE PÓDIO)
        * ========================================================================= */
       const THEMES = {
         classic: {
@@ -630,7 +687,7 @@
           id: 'holiday',
           name: 'Natal e Fim de Ano',
           icon: '🎄',
-          isPro: false, // Liberado no Free para fácil uso e padronizado 100% em formato de Pódio!
+          isPro: false,
           bgOuter: '#071a12',
           bgTrackTop: '#0b291c',
           bgTrackBottom: '#2a0e17',
@@ -677,45 +734,56 @@
       };
 
       /* =========================================================================
-       * 4. MODELOS DE TRAJETO (DIVIDIDOS EM ESTÁGIOS EXATOS DE 600x800 UNIDADES)
-       * Na tela inicial (IDLE), a câmera enquadra EXATAMENTE 1 estágio (600x800),
-       * deixando tudo grande, nítido e bonito. Na corrida, a câmera segue a ação!
+       * 4. MÓDULOS DE ESTÁGIOS E MODELOS DE TRAJETO (FREE: 2 FIXOS | PRO: + ATÉ 7 CONECTÁVEIS)
        * ========================================================================= */
       const WORLD_W = 600;
       const STAGE_H = 800;
+
+      // Módulos existentes que podem ser conectados em qualquer posição (1º ao 7º estágio)
+      const STAGE_MODULES = {
+        plinko: { id: 'plinko', name: '📍 Pinos Plinko' },
+        zigzag: { id: 'zigzag', name: '⚡ Rampas Zigue-Zague' },
+        twin_rotors: { id: 'twin_rotors', name: '⚙️ Moinhos Duplos' },
+        bumper_arena: { id: 'bumper_arena', name: '🔴 Arena Pinball (Bumpers)' },
+        triple_rotors: { id: 'triple_rotors', name: '🌀 Caos Triplo Rotor' },
+        funnel_mix: { id: 'funnel_mix', name: '⏳ Funil & Rotor Central' }
+      };
 
       const TRACK_MODELS = {
         classic3: {
           id: 'classic3',
           name: 'Arena Clássica',
           desc: 'Pinos Plinko, Moinhos Duplos e Funil Final',
-          stagesCount: 3,
           isPro: false,
-          stages: ['plinko_start', 'twin_rotors', 'funnel_finish']
+          stages: ['plinko', 'twin_rotors', 'funnel_mix']
         },
         zigzag3: {
           id: 'zigzag3',
           name: 'Desafio Zigue-Zague',
           desc: 'Rampas Alternadas, Bumpers e Sprint',
-          stagesCount: 3,
           isPro: false,
-          stages: ['zigzag_start', 'bumper_arena', 'funnel_finish']
+          stages: ['zigzag', 'bumper_arena', 'funnel_mix']
         },
         marathon5: {
           id: 'marathon5',
           name: 'Mega Maratona',
           desc: '5 Estágios completos de pura emoção',
-          stagesCount: 5,
           isPro: true,
-          stages: ['plinko_start', 'zigzag_mid', 'twin_rotors', 'bumper_arena', 'funnel_finish']
+          stages: ['plinko', 'zigzag', 'twin_rotors', 'bumper_arena', 'funnel_mix']
         },
         chaos4: {
           id: 'chaos4',
           name: 'Caos dos Rotores',
           desc: '4 Estágios com hélices giratórias e rebatedores',
-          stagesCount: 4,
           isPro: true,
-          stages: ['zigzag_start', 'triple_rotors', 'bumper_arena', 'funnel_finish']
+          stages: ['zigzag', 'triple_rotors', 'bumper_arena', 'funnel_mix']
+        },
+        custom: {
+          id: 'custom',
+          name: 'Personalizado (Até 7 Estágios)',
+          desc: 'Conecte livremente até 7 estágios dos modelos',
+          isPro: true,
+          stages: null
         }
       };
 
@@ -724,15 +792,23 @@
        * ========================================================================= */
       const state = {
         isPro: false,
+        cleanCallMode: false,
         soundEnabled: true,
         selectedThemeId: 'classic',
         selectedTrackId: 'classic3',
-        finishMode: 'podium', // SEMPRE 'podium' por padrão! 'baskets' só se o usuário configurar.
-        customBaskets: ['Prêmio 1', 'Prêmio 2', 'Prêmio 3'],
+        customTrackStages: ['plinko', 'zigzag', 'twin_rotors', 'funnel_mix'],
+
+        // Formato padrão é SEMPRE 'podium'. Cestas com vagas exatas só existem quando ativadas no PRO.
+        finishMode: 'podium',
+        basketConfigs: [
+          { label: 'Cesta 1', slots: 2 },
+          { label: 'Cesta 2', slots: 2 },
+          { label: 'Cesta 3', slots: 1 }
+        ],
 
         gameState: 'IDLE', // 'IDLE' | 'RACING' | 'PAUSED' | 'FINISHED'
-        previewStageIndex: 0, // Estágio exibido na tela inicial (0 = Estágio 1)
-        cameraMode: 'leader', // 'leader' | 'pack'
+        previewStageIndex: 0,
+        cameraMode: 'leader',
         camY: STAGE_H / 2,
         targetCamY: STAGE_H / 2,
 
@@ -752,8 +828,20 @@
         lastFrameTime: 0
       };
 
+      function getActiveTrackStages() {
+        if (state.selectedTrackId === 'custom' && state.isPro) {
+          const valid = (state.customTrackStages || []).filter((id) => Boolean(STAGE_MODULES[id]));
+          if (valid.length >= MIN_CUSTOM_STAGES) {
+            return valid.slice(0, MAX_CUSTOM_STAGES);
+          }
+          return ['plinko', 'funnel_mix'];
+        }
+        const model = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
+        return model.stages || TRACK_MODELS.classic3.stages;
+      }
+
       /* =========================================================================
-       * 6. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API — ZERO ARQUIVOS EXTERNOS)
+       * 6. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API)
        * ========================================================================= */
       let audioCtx = null;
       let lastSoundTimestamp = 0;
@@ -773,7 +861,7 @@
       function playTone(freq, duration = 0.07, type = 'sine', volume = 0.08) {
         if (!state.soundEnabled) return;
         const nowMs = performance.now();
-        if (nowMs - lastSoundTimestamp < 24) return; // Evita saturação sonora
+        if (nowMs - lastSoundTimestamp < 24) return;
         lastSoundTimestamp = nowMs;
 
         const ctx = ensureAudio();
@@ -789,9 +877,7 @@
           gain.connect(ctx.destination);
           osc.start();
           osc.stop(ctx.currentTime + duration);
-        } catch (e) {
-          // Ignora falha de áudio silenciosamente
-        }
+        } catch (e) {}
       }
 
       function playStartFanfare() {
@@ -809,7 +895,7 @@
       }
 
       /* =========================================================================
-       * 7. CONSTRUÇÃO GEOMÉTRICA DOS ESTÁGIOS DA PISTA
+       * 7. CONSTRUÇÃO MODULAR DOS ESTÁGIOS (CONECTA ATÉ 7 ESTÁGIOS PERFEITAMENTE)
        * ========================================================================= */
       const MARBLE_PALETTE = [
         '#38bdf8', '#f43f5e', '#10b981', '#f59e0b', '#a855f7',
@@ -817,40 +903,135 @@
         '#facc15', '#34d399'
       ];
 
-      function getCleanParticipantList() {
-        const rawText = document.getElementById('participantsInput').value || '';
-        let names = rawText
+      function getRawParticipantLines() {
+        const el = document.getElementById('participantsInput');
+        const rawText = el ? el.value : '';
+        return rawText
           .split('\n')
           .map((s) => s.trim())
           .filter((s) => s.length > 0);
+      }
 
+      function getCleanParticipantList() {
+        let names = getRawParticipantLines();
         if (names.length === 0) {
           names = [...DEFAULT_GENERIC_NAMES];
         }
-
         if (!state.isPro && names.length > FREE_MAX_PARTICIPANTS) {
           names = names.slice(0, FREE_MAX_PARTICIPANTS);
-        } else if (names.length > 100) {
-          names = names.slice(0, 100);
+        } else if (names.length > 120) {
+          names = names.slice(0, 120);
         }
         return names;
       }
 
-      function getCleanBasketsList() {
-        const raw = document.getElementById('basketsInput').value || '';
-        let list = raw
-          .split('\n')
-          .map((s) => s.trim())
-          .filter((s) => s.length > 0);
-        if (list.length < 2) {
-          list = ['Cesta A', 'Cesta B'];
+      function populateModuleInBand(moduleId, topY, bottomY, WALL_LEFT, WALL_RIGHT, out) {
+        const { segments, pegs, bumpers, rotors } = out;
+        const bandH = bottomY - topY;
+
+        if (moduleId === 'plinko') {
+          const rows = Math.max(3, Math.min(7, Math.floor(bandH / 78)));
+          const stepY = bandH / (rows + 0.35);
+          for (let r = 0; r < rows; r++) {
+            const py = topY + 24 + r * stepY;
+            const cols = r % 2 === 0 ? 6 : 5;
+            const spacing = 82;
+            const startX = WORLD_W / 2 - ((cols - 1) * spacing) / 2;
+            for (let c = 0; c < cols; c++) {
+              pegs.push({ x: startX + c * spacing, y: py, r: 9 });
+            }
+            if (r % 2 === 1) {
+              segments.push({ x1: WALL_LEFT, y1: py - 22, x2: WALL_LEFT + 44, y2: py + 12 });
+              segments.push({ x1: WALL_RIGHT, y1: py - 22, x2: WALL_RIGHT - 44, y2: py + 12 });
+            }
+          }
+        } else if (moduleId === 'zigzag') {
+          const rampsCount = bandH >= 560 ? 3 : 2;
+          const stepY = bandH / rampsCount;
+          for (let i = 0; i < rampsCount; i++) {
+            const ry1 = topY + 18 + i * stepY;
+            const ry2 = ry1 + Math.min(88, stepY * 0.48);
+            if (i % 2 === 0) {
+              segments.push({ x1: WALL_LEFT, y1: ry1, x2: 405, y2: ry2 });
+              if (i === rampsCount - 1) {
+                bumpers.push({ x: 478, y: ry2 + 18, r: 21, flash: 0 });
+              } else {
+                pegs.push({ x: 468, y: ry2 + 14, r: 11 });
+              }
+            } else {
+              segments.push({ x1: WALL_RIGHT, y1: ry1, x2: 195, y2: ry2 });
+              if (i === rampsCount - 1) {
+                bumpers.push({ x: 122, y: ry2 + 18, r: 21, flash: 0 });
+              } else {
+                pegs.push({ x: 132, y: ry2 + 14, r: 11 });
+              }
+            }
+          }
+        } else if (moduleId === 'twin_rotors') {
+          segments.push({ x1: WALL_LEFT, y1: topY + 10, x2: 132, y2: topY + 62 });
+          segments.push({ x1: WALL_RIGHT, y1: topY + 10, x2: WORLD_W - 132, y2: topY + 62 });
+
+          const rotY1 = topY + bandH * 0.34;
+          rotors.push({ x: 205, y: rotY1, halfLen: 76, angle: 0.3, speed: 2.2 });
+          rotors.push({ x: 395, y: rotY1, halfLen: 76, angle: 1.1, speed: -2.2 });
+
+          if (bandH >= 430) {
+            const midY = topY + bandH * 0.57;
+            bumpers.push({ x: 300, y: midY, r: 24, flash: 0 });
+            bumpers.push({ x: 135, y: midY + 14, r: 19, flash: 0 });
+            bumpers.push({ x: 465, y: midY + 14, r: 19, flash: 0 });
+          }
+
+          const rotY2 = topY + bandH * 0.82;
+          rotors.push({ x: 300, y: rotY2, halfLen: 98, angle: 0.7, speed: 1.9 });
+        } else if (moduleId === 'triple_rotors') {
+          rotors.push({ x: 300, y: topY + bandH * 0.2, halfLen: 96, angle: 0, speed: -2.45 });
+          rotors.push({ x: 185, y: topY + bandH * 0.53, halfLen: 80, angle: 0.9, speed: 2.55 });
+          rotors.push({ x: 415, y: topY + bandH * 0.53, halfLen: 80, angle: 0.2, speed: -2.55 });
+
+          if (bandH >= 420) {
+            segments.push({ x1: WALL_LEFT, y1: topY + bandH * 0.68, x2: 118, y2: topY + bandH * 0.76 });
+            segments.push({ x1: WALL_RIGHT, y1: topY + bandH * 0.68, x2: WORLD_W - 118, y2: topY + bandH * 0.76 });
+            rotors.push({ x: 300, y: topY + bandH * 0.86, halfLen: 102, angle: 1.4, speed: 2.25 });
+          }
+        } else if (moduleId === 'bumper_arena') {
+          const r1 = topY + bandH * 0.16;
+          const r2 = topY + bandH * 0.39;
+          const r3 = topY + bandH * 0.63;
+          const r4 = topY + bandH * 0.86;
+
+          bumpers.push({ x: 200, y: r1, r: 23, flash: 0 });
+          bumpers.push({ x: 400, y: r1, r: 23, flash: 0 });
+          bumpers.push({ x: 300, y: r2, r: 26, flash: 0 });
+          bumpers.push({ x: 135, y: r2 + 24, r: 21, flash: 0 });
+          bumpers.push({ x: 465, y: r2 + 24, r: 21, flash: 0 });
+          bumpers.push({ x: 225, y: r3, r: 23, flash: 0 });
+          bumpers.push({ x: 375, y: r3, r: 23, flash: 0 });
+
+          if (bandH >= 410) {
+            bumpers.push({ x: 300, y: r4, r: 25, flash: 0 });
+          }
+
+          segments.push({ x1: WALL_LEFT, y1: r1 + 35, x2: 95, y2: r1 + 72 });
+          segments.push({ x1: WALL_RIGHT, y1: r1 + 35, x2: WORLD_W - 95, y2: r1 + 72 });
+        } else {
+          // 'funnel_mix': Pinos superiores + Rotor central de suspense
+          const rows = 3;
+          const pegSpan = Math.min(165, bandH * 0.5);
+          for (let r = 0; r < rows; r++) {
+            const py = topY + 20 + (r * pegSpan) / (rows - 1);
+            const cols = r % 2 === 0 ? 5 : 4;
+            const startX = WORLD_W / 2 - ((cols - 1) * 86) / 2;
+            for (let c = 0; c < cols; c++) {
+              pegs.push({ x: startX + c * 86, y: py, r: 9 });
+            }
+          }
+          rotors.push({ x: 300, y: topY + bandH * 0.82, halfLen: 78, angle: 0.4, speed: 2.05 });
         }
-        return list.slice(0, 6);
       }
 
       function buildWorld() {
-        const track = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
-        const stages = track.stages;
+        const stages = getActiveTrackStages();
         const totalH = stages.length * STAGE_H;
 
         const segments = [];
@@ -862,135 +1043,54 @@
         const WALL_LEFT = 36;
         const WALL_RIGHT = WORLD_W - 36;
 
-        // Paredes externas contínuas ao longo de todos os estágios
+        // Paredes externas contínuas
         segments.push({ x1: WALL_LEFT, y1: 30, x2: WALL_LEFT, y2: totalH - 35, isWall: true });
         segments.push({ x1: WALL_RIGHT, y1: 30, x2: WALL_RIGHT, y2: totalH - 35, isWall: true });
-        // Teto e Piso
         segments.push({ x1: WALL_LEFT, y1: 30, x2: WALL_RIGHT, y2: 30, isWall: true });
         segments.push({ x1: WALL_LEFT, y1: totalH - 35, x2: WALL_RIGHT, y2: totalH - 35, isWall: true });
 
-        // Constrói cada estágio individualmente dentro de sua janela [y0, y0 + 800]
-        stages.forEach((stageType, idx) => {
+        stages.forEach((moduleId, idx) => {
           const y0 = idx * STAGE_H;
+          const isFirst = idx === 0;
+          const isLast = idx === stages.length - 1;
 
-          if (stageType === 'plinko_start') {
-            // Funil superior suave da área de largada (y0 + 30 até y0 + 210)
-            segments.push({ x1: WALL_LEFT, y1: y0 + 150, x2: 120, y2: y0 + 215 });
-            segments.push({ x1: WALL_RIGHT, y1: y0 + 150, x2: WORLD_W - 120, y2: y0 + 215 });
+          if (isFirst) {
+            // Funil da câmara de largada acima do portão (y = 195)
+            segments.push({ x1: WALL_LEFT, y1: y0 + 150, x2: 118, y2: y0 + 215 });
+            segments.push({ x1: WALL_RIGHT, y1: y0 + 150, x2: WORLD_W - 118, y2: y0 + 215 });
+          }
 
-            // Matriz de Pinos Plinko bem espaçados no Estágio 1
-            const rows = 6;
-            for (let r = 0; r < rows; r++) {
-              const py = y0 + 290 + r * 76;
-              const cols = r % 2 === 0 ? 6 : 5;
-              const spacing = 82;
-              const startX = WORLD_W / 2 - ((cols - 1) * spacing) / 2;
-              for (let c = 0; c < cols; c++) {
-                pegs.push({ x: startX + c * spacing, y: py, r: 9 });
-              }
-              // Defletores laterais nas linhas ímpares para evitar queda reta junto à parede
-              if (r % 2 === 1) {
-                segments.push({ x1: WALL_LEFT, y1: py - 24, x2: WALL_LEFT + 44, y2: py + 12 });
-                segments.push({ x1: WALL_RIGHT, y1: py - 24, x2: WALL_RIGHT - 44, y2: py + 12 });
-              }
-            }
-          } else if (stageType === 'zigzag_start') {
-            // Largada com rampas alternadas em zigue-zague
-            segments.push({ x1: WALL_LEFT, y1: y0 + 150, x2: 115, y2: y0 + 215 });
-            segments.push({ x1: WALL_RIGHT, y1: y0 + 150, x2: WORLD_W - 115, y2: y0 + 215 });
+          const topBand = isFirst ? y0 + 255 : y0 + 70;
+          const bottomBand = isLast ? y0 + 420 : y0 + 735;
 
-            segments.push({ x1: WALL_LEFT, y1: y0 + 280, x2: 410, y2: y0 + 365 });
-            pegs.push({ x: 465, y: y0 + 380, r: 11 });
+          populateModuleInBand(moduleId, topBand, bottomBand, WALL_LEFT, WALL_RIGHT, {
+            segments,
+            pegs,
+            bumpers,
+            rotors
+          });
 
-            segments.push({ x1: WALL_RIGHT, y1: y0 + 445, x2: 190, y2: y0 + 530 });
-            pegs.push({ x: 135, y: y0 + 545, r: 11 });
-
-            segments.push({ x1: WALL_LEFT, y1: y0 + 610, x2: 390, y2: y0 + 695 });
-            bumpers.push({ x: 475, y: y0 + 715, r: 22, flash: 0 });
-          } else if (stageType === 'zigzag_mid') {
-            segments.push({ x1: WALL_LEFT, y1: y0 + 90, x2: 400, y2: y0 + 185 });
-            bumpers.push({ x: 485, y: y0 + 200, r: 20, flash: 0 });
-
-            segments.push({ x1: WALL_RIGHT, y1: y0 + 290, x2: 200, y2: y0 + 385 });
-            bumpers.push({ x: 115, y: y0 + 400, r: 20, flash: 0 });
-
-            segments.push({ x1: WALL_LEFT, y1: y0 + 495, x2: 395, y2: y0 + 590 });
-            rotors.push({ x: 300, y: y0 + 700, halfLen: 85, angle: 0, speed: 2.1 });
-          } else if (stageType === 'twin_rotors') {
-            // Estágio de Moinhos Duplos + Pinos Guia
-            segments.push({ x1: WALL_LEFT, y1: y0 + 80, x2: 135, y2: y0 + 150 });
-            segments.push({ x1: WALL_RIGHT, y1: y0 + 80, x2: WORLD_W - 135, y2: y0 + 150 });
-
-            rotors.push({ x: 205, y: y0 + 260, halfLen: 78, angle: 0.3, speed: 2.2 });
-            rotors.push({ x: 395, y: y0 + 260, halfLen: 78, angle: 1.1, speed: -2.2 });
-
-            bumpers.push({ x: 300, y: y0 + 410, r: 26, flash: 0 });
-            bumpers.push({ x: 135, y: y0 + 430, r: 20, flash: 0 });
-            bumpers.push({ x: 465, y: y0 + 430, r: 20, flash: 0 });
-
-            rotors.push({ x: 300, y: y0 + 590, halfLen: 105, angle: 0.7, speed: 1.85 });
-
-            for (let c = 0; c < 5; c++) {
-              pegs.push({ x: 120 + c * 90, y: y0 + 725, r: 9 });
-            }
-          } else if (stageType === 'triple_rotors') {
-            rotors.push({ x: 300, y: y0 + 170, halfLen: 100, angle: 0, speed: -2.5 });
-            rotors.push({ x: 185, y: y0 + 390, halfLen: 82, angle: 0.9, speed: 2.6 });
-            rotors.push({ x: 415, y: y0 + 390, halfLen: 82, angle: 0.2, speed: -2.6 });
-            rotors.push({ x: 300, y: y0 + 610, halfLen: 105, angle: 1.4, speed: 2.3 });
-            segments.push({ x1: WALL_LEFT, y1: y0 + 490, x2: 120, y2: y0 + 545 });
-            segments.push({ x1: WALL_RIGHT, y1: y0 + 490, x2: WORLD_W - 120, y2: y0 + 545 });
-          } else if (stageType === 'bumper_arena') {
-            // Arena estilo Pinball com Bumpers Elásticos
-            const layout = [
-              { x: 200, y: y0 + 140, r: 24 },
-              { x: 400, y: y0 + 140, r: 24 },
-              { x: 300, y: y0 + 265, r: 28 },
-              { x: 135, y: y0 + 370, r: 22 },
-              { x: 465, y: y0 + 370, r: 22 },
-              { x: 230, y: y0 + 495, r: 25 },
-              { x: 370, y: y0 + 495, r: 25 },
-              { x: 300, y: y0 + 635, r: 26 }
-            ];
-            layout.forEach((b) => bumpers.push({ ...b, flash: 0 }));
-
-            segments.push({ x1: WALL_LEFT, y1: y0 + 210, x2: 95, y2: y0 + 255 });
-            segments.push({ x1: WALL_RIGHT, y1: y0 + 210, x2: WORLD_W - 95, y2: y0 + 255 });
-            segments.push({ x1: WALL_LEFT, y1: y0 + 550, x2: 110, y2: y0 + 605 });
-            segments.push({ x1: WALL_RIGHT, y1: y0 + 550, x2: WORLD_W - 110, y2: y0 + 605 });
-          } else if (stageType === 'funnel_finish') {
-            // Estágio Final: Pinos + Funil de Suspense + Zona de Chegada (Pódio Padrão ou Cestas Opcionais)
-            for (let r = 0; r < 3; r++) {
-              const py = y0 + 115 + r * 72;
-              const cols = r % 2 === 0 ? 5 : 4;
-              const startX = WORLD_W / 2 - ((cols - 1) * 86) / 2;
-              for (let c = 0; c < cols; c++) {
-                pegs.push({ x: startX + c * 86, y: py, r: 9 });
-              }
-            }
-
-            rotors.push({ x: 300, y: y0 + 355, halfLen: 76, angle: 0.4, speed: 2.0 });
-
+          if (isLast) {
             if (state.finishMode === 'baskets' && state.isPro) {
-              // Modo Cestas Personalizadas (configuradas pelo usuário PRO)
-              const labels = getCleanBasketsList();
-              state.customBaskets = labels;
-              const count = labels.length;
+              // MODO CESTAS COM CONTROLE EXATO DE VAGAS (EXCLUSIVO PRO QUANDO SELECIONADO)
+              const validConfigs = (state.basketConfigs || []).slice(0, 8);
+              const count = Math.max(2, validConfigs.length);
               const usableW = WALL_RIGHT - WALL_LEFT;
               const basketW = usableW / count;
-              const dividerTopY = y0 + 605;
+              const dividerTopY = y0 + 595;
               const dividerBottomY = totalH - 35;
 
-              // Pinos espalhadores antes das cestas
+              // Pinos distribuidores antes das cestas
               for (let i = 0; i < count + 2; i++) {
                 pegs.push({
-                  x: WALL_LEFT + 45 + (i * (usableW - 90)) / (count + 1),
-                  y: y0 + 510,
+                  x: WALL_LEFT + 42 + (i * (usableW - 84)) / (count + 1),
+                  y: y0 + 500,
                   r: 9
                 });
               }
 
               for (let i = 0; i < count; i++) {
+                const cfg = validConfigs[i] || { label: `Cesta ${i + 1}`, slots: 1 };
                 const bx1 = WALL_LEFT + i * basketW;
                 const bx2 = bx1 + basketW;
                 if (i > 0) {
@@ -999,18 +1099,20 @@
                 }
                 baskets.push({
                   index: i,
-                  label: labels[i],
+                  label: (cfg.label || `Cesta ${i + 1}`).trim() || `Cesta ${i + 1}`,
+                  maxSlots: Math.max(1, parseInt(cfg.slots, 10) || 1),
+                  filledCount: 0,
+                  isClosed: false,
                   x1: bx1,
                   x2: bx2,
-                  triggerY: y0 + 685
+                  dividerTopY,
+                  triggerY: y0 + 675
                 });
               }
             } else {
-              // MODO PADRÃO UNIVERSAL DE TODOS OS TEMAS: FORMATO DE PÓDIO (1º, 2º, 3º)
-              // Grande funil dramático direcionando para a linha oficial do Pódio
+              // MODO PADRÃO UNIVERSAL: PÓDIO (1º, 2º, 3º)
               segments.push({ x1: WALL_LEFT, y1: y0 + 445, x2: 232, y2: y0 + 615 });
               segments.push({ x1: WALL_RIGHT, y1: y0 + 445, x2: 368, y2: y0 + 615 });
-              // Corredor de chegada central
               segments.push({ x1: 232, y1: y0 + 615, x2: 232, y2: totalH - 35 });
               segments.push({ x1: 368, y1: y0 + 615, x2: 368, y2: totalH - 35 });
             }
@@ -1062,7 +1164,7 @@
       }
 
       /* =========================================================================
-       * 8. MOTOR DE FÍSICA 2D SUB-STEPPED (COLISÕES PRECISAS E ANTI-TRAVAMENTO)
+       * 8. MOTOR DE FÍSICA 2D + FECHAMENTO EXATO DE VAGAS DAS CESTAS
        * ========================================================================= */
       function resolveCircleSegment(m, x1, y1, x2, y2, restitution = 0.55, extraTangentialVx = 0, extraTangentialVy = 0) {
         const dx = x2 - x1;
@@ -1095,8 +1197,7 @@
           if (vn < 0) {
             m.vx -= (1 + restitution) * vn * nx;
             m.vy -= (1 + restitution) * vn * ny;
-            // Leve transferência de movimento do rotor/superfície
-            m.vx += extraTangentialVx * 0.25;
+            m.vx += extraTangentialVx * 0.35;
             m.vy += extraTangentialVy * 0.25;
           }
           return true;
@@ -1104,26 +1205,50 @@
         return false;
       }
 
+      function getClosedBasketLidSegment(bsk) {
+        // Inclina a tampa da cesta lotada em direção à cesta aberta mais próxima para nenhuma bolinha parar em cima
+        const bskCenter = (bsk.x1 + bsk.x2) / 2;
+        let nearestOpenCenter = WORLD_W / 2;
+        let bestDist = Infinity;
+
+        state.obstacles.baskets.forEach((other) => {
+          if (!other.isClosed) {
+            const c = (other.x1 + other.x2) / 2;
+            const d = Math.abs(c - bskCenter);
+            if (d < bestDist) {
+              bestDist = d;
+              nearestOpenCenter = c;
+            }
+          }
+        });
+
+        const pushRight = nearestOpenCenter >= bskCenter;
+        return {
+          x1: bsk.x1 + 2,
+          y1: pushRight ? bsk.dividerTopY - 12 : bsk.dividerTopY + 2,
+          x2: bsk.x2 - 2,
+          y2: pushRight ? bsk.dividerTopY + 2 : bsk.dividerTopY - 12,
+          pushVx: pushRight ? 125 : -125
+        };
+      }
+
       function stepPhysics(dt) {
-        const track = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
-        const totalH = track.stages.length * STAGE_H;
+        const stages = getActiveTrackStages();
+        const totalH = stages.length * STAGE_H;
         const finishLineY = totalH - 115;
 
         const SUBSTEPS = 4;
         const subDt = dt / SUBSTEPS;
-        const GRAVITY = 540; // px/s²
+        const GRAVITY = 540;
 
         for (let step = 0; step < SUBSTEPS; step++) {
-          // Atualiza ângulo dos moinhos giratórios
           state.obstacles.rotors.forEach((rot) => {
             rot.angle += rot.speed * subDt;
           });
 
-          // Integração de movimento de cada bolinha
           for (let i = 0; i < state.marbles.length; i++) {
             const m = state.marbles[i];
             if (m.finished) {
-              // Bolinhas que já cruzaram a linha desaceleram suavemente no fundo
               m.vx *= 0.92;
               m.vy = Math.min(m.vy + GRAVITY * subDt * 0.4, 90);
               m.x += m.vx * subDt;
@@ -1132,25 +1257,34 @@
             }
 
             m.vy += GRAVITY * subDt;
-            // Leve resistência do ar para estabilidade
             m.vx *= 0.9985;
             m.vy *= 0.999;
 
             m.x += m.vx * subDt;
             m.y += m.vy * subDt;
 
-            // Portão de Largada fechado no modo IDLE
             if (!state.gateOpen) {
               resolveCircleSegment(m, 95, 195, WORLD_W - 95, 195, 0.3);
             }
 
-            // Colisão com paredes e rampas
+            // Paredes e rampas
             for (let s = 0; s < state.obstacles.segments.length; s++) {
               const seg = state.obstacles.segments[s];
               resolveCircleSegment(m, seg.x1, seg.y1, seg.x2, seg.y2, 0.52);
             }
 
-            // Colisão com pinos fixos
+            // Tampas automáticas das Cestas que já atingiram o limite exato de vagas
+            if (state.finishMode === 'baskets' && state.isPro && state.obstacles.baskets.length > 0) {
+              for (let k = 0; k < state.obstacles.baskets.length; k++) {
+                const bsk = state.obstacles.baskets[k];
+                if (bsk.isClosed) {
+                  const lid = getClosedBasketLidSegment(bsk);
+                  resolveCircleSegment(m, lid.x1, lid.y1, lid.x2, lid.y2, 0.68, lid.pushVx, -35);
+                }
+              }
+            }
+
+            // Pinos Plinko
             for (let p = 0; p < state.obstacles.pegs.length; p++) {
               const peg = state.obstacles.pegs[p];
               const dx = m.x - peg.x;
@@ -1174,7 +1308,7 @@
               }
             }
 
-            // Colisão com bumpers elásticos de impulso
+            // Bumpers elásticos
             for (let b = 0; b < state.obstacles.bumpers.length; b++) {
               const bmp = state.obstacles.bumpers[b];
               const dx = m.x - bmp.x;
@@ -1198,7 +1332,7 @@
               }
             }
 
-            // Colisão com moinhos / rotores giratórios
+            // Rotores
             for (let r = 0; r < state.obstacles.rotors.length; r++) {
               const rot = state.obstacles.rotors[r];
               const cos = Math.cos(rot.angle);
@@ -1208,7 +1342,6 @@
               const x2 = rot.x + cos * rot.halfLen;
               const y2 = rot.y + sin * rot.halfLen;
 
-              // Velocidade tangencial aproximada no ponto de contato
               const rx = m.x - rot.x;
               const ry = m.y - rot.y;
               const tangVx = -rot.speed * ry;
@@ -1217,12 +1350,23 @@
               resolveCircleSegment(m, x1, y1, x2, y2, 0.65, tangVx, tangVy);
             }
 
-            // Verificação de Chegada (Pódio ou Cestas)
-            if (state.gateOpen) {
+            // Chegada: Cestas com Vagas Exatas vs Pódio Padrão
+            if (state.gateOpen && state.gameState === 'RACING') {
               if (state.finishMode === 'baskets' && state.isPro && state.obstacles.baskets.length > 0) {
                 for (let k = 0; k < state.obstacles.baskets.length; k++) {
                   const bsk = state.obstacles.baskets[k];
-                  if (m.y >= bsk.triggerY && m.x >= bsk.x1 && m.x <= bsk.x2) {
+                  if (!bsk.isClosed && m.y >= bsk.triggerY && m.x >= bsk.x1 && m.x <= bsk.x2) {
+                    bsk.filledCount += 1;
+                    if (bsk.filledCount >= bsk.maxSlots) {
+                      bsk.isClosed = true;
+                      // Rebate qualquer outra bolinha não finalizada que estivesse entrando na boca dessa cesta no mesmo instante
+                      state.marbles.forEach((other) => {
+                        if (other !== m && !other.finished && other.x >= bsk.x1 && other.x <= bsk.x2 && other.y > bsk.dividerTopY - 12) {
+                          other.y = bsk.dividerTopY - other.r - 14;
+                          other.vy = -185;
+                        }
+                      });
+                    }
                     registerMarbleFinish(m, bsk.label);
                     break;
                   }
@@ -1233,7 +1377,7 @@
             }
           }
 
-          // Colisão Bolinha vs Bolinha (ultrapassagens reais!)
+          // Colisão Bolinha vs Bolinha
           for (let i = 0; i < state.marbles.length; i++) {
             for (let j = i + 1; j < state.marbles.length; j++) {
               const a = state.marbles[i];
@@ -1268,16 +1412,16 @@
           }
         }
 
-        // Sistema anti-travamento durante corrida ativa
+        // Anti-travamento em corrida ativa
         if (state.gameState === 'RACING' && state.gateOpen) {
           state.marbles.forEach((m) => {
             if (m.finished) return;
             const speed = Math.hypot(m.vx, m.vy);
             if (speed < 18) {
               m.stuckTimer += dt;
-              if (m.stuckTimer > 1.1) {
-                m.vx += (Math.random() < 0.5 ? -1 : 1) * (95 + Math.random() * 50);
-                m.vy -= 115;
+              if (m.stuckTimer > 1.0) {
+                m.vx += (Math.random() < 0.5 ? -1 : 1) * (105 + Math.random() * 55);
+                m.vy -= 125;
                 m.stuckTimer = 0;
               }
             } else {
@@ -1286,7 +1430,6 @@
           });
         }
 
-        // Decaimento de brilho dos bumpers e partículas de confete
         state.obstacles.bumpers.forEach((b) => {
           if (b.flash > 0) b.flash = Math.max(0, b.flash - dt * 3.5);
         });
@@ -1317,6 +1460,18 @@
         }
       }
 
+      function concludeRace() {
+        if (state.gameState === 'FINISHED') return;
+        state.gameState = 'FINISHED';
+        playFinishFanfare();
+        syncActionButtonsUI();
+        setTimeout(() => {
+          if (state.gameState === 'FINISHED') {
+            openResultsModal();
+          }
+        }, 850);
+      }
+
       function registerMarbleFinish(m, basketLabel) {
         if (m.finished) return;
         m.finished = true;
@@ -1335,16 +1490,25 @@
 
         updateLiveLeaderboardUI();
 
-        // Verifica se todos concluíram a corrida
-        if (state.finishedOrder.length >= state.marbles.length) {
-          state.gameState = 'FINISHED';
-          playFinishFanfare();
-          syncActionButtonsUI();
-          setTimeout(() => {
-            if (state.gameState === 'FINISHED') {
-              openResultsModal();
+        // Se estiver no modo Cestas PRO e TODAS as vagas configuradas já foram preenchidas, encerra com precisão exata!
+        if (
+          state.finishMode === 'baskets' &&
+          state.isPro &&
+          state.obstacles.baskets.length > 0 &&
+          state.obstacles.baskets.every((b) => b.isClosed)
+        ) {
+          state.marbles.forEach((rem) => {
+            if (!rem.finished) {
+              rem.finished = true;
+              rem.finishBasket = null;
             }
-          }, 850);
+          });
+          concludeRace();
+          return;
+        }
+
+        if (state.finishedOrder.length >= state.marbles.length) {
+          concludeRace();
         }
       }
 
@@ -1352,16 +1516,14 @@
        * 9. SISTEMA DE CÂMERA (1 ESTÁGIO POR VEZ NA TELA INICIAL + DINÂMICA NO JOGO)
        * ========================================================================= */
       function updateCamera(dt) {
-        const track = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
-        const maxStages = track.stages.length;
+        const stages = getActiveTrackStages();
+        const maxStages = stages.length;
         const totalH = maxStages * STAGE_H;
 
         if (state.gameState === 'IDLE') {
-          // REQUISITO 4: Na tela inicial mostra APENAS 1 estágio por vez (nunca espreme a pista toda!)
           const clampedStage = Math.max(0, Math.min(maxStages - 1, state.previewStageIndex));
           state.targetCamY = clampedStage * STAGE_H + STAGE_H / 2;
         } else if (state.gameState === 'RACING' || state.gameState === 'PAUSED') {
-          // Durante o jogo: câmera acompanha dinamicamente as bolinhas sem alterar a jogabilidade
           const active = state.marbles.filter((m) => !m.finished);
           if (active.length > 0) {
             if (state.cameraMode === 'leader') {
@@ -1381,7 +1543,6 @@
           state.targetCamY = totalH - STAGE_H / 2;
         }
 
-        // Limita câmera dentro dos limites da pista mantendo escala nítida de 1 estágio
         const minCamY = STAGE_H / 2;
         const maxCamY = totalH - STAGE_H / 2;
         const clampedTarget = Math.max(minCamY, Math.min(maxCamY, state.targetCamY));
@@ -1391,7 +1552,7 @@
       }
 
       /* =========================================================================
-       * 10. RENDERIZAÇÃO DO CANVAS (ALTA DEFINIÇÃO / RESPONSIVO)
+       * 10. RENDERIZAÇÃO DO CANVAS + MARCA D'ÁGUA NO FREE
        * ========================================================================= */
       const canvas = document.getElementById('raceCanvas');
       const ctx = canvas.getContext('2d');
@@ -1422,17 +1583,56 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
+      function renderFreeWatermark() {
+        if (state.isPro) return;
+
+        // 1. Marca d'água diagonal centralizada no palco (visível em qualquer gravação/call do Free)
+        ctx.save();
+        ctx.translate(viewW / 2, viewH / 2);
+        ctx.rotate(-0.34);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.085)';
+        const mainFontSize = Math.max(22, Math.min(40, Math.floor(viewW * 0.055)));
+        ctx.font = `900 ${mainFontSize}px Inter, sans-serif`;
+        ctx.fillText('MARBLE DRAW • VERSÃO FREE', 0, -6);
+        ctx.font = `700 ${Math.max(12, Math.floor(mainFontSize * 0.45))}px Inter, sans-serif`;
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
+        ctx.fillText('Ative o PRO para remover a marca d’água e liberar Modo Call', 0, mainFontSize * 0.65);
+        ctx.restore();
+
+        // 2. Selo fixo discreto no canto inferior direito do Canvas no modo Free
+        ctx.save();
+        const badgeText = '🔮 MARBLE DRAW FREE • Marca d’água';
+        ctx.font = '800 11px Inter, sans-serif';
+        const padX = 10;
+        const bw = ctx.measureText(badgeText).width + padX * 2;
+        const bh = 24;
+        const bx = viewW - bw - 10;
+        const by = viewH - bh - 10;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(253, 230, 138, 0.9)';
+        ctx.textAlign = 'left';
+        ctx.fillText(badgeText, bx + padX, by + 16);
+        ctx.restore();
+      }
+
       function renderScene(dt) {
         const theme = THEMES[state.selectedThemeId] || THEMES.classic;
-        const track = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
-        const totalStages = track.stages.length;
+        const stages = getActiveTrackStages();
+        const totalStages = stages.length;
         const totalH = totalStages * STAGE_H;
 
-        // Fundo externo da janela
         ctx.fillStyle = theme.bgOuter;
         ctx.fillRect(0, 0, viewW, viewH);
 
-        // Escala que enquadra EXATAMENTE 1 estágio (600 x 800) de forma grande e nítida!
         const scale = Math.min(viewW / WORLD_W, viewH / STAGE_H);
         const offsetX = (viewW - WORLD_W * scale) / 2;
         const offsetY = viewH / 2 - state.camY * scale;
@@ -1441,18 +1641,16 @@
         ctx.translate(offsetX, offsetY);
         ctx.scale(scale, scale);
 
-        // Janela visível em coordenadas do mundo para otimizar desenho
         const visTop = state.camY - (viewH / scale) * 0.6;
         const visBottom = state.camY + (viewH / scale) * 0.6;
 
-        // Fundo da pista com gradiente do tema
         const trackGrad = ctx.createLinearGradient(0, Math.max(0, visTop), 0, Math.min(totalH, visBottom));
         trackGrad.addColorStop(0, theme.bgTrackTop);
         trackGrad.addColorStop(1, theme.bgTrackBottom);
         ctx.fillStyle = trackGrad;
         ctx.fillRect(36, 30, WORLD_W - 72, totalH - 65);
 
-        // Divisórias sutis identificando cada estágio no fundo
+        // Numeração sutil de cada estágio no fundo
         ctx.textAlign = 'center';
         for (let s = 0; s < totalStages; s++) {
           const sy = s * STAGE_H;
@@ -1474,7 +1672,7 @@
           ctx.fillText(`ESTÁGIO ${s + 1}`, WORLD_W / 2, sy + 72);
         }
 
-        // Efeito festivo de neve suave exclusivo do tema "Natal e Fim de Ano"
+        // Neve suave do tema Natal e Fim de Ano
         if (theme.snowParticles) {
           ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
           const baseStageTop = state.camY - STAGE_H / 2;
@@ -1491,21 +1689,44 @@
 
         // Zona de Chegada no último estágio
         const finishLineY = totalH - 115;
-        if (visBottom > totalH - 220) {
+        if (visBottom > totalH - 230) {
           if (state.finishMode === 'baskets' && state.isPro && state.obstacles.baskets.length > 0) {
-            // Desenha Cestas Personalizadas (somente quando o usuário configurou)
             state.obstacles.baskets.forEach((bsk, idx) => {
-              ctx.fillStyle = idx % 2 === 0 ? 'rgba(168, 85, 247, 0.16)' : 'rgba(56, 189, 248, 0.16)';
-              ctx.fillRect(bsk.x1, totalH - 180, bsk.x2 - bsk.x1, 145);
+              ctx.fillStyle = bsk.isClosed
+                ? 'rgba(239, 68, 68, 0.15)'
+                : idx % 2 === 0
+                ? 'rgba(168, 85, 247, 0.16)'
+                : 'rgba(56, 189, 248, 0.16)';
+              ctx.fillRect(bsk.x1, bsk.dividerTopY, bsk.x2 - bsk.x1, totalH - 35 - bsk.dividerTopY);
+
+              // Desenha tampa física quando a cesta atingiu todas as vagas configuradas
+              if (bsk.isClosed) {
+                const lid = getClosedBasketLidSegment(bsk);
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 7;
+                ctx.beginPath();
+                ctx.moveTo(lid.x1, lid.y1);
+                ctx.lineTo(lid.x2, lid.y2);
+                ctx.stroke();
+              }
+
+              const cx = (bsk.x1 + bsk.x2) / 2;
+              const maxChars = state.obstacles.baskets.length >= 6 ? 8 : 12;
+              const label = bsk.label.length > maxChars ? bsk.label.slice(0, maxChars - 1) + '…' : bsk.label;
 
               ctx.fillStyle = '#f8fafc';
-              ctx.font = '800 13px Inter, sans-serif';
-              const cx = (bsk.x1 + bsk.x2) / 2;
-              const label = bsk.label.length > 12 ? bsk.label.slice(0, 11) + '…' : bsk.label;
-              ctx.fillText(label, cx, totalH - 55);
+              ctx.font = '800 12px Inter, sans-serif';
+              ctx.fillText(label, cx, totalH - 64);
+
+              ctx.fillStyle = bsk.isClosed ? '#fca5a5' : '#cbd5e1';
+              ctx.font = '700 10px Inter, sans-serif';
+              ctx.fillText(
+                bsk.isClosed ? `🔒 ${bsk.filledCount}/${bsk.maxSlots}` : `${bsk.filledCount}/${bsk.maxSlots}`,
+                cx,
+                totalH - 48
+              );
             });
           } else {
-            // Desenha Linha Quadriculada + Pódio Padrão (1º, 2º, 3º)
             const sqSize = 17;
             for (let x = 234; x < 366; x += sqSize) {
               for (let r = 0; r < 2; r++) {
@@ -1515,7 +1736,6 @@
               }
             }
 
-            // Ícone e título de Pódio Oficial
             ctx.fillStyle = theme.accentText;
             ctx.font = '900 14px Inter, sans-serif';
             ctx.fillText('🏆 CHEGADA — PÓDIO', WORLD_W / 2, totalH - 52);
@@ -1552,7 +1772,7 @@
           ctx.stroke();
         });
 
-        // Moinhos / Rotores Giratórios
+        // Rotores
         state.obstacles.rotors.forEach((rot) => {
           if (rot.y + rot.halfLen < visTop || rot.y - rot.halfLen > visBottom) return;
           const cos = Math.cos(rot.angle);
@@ -1585,7 +1805,7 @@
           ctx.fill();
         });
 
-        // Bumpers Elásticos
+        // Bumpers
         state.obstacles.bumpers.forEach((bmp) => {
           if (bmp.y + 40 < visTop || bmp.y - 40 > visBottom) return;
           const pulseR = bmp.r + bmp.flash * 5;
@@ -1602,23 +1822,20 @@
           ctx.stroke();
         });
 
-        // Bolinhas dos Participantes
+        // Bolinhas
         state.marbles.forEach((m) => {
           if (m.y + 45 < visTop || m.y - 45 > visBottom) return;
 
-          // Sombra da bolinha
           ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
           ctx.beginPath();
           ctx.arc(m.x + 2, m.y + 4, m.r, 0, Math.PI * 2);
           ctx.fill();
 
-          // Corpo esférico
           ctx.fillStyle = m.color;
           ctx.beginPath();
           ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
           ctx.fill();
 
-          // Brilho especular 3D
           ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
           ctx.beginPath();
           ctx.arc(m.x - m.r * 0.32, m.y - m.r * 0.32, m.r * 0.34, 0, Math.PI * 2);
@@ -1630,7 +1847,6 @@
           ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
           ctx.stroke();
 
-          // Etiqueta com o nome do participante acima da bolinha
           const displayName = m.name.length > 14 ? m.name.slice(0, 13) + '…' : m.name;
           ctx.font = '700 11px Inter, sans-serif';
           const textW = ctx.measureText(displayName).width + 10;
@@ -1645,17 +1861,20 @@
           ctx.fillText(displayName, m.x, labelY + 3);
         });
 
-        // Partículas de Confete
+        // Confetes
         state.particles.forEach((pt) => {
           ctx.fillStyle = pt.color;
           ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
         });
 
         ctx.restore();
+
+        // Marca d'água obrigatória na versão FREE (removida automaticamente no PRO)
+        renderFreeWatermark();
       }
 
       /* =========================================================================
-       * 11. INTERFACE, EVENTOS, MODAIS E CONTROLE FREE vs PRO
+       * 11. INTERFACE, CONSTRUTOR DE 7 ESTÁGIOS, CESTAS COM VAGAS E MODO CALL
        * ========================================================================= */
       let toastTimer = null;
       function showToast(msg) {
@@ -1687,10 +1906,263 @@
         modal.classList.remove('flex');
       }
 
+      // Modo Apresentação Limpa para Call (Exclusivo PRO)
+      function setCleanCallMode(enabled) {
+        if (enabled && !state.isPro) {
+          openProModal('O Modo Apresentação Limpa para Calls (tela limpa sem menus e sem marca d’água) é exclusivo da versão PRO.');
+          return;
+        }
+        state.cleanCallMode = Boolean(enabled);
+
+        const header = document.getElementById('appHeader');
+        const sidebar = document.getElementById('configSidebar');
+        const callTopBar = document.getElementById('cleanCallTopBar');
+        const btnOpenBottom = document.getElementById('btnOpenDrawerBottom');
+
+        if (state.cleanCallMode) {
+          closeMobileDrawer();
+          header.classList.add('hidden');
+          sidebar.classList.add('lg:hidden');
+          callTopBar.classList.remove('hidden');
+          callTopBar.classList.add('flex');
+          btnOpenBottom.classList.add('hidden');
+          showToast('🎥 Modo Apresentação Limpa ativado (ESC para sair)');
+        } else {
+          header.classList.remove('hidden');
+          sidebar.classList.remove('lg:hidden');
+          callTopBar.classList.add('hidden');
+          callTopBar.classList.remove('flex');
+          btnOpenBottom.classList.remove('hidden');
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        }
+
+        requestAnimationFrame(() => {
+          resizeCanvas();
+        });
+      }
+
+      function saveCustomStages() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.CUSTOM_STAGES, JSON.stringify(state.customTrackStages));
+        } catch (e) {}
+      }
+
+      function saveBasketConfigs() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.BASKET_CONFIGS, JSON.stringify(state.basketConfigs));
+        } catch (e) {}
+      }
+
+      function renderCustomTrackBuilderUI() {
+        const box = document.getElementById('customTrackBuilderBox');
+        if (!state.isPro || state.selectedTrackId !== 'custom') {
+          box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+
+        const stages = state.customTrackStages;
+        document.getElementById('customStagesCountBadge').textContent = `${stages.length} / ${MAX_CUSTOM_STAGES}`;
+
+        const addBtn = document.getElementById('btnAddCustomStage');
+        addBtn.disabled = stages.length >= MAX_CUSTOM_STAGES;
+        addBtn.classList.toggle('opacity-40', stages.length >= MAX_CUSTOM_STAGES);
+
+        const listEl = document.getElementById('customStagesList');
+        listEl.innerHTML = '';
+
+        stages.forEach((modId, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-1.5';
+
+          const numBtn = document.createElement('button');
+          numBtn.type = 'button';
+          const isPreviewing = state.previewStageIndex === idx && state.gameState === 'IDLE';
+          numBtn.className =
+            'w-8 h-8 rounded-lg text-[11px] font-black shrink-0 border transition ' +
+            (isPreviewing
+              ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200'
+              : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800');
+          numBtn.textContent = `${idx + 1}º`;
+          numBtn.title = `Visualizar Estágio ${idx + 1}`;
+          numBtn.addEventListener('click', () => {
+            if (state.gameState === 'IDLE') {
+              state.previewStageIndex = idx;
+              updateStageIndicatorUI();
+              renderCustomTrackBuilderUI();
+            }
+          });
+
+          const sel = document.createElement('select');
+          sel.className =
+            'flex-1 h-8 rounded-lg bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none px-2 text-xs font-semibold text-slate-100';
+          Object.values(STAGE_MODULES).forEach((m) => {
+            const opt = document.createElement('option');
+            opt.value = m.id;
+            opt.textContent = m.name;
+            if (m.id === modId) opt.selected = true;
+            sel.appendChild(opt);
+          });
+
+          sel.addEventListener('change', () => {
+            if (state.gameState === 'RACING') {
+              sel.value = modId;
+              return showToast('Reinicie a corrida antes de editar os estágios.');
+            }
+            state.customTrackStages[idx] = sel.value;
+            saveCustomStages();
+            state.previewStageIndex = idx;
+            buildWorld();
+            updateStageIndicatorUI();
+            renderCustomTrackBuilderUI();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          const canDelete = stages.length > MIN_CUSTOM_STAGES;
+          delBtn.disabled = !canDelete;
+          delBtn.className =
+            'w-8 h-8 rounded-lg border text-xs font-bold shrink-0 transition ' +
+            (canDelete
+              ? 'bg-slate-900 hover:bg-rose-500/20 border-slate-700 hover:border-rose-500/40 text-slate-400 hover:text-rose-300'
+              : 'bg-slate-900/40 border-slate-800 text-slate-600 cursor-not-allowed');
+          delBtn.textContent = '✕';
+          delBtn.title = 'Remover estágio';
+          delBtn.addEventListener('click', () => {
+            if (!canDelete) return;
+            if (state.gameState === 'RACING') return showToast('Reinicie a corrida antes de editar os estágios.');
+            state.customTrackStages.splice(idx, 1);
+            saveCustomStages();
+            state.previewStageIndex = Math.min(state.previewStageIndex, state.customTrackStages.length - 1);
+            buildWorld();
+            updateStageIndicatorUI();
+            renderTrackModelsSelector();
+          });
+
+          row.appendChild(numBtn);
+          row.appendChild(sel);
+          row.appendChild(delBtn);
+          listEl.appendChild(row);
+        });
+      }
+
+      function updateBasketSlotsSummaryUI() {
+        const totalSlots = state.basketConfigs.reduce((acc, c) => acc + (Math.max(1, parseInt(c.slots, 10) || 1)), 0);
+        const totalPeople = getCleanParticipantList().length;
+        const slotsEl = document.getElementById('totalBasketSlotsText');
+        const peopleEl = document.getElementById('totalParticipantsForBasketsText');
+        if (slotsEl) slotsEl.textContent = String(totalSlots);
+        if (peopleEl) peopleEl.textContent = String(totalPeople);
+      }
+
+      function renderBasketConfigsUI() {
+        const container = document.getElementById('basketRowsContainer');
+        if (!container) return;
+        container.innerHTML = '';
+
+        const count = state.basketConfigs.length;
+        const addBtn = document.getElementById('btnAddBasketRow');
+        if (addBtn) {
+          addBtn.disabled = count >= 8;
+          addBtn.classList.toggle('opacity-40', count >= 8);
+        }
+
+        state.basketConfigs.forEach((cfg, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-1.5';
+
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.value = cfg.label;
+          nameInput.placeholder = `Cesta ${idx + 1}`;
+          nameInput.className =
+            'flex-1 min-w-0 h-8 rounded-lg bg-slate-900 border border-slate-700 focus:border-purple-400 focus:outline-none px-2.5 text-xs text-slate-100';
+          nameInput.addEventListener('input', () => {
+            state.basketConfigs[idx].label = nameInput.value;
+            saveBasketConfigs();
+            if (state.gameState === 'IDLE' && state.finishMode === 'baskets') {
+              buildWorld();
+            }
+          });
+
+          // Controle exato de vagas (- / input / +)
+          const slotsWrap = document.createElement('div');
+          slotsWrap.className = 'flex items-center bg-slate-900 border border-slate-700 rounded-lg h-8 shrink-0 overflow-hidden';
+
+          const minusBtn = document.createElement('button');
+          minusBtn.type = 'button';
+          minusBtn.className = 'w-6 h-full text-xs font-black text-slate-300 hover:bg-slate-800';
+          minusBtn.textContent = '−';
+
+          const slotsInput = document.createElement('input');
+          slotsInput.type = 'number';
+          slotsInput.min = '1';
+          slotsInput.max = '99';
+          slotsInput.value = String(Math.max(1, parseInt(cfg.slots, 10) || 1));
+          slotsInput.title = 'Número exato de vagas nesta cesta';
+          slotsInput.className =
+            'w-9 h-full bg-transparent text-center text-xs font-extrabold text-purple-300 focus:outline-none';
+
+          const plusBtn = document.createElement('button');
+          plusBtn.type = 'button';
+          plusBtn.className = 'w-6 h-full text-xs font-black text-slate-300 hover:bg-slate-800';
+          plusBtn.textContent = '+';
+
+          const applyNewSlots = (val) => {
+            const clamped = Math.max(1, Math.min(99, parseInt(val, 10) || 1));
+            state.basketConfigs[idx].slots = clamped;
+            slotsInput.value = String(clamped);
+            saveBasketConfigs();
+            updateBasketSlotsSummaryUI();
+            if (state.gameState === 'IDLE' && state.finishMode === 'baskets') {
+              buildWorld();
+            }
+          };
+
+          minusBtn.addEventListener('click', () => applyNewSlots((parseInt(slotsInput.value, 10) || 1) - 1));
+          plusBtn.addEventListener('click', () => applyNewSlots((parseInt(slotsInput.value, 10) || 1) + 1));
+          slotsInput.addEventListener('change', () => applyNewSlots(slotsInput.value));
+
+          slotsWrap.appendChild(minusBtn);
+          slotsWrap.appendChild(slotsInput);
+          slotsWrap.appendChild(plusBtn);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          const canDelete = count > 2;
+          delBtn.disabled = !canDelete;
+          delBtn.className =
+            'w-7 h-8 rounded-lg border text-xs font-bold shrink-0 transition ' +
+            (canDelete
+              ? 'bg-slate-900 hover:bg-rose-500/20 border-slate-700 text-slate-400 hover:text-rose-300'
+              : 'bg-slate-900/40 border-slate-800 text-slate-600 cursor-not-allowed');
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', () => {
+            if (!canDelete) return;
+            if (state.gameState === 'RACING') return showToast('Reinicie antes de remover cestas.');
+            state.basketConfigs.splice(idx, 1);
+            saveBasketConfigs();
+            renderBasketConfigsUI();
+            updateBasketSlotsSummaryUI();
+            if (state.gameState === 'IDLE' && state.finishMode === 'baskets') buildWorld();
+          });
+
+          row.appendChild(nameInput);
+          row.appendChild(slotsWrap);
+          row.appendChild(delBtn);
+          container.appendChild(row);
+        });
+
+        updateBasketSlotsSummaryUI();
+      }
+
       function updateProStatusUI() {
         const badge = document.getElementById('planBadge');
         const headerBtnText = document.getElementById('btnHeaderProText');
         const basketsProTag = document.getElementById('basketsProTag');
+        const cleanCallProBadge = document.getElementById('cleanCallProBadge');
 
         if (state.isPro) {
           badge.textContent = 'PRO ATIVO 👑';
@@ -1698,14 +2170,16 @@
             'text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40';
           headerBtnText.textContent = 'PRO Ativo';
           basketsProTag.classList.add('hidden');
+          cleanCallProBadge.classList.add('hidden');
         } else {
           badge.textContent = 'FREE';
           badge.className =
             'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
           headerBtnText.textContent = 'Seja PRO';
           basketsProTag.classList.remove('hidden');
+          cleanCallProBadge.classList.remove('hidden');
 
-          // Se estiver no Free, garante que opções PRO não fiquem selecionadas indevidamente
+          if (state.cleanCallMode) setCleanCallMode(false);
           if (THEMES[state.selectedThemeId]?.isPro) state.selectedThemeId = 'classic';
           if (TRACK_MODELS[state.selectedTrackId]?.isPro) state.selectedTrackId = 'classic3';
           if (state.finishMode === 'baskets') state.finishMode = 'podium';
@@ -1724,6 +2198,7 @@
         Object.values(TRACK_MODELS).forEach((trk) => {
           const isSelected = state.selectedTrackId === trk.id;
           const locked = trk.isPro && !state.isPro;
+          const stagesLen = trk.id === 'custom' ? state.customTrackStages.length : trk.stages.length;
 
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -1740,17 +2215,23 @@
                 ${
                   locked
                     ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">PRO 👑</span>'
+                    : trk.isPro
+                    ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-bold">PRO</span>'
                     : '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">GRÁTIS</span>'
                 }
               </div>
               <p class="text-[11px] text-slate-400 truncate mt-0.5">${trk.desc}</p>
             </div>
-            <span class="text-[11px] font-bold text-slate-400 shrink-0">${trk.stagesCount} est.</span>
+            <span class="text-[11px] font-bold text-slate-400 shrink-0">${stagesLen} est.</span>
           `;
 
           btn.addEventListener('click', () => {
             if (locked) {
-              openProModal(`O modelo "${trk.name}" (${trk.stagesCount} estágios) é exclusivo da versão PRO.`);
+              const msg =
+                trk.id === 'custom'
+                  ? 'O Construtor de Trajeto Personalizado (conectando até 7 estágios) é exclusivo da versão PRO.'
+                  : `O modelo "${trk.name}" é exclusivo da versão PRO.`;
+              openProModal(msg);
               return;
             }
             if (state.gameState === 'RACING') return showToast('Reinicie a corrida antes de trocar a pista.');
@@ -1759,7 +2240,6 @@
             try {
               localStorage.setItem(STORAGE_KEYS.TRACK, trk.id);
             } catch (e) {}
-            document.getElementById('trackStagesLabel').textContent = `${trk.stagesCount} Estágios`;
             renderTrackModelsSelector();
             resetToIdleStageOne();
           });
@@ -1767,8 +2247,9 @@
           grid.appendChild(btn);
         });
 
-        const currentTrack = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
-        document.getElementById('trackStagesLabel').textContent = `${currentTrack.stagesCount} Estágios`;
+        const activeLen = getActiveTrackStages().length;
+        document.getElementById('trackStagesLabel').textContent = `${activeLen} Estágios`;
+        renderCustomTrackBuilderUI();
       }
 
       function renderThemesSelector() {
@@ -1804,7 +2285,6 @@
               openProModal(`O tema visual "${thm.name}" faz parte do pacote Marble Draw PRO.`);
               return;
             }
-            // REQUISITO 2: Trocar de tema altera apenas o visual e NUNCA tira do formato de pódio!
             state.selectedThemeId = thm.id;
             try {
               localStorage.setItem(STORAGE_KEYS.THEME, thm.id);
@@ -1821,12 +2301,14 @@
         const btnBaskets = document.getElementById('btnModeBaskets');
         const basketsBox = document.getElementById('customBasketsConfig');
 
+        // A configuração de Cestas e Vagas SÓ aparece quando PRO + modo 'baskets' estiverem ativos!
         if (state.finishMode === 'baskets' && state.isPro) {
           btnBaskets.className =
             'py-2.5 px-3 rounded-xl border border-purple-400 bg-purple-500/20 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition';
           btnPodium.className =
             'py-2.5 px-3 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 text-xs font-bold flex items-center justify-center gap-1.5 transition';
           basketsBox.classList.remove('hidden');
+          renderBasketConfigsUI();
         } else {
           state.finishMode = 'podium';
           btnPodium.className =
@@ -1838,13 +2320,9 @@
       }
 
       function updateParticipantCounterUI() {
-        const textarea = document.getElementById('participantsInput');
-        const lines = textarea.value
-          .split('\n')
-          .map((s) => s.trim())
-          .filter((s) => s.length > 0);
-
+        const lines = getRawParticipantLines();
         const badge = document.getElementById('participantCountBadge');
+
         if (state.isPro) {
           badge.textContent = `${lines.length} participantes (PRO)`;
           badge.className =
@@ -1856,12 +2334,23 @@
               ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300'
               : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300';
         }
+
+        if (state.isPro && state.finishMode === 'baskets') {
+          updateBasketSlotsSummaryUI();
+        }
       }
 
       function updateStageIndicatorUI() {
-        const track = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
-        const total = track.stages.length;
+        const total = getActiveTrackStages().length;
         document.getElementById('stageIndicatorText').textContent = `Estágio ${state.previewStageIndex + 1} / ${total}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
 
       function updateLiveLeaderboardUI() {
@@ -1871,18 +2360,18 @@
 
         const total = state.marbles.length;
         const done = state.finishedOrder.length;
+        const inBasketsMode = state.finishMode === 'baskets' && state.isPro;
 
         if (state.gameState === 'IDLE') {
           statusTitle.textContent = `${total} na Largada`;
           finishedCountEl.textContent = '';
         } else {
-          statusTitle.textContent = state.finishMode === 'baskets' ? 'Cestas' : 'Pódio Ao Vivo';
+          statusTitle.textContent = inBasketsMode ? 'Cestas Ao Vivo' : 'Pódio Ao Vivo';
           finishedCountEl.textContent = `${done}/${total}`;
         }
 
-        // Ordena: quem já terminou (por ordem de chegada) seguido por quem está mais abaixo na pista
         const ranked = [...state.marbles].sort((a, b) => {
-          if (a.finished && b.finished) return a.finishRank - b.finishRank;
+          if (a.finished && b.finished) return (a.finishRank || 9999) - (b.finishRank || 9999);
           if (a.finished) return -1;
           if (b.finished) return 1;
           return b.y - a.y;
@@ -1892,24 +2381,16 @@
         listEl.innerHTML = ranked
           .slice(0, 3)
           .map((m, idx) => {
-            const tag = m.finishBasket ? ` <span class="text-purple-300">(${m.finishBasket})</span>` : '';
+            const tag = inBasketsMode && m.finishBasket ? ` <span class="text-purple-300">(${escapeHtml(m.finishBasket)})</span>` : '';
             return `
               <div class="flex items-center gap-1.5 truncate">
-                <span>${medals[idx] || `${idx + 1}º`}</span>
+                <span>${inBasketsMode ? `${idx + 1}º` : medals[idx] || `${idx + 1}º`}</span>
                 <span class="w-2 h-2 rounded-full shrink-0" style="background:${m.color}"></span>
                 <span class="font-bold text-slate-100 truncate">${escapeHtml(m.name)}${tag}</span>
               </div>
             `;
           })
           .join('');
-      }
-
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
       }
 
       function syncActionButtonsUI() {
@@ -1940,7 +2421,8 @@
           btnPause.textContent = '▶ Continuar';
         } else if (state.gameState === 'FINISHED') {
           btnStart.classList.remove('hidden');
-          btnStart.innerHTML = '<span>🏆</span><span>VER PÓDIO</span>';
+          const label = state.finishMode === 'baskets' && state.isPro ? 'VER RESULTADO' : 'VER PÓDIO';
+          btnStart.innerHTML = `<span>🏆</span><span>${label}</span>`;
           btnPause.classList.add('hidden');
         }
       }
@@ -1952,6 +2434,7 @@
         state.targetCamY = STAGE_H / 2;
         buildWorld();
         updateStageIndicatorUI();
+        renderCustomTrackBuilderUI();
         syncActionButtonsUI();
       }
 
@@ -1961,12 +2444,7 @@
           return;
         }
 
-        // Verifica se o usuário digitou mais nomes que o limite Free para avisar gentilmente, mas ainda permite jogar com até 8 no Free!
-        const rawLines = document
-          .getElementById('participantsInput')
-          .value.split('\n')
-          .map((s) => s.trim())
-          .filter((s) => s.length > 0);
+        const rawLines = getRawParticipantLines();
 
         if (!state.isPro && rawLines.length > FREE_MAX_PARTICIPANTS) {
           openProModal(
@@ -1999,10 +2477,50 @@
         const subEl = document.getElementById('resultsModalSubtitle');
 
         const winners = state.finishedOrder;
-        if (state.finishMode === 'baskets' && state.isPro) {
+        const inBasketsMode = state.finishMode === 'baskets' && state.isPro;
+
+        if (inBasketsMode) {
           titleEl.textContent = 'Resultado das Cestas';
-          subEl.textContent = 'Destino de cada bolinha sorteada';
+          subEl.textContent = 'Distribuição oficial conforme limite exato de vagas';
           podiumBox.classList.add('hidden');
+
+          // Agrupa resultados por cesta respeitando as vagas configuradas (só aparece no modo Cestas PRO!)
+          const groupedHtml = state.obstacles.baskets
+            .map((bsk) => {
+              const members = winners.filter((m) => m.finishBasket === bsk.label);
+              const membersTags =
+                members.length > 0
+                  ? members
+                      .map(
+                        (m) =>
+                          `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white"><span class="w-2 h-2 rounded-full" style="background:${m.color}"></span>${escapeHtml(m.name)}</span>`
+                      )
+                      .join(' ')
+                  : '<span class="text-[11px] text-slate-500 italic">Nenhum sorteado</span>';
+
+              return `
+                <div class="p-3 rounded-xl bg-slate-950/90 border border-purple-500/30 space-y-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-extrabold text-purple-300">🧺 ${escapeHtml(bsk.label)}</span>
+                    <span class="text-[11px] font-bold text-slate-400">${members.length} / ${bsk.maxSlots} vaga(s)</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">${membersTags}</div>
+                </div>
+              `;
+            })
+            .join('');
+
+          const unassigned = state.marbles.filter((m) => !m.finishBasket);
+          const unassignedHtml =
+            unassigned.length > 0
+              ? `
+                <div class="p-2.5 rounded-xl bg-slate-950/50 border border-slate-800 text-[11px] text-slate-400">
+                  <strong>Fora das vagas (${unassigned.length}):</strong> ${unassigned.map((m) => escapeHtml(m.name)).join(', ')}
+                </div>
+              `
+              : '';
+
+          listBox.innerHTML = groupedHtml + unassignedHtml;
         } else {
           titleEl.textContent = 'Pódio Oficial';
           subEl.textContent = 'Classificação final da corrida';
@@ -2031,27 +2549,23 @@
             renderPedestal(second, 2, 'h-16', '🥈', 'bg-slate-700/60 border-slate-500') +
             renderPedestal(first, 1, 'h-24', '🥇', 'bg-amber-500/30 border-amber-400') +
             renderPedestal(third, 3, 'h-12', '🥉', 'bg-amber-800/30 border-amber-700');
-        }
 
-        listBox.innerHTML = winners
-          .map((m, idx) => {
-            const sec = (m.finishTimeMs / 1000).toFixed(2) + 's';
-            const rightText = m.finishBasket
-              ? `<span class="px-2 py-0.5 rounded-lg bg-purple-500/20 text-purple-300 font-bold text-xs">${escapeHtml(m.finishBasket)}</span>`
-              : `<span class="text-[11px] text-slate-400 font-mono">${sec}</span>`;
-
-            return `
-              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800/80 text-xs">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span class="font-black text-slate-400 w-6">${idx + 1}º</span>
-                  <span class="w-3 h-3 rounded-full shrink-0" style="background:${m.color}"></span>
-                  <span class="font-bold text-white truncate">${escapeHtml(m.name)}</span>
+          listBox.innerHTML = winners
+            .map((m, idx) => {
+              const sec = (m.finishTimeMs / 1000).toFixed(2) + 's';
+              return `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800/80 text-xs">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-black text-slate-400 w-6">${idx + 1}º</span>
+                    <span class="w-3 h-3 rounded-full shrink-0" style="background:${m.color}"></span>
+                    <span class="font-bold text-white truncate">${escapeHtml(m.name)}</span>
+                  </div>
+                  <span class="text-[11px] text-slate-400 font-mono">${sec}</span>
                 </div>
-                ${rightText}
-              </div>
-            `;
-          })
-          .join('');
+              `;
+            })
+            .join('');
+        }
 
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -2079,10 +2593,8 @@
         document.body.removeChild(temp);
       }
 
-      /* =========================================================================
-       * 12. GAVETA MOBILE E NAVEGAÇÃO DE ESTÁGIOS POR TOQUE / BOTÕES
-       * ========================================================================= */
       function openMobileDrawer() {
+        if (state.cleanCallMode) return;
         document.getElementById('configSidebar').classList.remove('-translate-x-full');
         document.getElementById('drawerBackdrop').classList.remove('hidden');
       }
@@ -2093,54 +2605,104 @@
       }
 
       /* =========================================================================
-       * 13. INICIALIZAÇÃO DE EVENTOS E LOOP PRINCIPAL
+       * 12. EVENTOS E INICIALIZAÇÃO
        * ========================================================================= */
+      function toggleSound() {
+        state.soundEnabled = !state.soundEnabled;
+        const icon = state.soundEnabled ? '🔊' : '🔇';
+        document.getElementById('btnToggleSound').textContent = icon;
+        document.getElementById('btnCallSound').textContent = icon;
+        showToast(state.soundEnabled ? 'Som ativado' : 'Som silenciado');
+      }
+
       function bindUIEvents() {
-        // Gaveta mobile
         document.getElementById('btnOpenMobileDrawer').addEventListener('click', openMobileDrawer);
         document.getElementById('btnOpenDrawerBottom').addEventListener('click', openMobileDrawer);
         document.getElementById('btnCloseMobileDrawer').addEventListener('click', closeMobileDrawer);
         document.getElementById('drawerBackdrop').addEventListener('click', closeMobileDrawer);
 
-        // Som
-        document.getElementById('btnToggleSound').addEventListener('click', () => {
-          state.soundEnabled = !state.soundEnabled;
-          document.getElementById('btnToggleSound').textContent = state.soundEnabled ? '🔊' : '🔇';
-          showToast(state.soundEnabled ? 'Som ativado' : 'Som silenciado');
+        document.getElementById('btnToggleSound').addEventListener('click', toggleSound);
+        document.getElementById('btnCallSound').addEventListener('click', toggleSound);
+
+        // Modo Apresentação Limpa para Call (PRO)
+        document.getElementById('btnCleanCallMode').addEventListener('click', () => {
+          setCleanCallMode(true);
+        });
+        document.getElementById('btnExitCleanCall').addEventListener('click', () => {
+          setCleanCallMode(false);
+        });
+        document.getElementById('btnCallFullscreen').addEventListener('click', () => {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.().catch(() => {});
+          } else {
+            document.exitFullscreen?.().catch(() => {});
+          }
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && state.cleanCallMode) {
+            setCleanCallMode(false);
+          }
         });
 
-        // Controles de Corrida (100% funcionais no Free!)
+        // Controles de Corrida
         document.getElementById('btnStartRace').addEventListener('click', startRace);
-
         document.getElementById('btnPauseRace').addEventListener('click', () => {
-          if (state.gameState === 'RACING') {
-            state.gameState = 'PAUSED';
-          } else if (state.gameState === 'PAUSED') {
-            state.gameState = 'RACING';
-          }
+          if (state.gameState === 'RACING') state.gameState = 'PAUSED';
+          else if (state.gameState === 'PAUSED') state.gameState = 'RACING';
           syncActionButtonsUI();
         });
-
         document.getElementById('btnResetRace').addEventListener('click', () => {
           closeResultsModal();
           resetToIdleStageOne();
         });
 
-        // Navegação entre estágios individuais na tela inicial (1 estágio por vez!)
+        // Construtor de Trajeto Personalizado (Até 7 estágios no PRO)
+        document.getElementById('btnAddCustomStage').addEventListener('click', () => {
+          if (!state.isPro) return;
+          if (state.gameState === 'RACING') return showToast('Reinicie antes de adicionar estágios.');
+          if (state.customTrackStages.length >= MAX_CUSTOM_STAGES) {
+            return showToast(`Limite máximo de ${MAX_CUSTOM_STAGES} estágios atingido.`);
+          }
+          const modKeys = Object.keys(STAGE_MODULES);
+          const nextMod = modKeys[state.customTrackStages.length % modKeys.length];
+          state.customTrackStages.push(nextMod);
+          saveCustomStages();
+          state.previewStageIndex = state.customTrackStages.length - 1;
+          buildWorld();
+          updateStageIndicatorUI();
+          renderTrackModelsSelector();
+        });
+
+        document.getElementById('btnRandomCustomStages').addEventListener('click', () => {
+          if (!state.isPro) return;
+          if (state.gameState === 'RACING') return showToast('Reinicie antes de sortear a pista.');
+          const modKeys = Object.keys(STAGE_MODULES);
+          const len = state.customTrackStages.length;
+          state.customTrackStages = Array.from({ length: len }, () => modKeys[Math.floor(Math.random() * modKeys.length)]);
+          saveCustomStages();
+          state.previewStageIndex = 0;
+          buildWorld();
+          updateStageIndicatorUI();
+          renderCustomTrackBuilderUI();
+          showToast('Sequência de estágios sorteada!');
+        });
+
+        // Navegação entre estágios na tela inicial (1 estágio por vez)
         document.getElementById('btnPrevStage').addEventListener('click', () => {
           if (state.gameState !== 'IDLE') return;
           state.previewStageIndex = Math.max(0, state.previewStageIndex - 1);
           updateStageIndicatorUI();
+          renderCustomTrackBuilderUI();
         });
 
         document.getElementById('btnNextStage').addEventListener('click', () => {
           if (state.gameState !== 'IDLE') return;
-          const track = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
-          state.previewStageIndex = Math.min(track.stages.length - 1, state.previewStageIndex + 1);
+          const total = getActiveTrackStages().length;
+          state.previewStageIndex = Math.min(total - 1, state.previewStageIndex + 1);
           updateStageIndicatorUI();
+          renderCustomTrackBuilderUI();
         });
 
-        // Swipe vertical no canvas quando em IDLE para inspecionar estágios 1 por 1
         let touchStartY = null;
         canvas.addEventListener('touchstart', (e) => {
           if (state.gameState === 'IDLE' && e.touches.length === 1) {
@@ -2151,13 +2713,15 @@
         canvas.addEventListener('touchend', (e) => {
           if (state.gameState === 'IDLE' && touchStartY !== null && e.changedTouches.length === 1) {
             const deltaY = e.changedTouches[0].clientY - touchStartY;
-            const track = TRACK_MODELS[state.selectedTrackId] || TRACK_MODELS.classic3;
+            const total = getActiveTrackStages().length;
             if (deltaY < -45) {
-              state.previewStageIndex = Math.min(track.stages.length - 1, state.previewStageIndex + 1);
+              state.previewStageIndex = Math.min(total - 1, state.previewStageIndex + 1);
               updateStageIndicatorUI();
+              renderCustomTrackBuilderUI();
             } else if (deltaY > 45) {
               state.previewStageIndex = Math.max(0, state.previewStageIndex - 1);
               updateStageIndicatorUI();
+              renderCustomTrackBuilderUI();
             }
           }
           touchStartY = null;
@@ -2180,23 +2744,18 @@
             'text-[11px] font-bold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700';
         });
 
-        // Edição de Participantes
+        // Participantes
         const participantsInput = document.getElementById('participantsInput');
         participantsInput.addEventListener('input', () => {
           updateParticipantCounterUI();
           try {
             localStorage.setItem(STORAGE_KEYS.PARTICIPANTS, participantsInput.value);
           } catch (e) {}
-          if (state.gameState === 'IDLE') {
-            spawnMarbles();
-          }
+          if (state.gameState === 'IDLE') spawnMarbles();
         });
 
         document.getElementById('btnShuffleNames').addEventListener('click', () => {
-          const lines = participantsInput.value
-            .split('\n')
-            .map((s) => s.trim())
-            .filter((s) => s.length > 0);
+          const lines = getRawParticipantLines();
           for (let i = lines.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [lines[i], lines[j]] = [lines[j], lines[i]];
@@ -2219,7 +2778,7 @@
           showToast('5 nomes genéricos restaurados!');
         });
 
-        // Formato de Chegada (Pódio Padrão vs Cestas Opcionais)
+        // Formato de Chegada: Pódio vs Cestas com Controle Exato de Vagas
         document.getElementById('btnModePodium').addEventListener('click', () => {
           if (state.gameState === 'RACING') return showToast('Reinicie antes de mudar o formato.');
           state.finishMode = 'podium';
@@ -2229,7 +2788,7 @@
 
         document.getElementById('btnModeBaskets').addEventListener('click', () => {
           if (!state.isPro) {
-            openProModal('O modo de Cestas Personalizadas é um recurso exclusivo da versão PRO.');
+            openProModal('Cestas Personalizadas com controle exato de vagas são exclusivas da versão PRO.');
             return;
           }
           if (state.gameState === 'RACING') return showToast('Reinicie antes de mudar o formato.');
@@ -2238,10 +2797,33 @@
           buildWorld();
         });
 
-        document.getElementById('basketsInput').addEventListener('input', () => {
-          if (state.gameState === 'IDLE' && state.finishMode === 'baskets') {
-            buildWorld();
-          }
+        document.getElementById('btnAddBasketRow').addEventListener('click', () => {
+          if (!state.isPro || state.basketConfigs.length >= 8) return;
+          if (state.gameState === 'RACING') return showToast('Reinicie antes de adicionar cestas.');
+          state.basketConfigs.push({
+            label: `Cesta ${state.basketConfigs.length + 1}`,
+            slots: 1
+          });
+          saveBasketConfigs();
+          renderBasketConfigsUI();
+          if (state.gameState === 'IDLE' && state.finishMode === 'baskets') buildWorld();
+        });
+
+        document.getElementById('btnAutoDistributeSlots').addEventListener('click', () => {
+          if (!state.isPro) return;
+          if (state.gameState === 'RACING') return showToast('Reinicie antes de redistribuir vagas.');
+          const totalPeople = Math.max(state.basketConfigs.length, getCleanParticipantList().length);
+          const count = state.basketConfigs.length;
+          const base = Math.floor(totalPeople / count);
+          let rem = totalPeople % count;
+          state.basketConfigs.forEach((c) => {
+            c.slots = base + (rem > 0 ? 1 : 0);
+            if (rem > 0) rem--;
+          });
+          saveBasketConfigs();
+          renderBasketConfigsUI();
+          if (state.gameState === 'IDLE' && state.finishMode === 'baskets') buildWorld();
+          showToast(`Vagas igualadas para ${totalPeople} participantes!`);
         });
 
         // Modal Resultados
@@ -2252,19 +2834,22 @@
           startRace();
         });
         document.getElementById('btnCopyResults').addEventListener('click', () => {
-          const lines = state.finishedOrder.map((m, idx) =>
-            m.finishBasket ? `${idx + 1}º ${m.name} -> ${m.finishBasket}` : `${idx + 1}º Lugar: ${m.name}`
-          );
-          copyTextSafe('🏆 Resultado Marble Draw:\n' + lines.join('\n'), 'Resultado copiado!');
+          if (state.finishMode === 'baskets' && state.isPro) {
+            const lines = state.obstacles.baskets.map((bsk) => {
+              const members = state.finishedOrder.filter((m) => m.finishBasket === bsk.label).map((m) => m.name);
+              return `🧺 ${bsk.label} (${members.length}/${bsk.maxSlots}): ${members.join(', ') || '-'}`;
+            });
+            copyTextSafe('🏆 Resultado das Cestas — Marble Draw:\n' + lines.join('\n'), 'Resultado das cestas copiado!');
+          } else {
+            const lines = state.finishedOrder.map((m, idx) => `${idx + 1}º Lugar: ${m.name}`);
+            copyTextSafe('🏆 Pódio Marble Draw:\n' + lines.join('\n'), 'Pódio copiado!');
+          }
         });
 
-        // Modal PRO & Ativação de Chave
+        // Modal PRO & Ativação
         document.getElementById('btnHeaderPro').addEventListener('click', () => {
-          if (state.isPro) {
-            showToast('Sua versão PRO já está ativa neste dispositivo! 👑');
-          } else {
-            openProModal();
-          }
+          if (state.isPro) showToast('Sua versão PRO já está ativa neste dispositivo! 👑');
+          else openProModal();
         });
         document.getElementById('btnFooterActivateKey').addEventListener('click', () => openProModal());
         document.getElementById('btnCloseProModal').addEventListener('click', closeProModal);
@@ -2285,12 +2870,12 @@
             updateProStatusUI();
             setTimeout(closeProModal, 900);
           } else {
-            feedback.textContent = '✕ Chave inválida. Verifique os caracteres no formato MDPRO-XXXX-XXXX-XXXX.';
+            feedback.textContent = '✕ Chave inválida. Verifique o código no formato MDPRO-XXXX-XXXX-XXXX.';
             feedback.className = 'text-xs font-bold text-rose-400';
           }
         });
 
-        // Painel Secreto Gerador de Chaves do Criador (5 cliques rápidos no Logo OU ?admin=1 na URL)
+        // Painel Secreto do Criador (5 cliques rápidos no logo OU ?admin=1)
         let logoTapCount = 0;
         let logoTapTimer = null;
         document.getElementById('brandLogoTrigger').addEventListener('click', () => {
@@ -2352,7 +2937,7 @@
           }
           updateProStatusUI();
           resetToIdleStageOne();
-          showToast(state.isPro ? 'Modo PRO ativado para teste' : 'Voltou para modo FREE');
+          showToast(state.isPro ? 'Modo PRO ativado para teste' : 'Voltou para modo FREE (com marca d’água)');
         });
 
         window.addEventListener('resize', resizeCanvas);
@@ -2365,7 +2950,6 @@
       }
 
       function loadInitialState() {
-        // Verifica licença PRO salva
         try {
           const savedKey = localStorage.getItem(STORAGE_KEYS.PRO_LICENSE);
           if (savedKey && validateProKey(savedKey)) {
@@ -2373,7 +2957,6 @@
           }
         } catch (e) {}
 
-        // Carrega participantes salvos na v2 ou inicia com os 5 nomes genéricos
         const participantsInput = document.getElementById('participantsInput');
         let initialNamesText = DEFAULT_GENERIC_NAMES.join('\n');
         try {
@@ -2384,10 +2967,24 @@
         } catch (e) {}
         participantsInput.value = initialNamesText;
 
-        // Carrega cestas neutras padrão para caso o usuário PRO ative no futuro (sem 24 ou 31)
-        document.getElementById('basketsInput').value = 'Prêmio 1\nPrêmio 2\nPrêmio 3';
+        try {
+          const savedCustomStages = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_STAGES) || 'null');
+          if (Array.isArray(savedCustomStages) && savedCustomStages.length >= MIN_CUSTOM_STAGES) {
+            const valid = savedCustomStages.filter((id) => Boolean(STAGE_MODULES[id])).slice(0, MAX_CUSTOM_STAGES);
+            if (valid.length >= MIN_CUSTOM_STAGES) state.customTrackStages = valid;
+          }
+        } catch (e) {}
 
-        // Carrega tema e pista
+        try {
+          const savedBaskets = JSON.parse(localStorage.getItem(STORAGE_KEYS.BASKET_CONFIGS) || 'null');
+          if (Array.isArray(savedBaskets) && savedBaskets.length >= 2) {
+            state.basketConfigs = savedBaskets.slice(0, 8).map((b, i) => ({
+              label: String(b.label || `Cesta ${i + 1}`),
+              slots: Math.max(1, Math.min(99, parseInt(b.slots, 10) || 1))
+            }));
+          }
+        } catch (e) {}
+
         try {
           const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
           if (savedTheme && THEMES[savedTheme] && (!THEMES[savedTheme].isPro || state.isPro)) {
@@ -2399,7 +2996,6 @@
           }
         } catch (e) {}
 
-        // Verifica parâmetro ?admin=1 ou ?gerador=1 na URL para abrir o gerador de chaves
         if (window.location.search.includes('admin=1') || window.location.search.includes('gerador=1')) {
           openAdminModal();
         }
@@ -2409,7 +3005,7 @@
         if (!state.lastFrameTime) state.lastFrameTime = timestamp;
         const rawDt = (timestamp - state.lastFrameTime) / 1000;
         state.lastFrameTime = timestamp;
-        const dt = Math.min(rawDt, 0.04); // Cap seguro para evitar saltos de física
+        const dt = Math.min(rawDt, 0.04);
 
         if (state.gameState === 'RACING' || state.gameState === 'IDLE' || state.gameState === 'FINISHED') {
           stepPhysics(dt);
@@ -2420,7 +3016,6 @@
         requestAnimationFrame(mainLoop);
       }
 
-      // Registro seguro do Service Worker existente no repositório PWA (sw.js)
       if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
