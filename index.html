@@ -246,6 +246,26 @@
           </div>
         </section>
 
+        <!-- 3.5. MÚSICA / TRILHA SONORA (FREE: CLÁSSICA | PRO: +4 ESTILOS) -->
+        <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-pink-400">
+              🎵 Música
+            </h2>
+            <div class="flex items-center gap-1.5">
+              <button id="btnPreviewMusic" type="button" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-slate-200 transition" title="Ouvir prévia da música selecionada">
+                🎧 Prévia
+              </button>
+              <button id="btnToggleMusicOnly" type="button" class="px-2 py-0.5 rounded-lg bg-pink-500/20 border border-pink-500/40 text-[10px] font-extrabold text-pink-200 transition" title="Ligar ou desligar apenas a música de fundo">
+                ON
+              </button>
+            </div>
+          </div>
+          <div id="musicTracksGrid" class="grid grid-cols-1 gap-1.5">
+            <!-- Preenchido via JS -->
+          </div>
+        </section>
+
         <!-- 4. FORMATO DE CHEGADA (PÓDIO PADRÃO SEMPRE ATIVO; CESTAS COM VAGAS EXATAS SÓ APARECEM AQUI NO PRO) -->
         <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
@@ -458,7 +478,11 @@
           </li>
           <li class="flex items-center gap-2.5">
             <span class="text-emerald-400 font-bold">✔</span>
-            <span><strong>Cestas Personalizadas</strong> com controle exato de vagas + Todos os Temas</span>
+            <span><strong>Cestas Personalizadas</strong> com controle exato de vagas</span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="text-emerald-400 font-bold">✔</span>
+            <span><strong>Todas as Músicas &amp; Temas</strong> (Carnaval, Páscoa, Natal, Valentine's e +)</span>
           </li>
         </ul>
 
@@ -601,6 +625,8 @@
         PARTICIPANTS: 'mdraw_v2_participants',
         THEME: 'mdraw_v2_theme',
         TRACK: 'mdraw_v2_track',
+        MUSIC: 'mdraw_v2_music',
+        MUSIC_ON: 'mdraw_v2_music_on',
         CUSTOM_STAGES: 'mdraw_v2_custom_stages',
         BASKET_CONFIGS: 'mdraw_v2_basket_configs'
       };
@@ -665,6 +691,9 @@
 
       /* =========================================================================
        * 3. TEMAS VISUAIS (TODOS PADRONIZADOS PARA FORMATO DE PÓDIO)
+       * FREE: Clássico Arena e Ouro Imperial
+       * PRO Gerais: Neon Cyber, Galáxia Cósmica e Oceano Abissal
+       * PRO Temáticos: Natal e Fim de Ano, Carnaval, Páscoa e Valentine's
        * ========================================================================= */
       const THEMES = {
         classic: {
@@ -681,23 +710,23 @@
           rotorColor: '#f59e0b',
           rampColor: '#475569',
           accentText: '#38bdf8',
-          snowParticles: false
+          particleType: 'none'
         },
-        holiday: {
-          id: 'holiday',
-          name: 'Natal e Fim de Ano',
-          icon: '🎄',
+        gold: {
+          id: 'gold',
+          name: 'Ouro Imperial',
+          icon: '👑',
           isPro: false,
-          bgOuter: '#071a12',
-          bgTrackTop: '#0b291c',
-          bgTrackBottom: '#2a0e17',
-          wallColor: '#facc15',
-          pegColor: '#fde047',
-          bumperColor: '#ef4444',
-          rotorColor: '#22c55e',
-          rampColor: '#15803d',
-          accentText: '#fde047',
-          snowParticles: true
+          bgOuter: '#120e05',
+          bgTrackTop: '#1c1608',
+          bgTrackBottom: '#291d09',
+          wallColor: '#fbbf24',
+          pegColor: '#fde68a',
+          bumperColor: '#f59e0b',
+          rotorColor: '#eab308',
+          rampColor: '#b45309',
+          accentText: '#fbbf24',
+          particleType: 'none'
         },
         neon: {
           id: 'neon',
@@ -713,23 +742,103 @@
           rotorColor: '#a855f7',
           rampColor: '#6366f1',
           accentText: '#e879f9',
-          snowParticles: false
+          particleType: 'none'
         },
-        gold: {
-          id: 'gold',
-          name: 'Ouro Imperial',
-          icon: '👑',
+        galaxy: {
+          id: 'galaxy',
+          name: 'Galáxia Cósmica',
+          icon: '🌌',
           isPro: true,
-          bgOuter: '#120e05',
-          bgTrackTop: '#1c1608',
-          bgTrackBottom: '#291d09',
-          wallColor: '#fbbf24',
+          bgOuter: '#040614',
+          bgTrackTop: '#0b1029',
+          bgTrackBottom: '#1e1136',
+          wallColor: '#818cf8',
+          pegColor: '#c4b5fd',
+          bumperColor: '#38bdf8',
+          rotorColor: '#c084fc',
+          rampColor: '#4f46e5',
+          accentText: '#a5b4fc',
+          particleType: 'stars'
+        },
+        ocean: {
+          id: 'ocean',
+          name: 'Oceano Abissal',
+          icon: '🌊',
+          isPro: true,
+          bgOuter: '#03131a',
+          bgTrackTop: '#062430',
+          bgTrackBottom: '#083645',
+          wallColor: '#22d3ee',
+          pegColor: '#67e8f9',
+          bumperColor: '#06b6d4',
+          rotorColor: '#34d399',
+          rampColor: '#0284c7',
+          accentText: '#67e8f9',
+          particleType: 'bubbles'
+        },
+        holiday: {
+          id: 'holiday',
+          name: 'Natal e Fim de Ano',
+          icon: '🎄',
+          isPro: true,
+          bgOuter: '#071a12',
+          bgTrackTop: '#0b291c',
+          bgTrackBottom: '#2a0e17',
+          wallColor: '#facc15',
+          pegColor: '#fde047',
+          bumperColor: '#ef4444',
+          rotorColor: '#22c55e',
+          rampColor: '#15803d',
+          accentText: '#fde047',
+          particleType: 'snow'
+        },
+        carnival: {
+          id: 'carnival',
+          name: 'Carnaval',
+          icon: '🎭',
+          isPro: true,
+          bgOuter: '#140524',
+          bgTrackTop: '#260b42',
+          bgTrackBottom: '#0c2e24',
+          wallColor: '#facc15',
+          pegColor: '#f472b6',
+          bumperColor: '#10b981',
+          rotorColor: '#f59e0b',
+          rampColor: '#a855f7',
+          accentText: '#fde047',
+          particleType: 'confetti'
+        },
+        easter: {
+          id: 'easter',
+          name: 'Páscoa',
+          icon: '🐰',
+          isPro: true,
+          bgOuter: '#170e0a',
+          bgTrackTop: '#261710',
+          bgTrackBottom: '#2e1a29',
+          wallColor: '#f9a8d4',
           pegColor: '#fde68a',
-          bumperColor: '#f59e0b',
-          rotorColor: '#eab308',
-          rampColor: '#b45309',
-          accentText: '#fbbf24',
-          snowParticles: false
+          bumperColor: '#c084fc',
+          rotorColor: '#6ee7b7',
+          rampColor: '#d97706',
+          accentText: '#fbcfe8',
+          particleType: 'easter'
+        },
+        valentines: {
+          id: 'valentines',
+          name: 'Valentine\'s',
+          icon: '💘',
+          isPro: true,
+          bgOuter: '#1a050d',
+          bgTrackTop: '#2e0917',
+          bgTrackBottom: '#3b0a22',
+          wallColor: '#fb7185',
+          pegColor: '#fda4af',
+          bumperColor: '#f43f5e',
+          rotorColor: '#f9a8d4',
+          rampColor: '#e11d48',
+          accentText: '#fda4af',
+          particleType: 'hearts'
         }
       };
 
@@ -794,6 +903,8 @@
         isPro: false,
         cleanCallMode: false,
         soundEnabled: true,
+        musicEnabled: true,
+        selectedMusicId: 'classic',
         selectedThemeId: 'classic',
         selectedTrackId: 'classic3',
         customTrackStages: ['plinko', 'zigzag', 'twin_rotors', 'funnel_mix'],
@@ -841,10 +952,120 @@
       }
 
       /* =========================================================================
-       * 6. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API)
+       * 6. SISTEMA DE ÁUDIO SINTETIZADO E TRILHAS SONORAS (WEB AUDIO API)
        * ========================================================================= */
       let audioCtx = null;
       let lastSoundTimestamp = 0;
+
+      // Trilhas sonoras procedurais (1 Free Clássica + 4 PRO)
+      const MUSIC_TRACKS = {
+        classic: {
+          id: 'classic',
+          name: 'Clássica Arcade',
+          desc: 'Trilha retrô animada de corrida',
+          icon: '🕹️',
+          isPro: false,
+          bpm: 136,
+          leadWave: 'triangle',
+          bassWave: 'sine',
+          useKick: false,
+          lead: [
+            72, 0, 76, 0, 79, 0, 76, 0, 69, 0, 72, 0, 76, 0, 72, 0,
+            65, 0, 69, 0, 72, 0, 77, 0, 67, 0, 71, 0, 74, 76, 79, 0
+          ],
+          bass: [
+            48, 0, 55, 0, 48, 0, 55, 0, 45, 0, 52, 0, 45, 0, 52, 0,
+            41, 0, 48, 0, 41, 0, 48, 0, 43, 0, 50, 0, 43, 0, 55, 0
+          ]
+        },
+        synthwave: {
+          id: 'synthwave',
+          name: 'Turbo Synthwave',
+          desc: 'Batida eletrônica neon de alta velocidade',
+          icon: '🌆',
+          isPro: true,
+          bpm: 128,
+          leadWave: 'sawtooth',
+          bassWave: 'sawtooth',
+          useKick: true,
+          lead: [
+            69, 0, 0, 72, 76, 0, 74, 0, 69, 0, 72, 0, 76, 0, 79, 0,
+            77, 0, 76, 0, 72, 0, 69, 0, 67, 0, 71, 0, 74, 0, 76, 0
+          ],
+          bass: [
+            45, 45, 57, 45, 45, 45, 57, 45, 41, 41, 53, 41, 41, 41, 53, 41,
+            48, 48, 60, 48, 48, 48, 60, 48, 43, 43, 55, 43, 43, 43, 55, 43
+          ]
+        },
+        epic: {
+          id: 'epic',
+          name: 'Final Épica',
+          desc: 'Clima heroico de grande campeonato',
+          icon: '🏆',
+          isPro: true,
+          bpm: 132,
+          leadWave: 'triangle',
+          bassWave: 'triangle',
+          useKick: true,
+          lead: [
+            62, 0, 62, 65, 69, 0, 69, 72, 74, 0, 70, 0, 69, 0, 65, 0,
+            67, 0, 67, 72, 76, 0, 74, 72, 73, 0, 69, 0, 73, 74, 76, 0
+          ],
+          bass: [
+            50, 0, 50, 50, 50, 0, 57, 0, 46, 0, 46, 46, 46, 0, 53, 0,
+            48, 0, 48, 48, 48, 0, 55, 0, 45, 0, 45, 45, 45, 49, 52, 0
+          ]
+        },
+        party: {
+          id: 'party',
+          name: 'Festa & Ritmo',
+          desc: 'Batida festiva alegre para eventos',
+          icon: '🎉',
+          isPro: true,
+          bpm: 142,
+          leadWave: 'square',
+          bassWave: 'triangle',
+          useKick: true,
+          lead: [
+            79, 0, 76, 74, 0, 71, 74, 0, 76, 0, 72, 69, 0, 72, 76, 0,
+            74, 0, 78, 81, 0, 78, 74, 0, 79, 76, 74, 71, 74, 0, 79, 0
+          ],
+          bass: [
+            43, 0, 0, 50, 55, 0, 50, 0, 48, 0, 0, 55, 60, 0, 55, 0,
+            50, 0, 0, 57, 62, 0, 57, 0, 43, 0, 50, 0, 55, 0, 43, 0
+          ]
+        },
+        suspense: {
+          id: 'suspense',
+          name: 'Suspense Tático',
+          desc: 'Tensão misteriosa para sorteios decisivos',
+          icon: '🕵️',
+          isPro: true,
+          bpm: 118,
+          leadWave: 'sine',
+          bassWave: 'triangle',
+          useKick: false,
+          lead: [
+            64, 0, 67, 0, 71, 0, 70, 0, 71, 0, 67, 0, 64, 0, 0, 0,
+            60, 0, 64, 0, 67, 0, 66, 0, 66, 0, 71, 0, 75, 0, 0, 0
+          ],
+          bass: [
+            40, 0, 47, 0, 52, 0, 47, 0, 40, 0, 47, 0, 52, 0, 47, 0,
+            36, 0, 43, 0, 48, 0, 43, 0, 35, 0, 42, 0, 47, 0, 35, 0
+          ]
+        }
+      };
+
+      let musicSchedulerTimer = null;
+      let musicPreviewTimeout = null;
+      let isMusicPreviewing = false;
+      let musicStep = 0;
+      let musicNextTime = 0;
+      let musicMasterGain = null;
+
+      function midiToFreq(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
 
       function ensureAudio() {
         if (!state.soundEnabled) return null;
@@ -856,6 +1077,132 @@
           audioCtx.resume().catch(() => {});
         }
         return audioCtx;
+      }
+
+      function scheduleSynthNote(ctx, dest, freq, startTime, duration, waveType, peakGain) {
+        try {
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+
+          osc.type = waveType;
+          osc.frequency.setValueAtTime(freq, startTime);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(waveType === 'sawtooth' || waveType === 'square' ? 1650 : 2800, startTime);
+
+          gain.gain.setValueAtTime(0.0001, startTime);
+          gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(dest);
+
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.015);
+        } catch (e) {}
+      }
+
+      function scheduleSoftKick(ctx, dest, startTime) {
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(115, startTime);
+          osc.frequency.exponentialRampToValueAtTime(42, startTime + 0.075);
+
+          gain.gain.setValueAtTime(0.065, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.08);
+
+          osc.connect(gain);
+          gain.connect(dest);
+          osc.start(startTime);
+          osc.stop(startTime + 0.085);
+        } catch (e) {}
+      }
+
+      function runMusicScheduler() {
+        if (!state.soundEnabled || !state.musicEnabled) return;
+        const ctx = ensureAudio();
+        if (!ctx || !musicMasterGain) return;
+
+        const track = MUSIC_TRACKS[state.selectedMusicId] || MUSIC_TRACKS.classic;
+        const stepDur = 60 / track.bpm / 4;
+
+        while (musicNextTime < ctx.currentTime + 0.16) {
+          const idx = musicStep % track.lead.length;
+          const leadNote = track.lead[idx];
+          const bassNote = track.bass[idx];
+
+          if (leadNote > 0) {
+            const leadVol = track.leadWave === 'square' || track.leadWave === 'sawtooth' ? 0.036 : 0.055;
+            scheduleSynthNote(ctx, musicMasterGain, midiToFreq(leadNote), musicNextTime, stepDur * 1.65, track.leadWave, leadVol);
+          }
+          if (bassNote > 0) {
+            const bassVol = track.bassWave === 'sawtooth' ? 0.035 : 0.055;
+            scheduleSynthNote(ctx, musicMasterGain, midiToFreq(bassNote), musicNextTime, stepDur * 1.75, track.bassWave, bassVol);
+          }
+          if (track.useKick && idx % 4 === 0) {
+            scheduleSoftKick(ctx, musicMasterGain, musicNextTime);
+          }
+
+          musicNextTime += stepDur;
+          musicStep++;
+        }
+      }
+
+      function stopBackgroundMusic() {
+        if (musicSchedulerTimer) {
+          clearInterval(musicSchedulerTimer);
+          musicSchedulerTimer = null;
+        }
+        if (musicPreviewTimeout) {
+          clearTimeout(musicPreviewTimeout);
+          musicPreviewTimeout = null;
+        }
+        isMusicPreviewing = false;
+        if (musicMasterGain && audioCtx) {
+          try {
+            musicMasterGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+            musicMasterGain.disconnect();
+          } catch (e) {}
+          musicMasterGain = null;
+        }
+        const prevBtn = document.getElementById('btnPreviewMusic');
+        if (prevBtn) prevBtn.textContent = '🎧 Prévia';
+      }
+
+      function startBackgroundMusic(asPreview = false) {
+        stopBackgroundMusic();
+        if (!state.soundEnabled || !state.musicEnabled) return;
+
+        const ctx = ensureAudio();
+        if (!ctx) return;
+
+        musicMasterGain = ctx.createGain();
+        musicMasterGain.gain.setValueAtTime(0.85, ctx.currentTime);
+        musicMasterGain.connect(ctx.destination);
+
+        musicStep = 0;
+        musicNextTime = ctx.currentTime + 0.04;
+        isMusicPreviewing = Boolean(asPreview);
+
+        const prevBtn = document.getElementById('btnPreviewMusic');
+        if (prevBtn && isMusicPreviewing) {
+          prevBtn.textContent = '⏹ Parar';
+        }
+
+        runMusicScheduler();
+        musicSchedulerTimer = setInterval(runMusicScheduler, 75);
+
+        if (isMusicPreviewing) {
+          musicPreviewTimeout = setTimeout(() => {
+            if (isMusicPreviewing && state.gameState !== 'RACING') {
+              stopBackgroundMusic();
+            }
+          }, 4500);
+        }
       }
 
       function playTone(freq, duration = 0.07, type = 'sine', volume = 0.08) {
@@ -1463,6 +1810,7 @@
       function concludeRace() {
         if (state.gameState === 'FINISHED') return;
         state.gameState = 'FINISHED';
+        stopBackgroundMusic();
         playFinishFanfare();
         syncActionButtonsUI();
         setTimeout(() => {
@@ -1559,17 +1907,32 @@
       let viewW = 600;
       let viewH = 800;
 
+      const CONFETTI_COLORS = ['#facc15', '#f43f5e', '#22d3ee', '#a855f7', '#10b981', '#fb923c'];
+      const EASTER_COLORS = ['#fbcfe8', '#fde68a', '#c4b5fd', '#a7f3d0', '#fed7aa'];
+      const HEART_COLORS = ['#fb7185', '#f43f5e', '#f9a8d4', '#fda4af'];
+
       function initAmbientFlakes() {
         state.ambientFlakes = [];
         for (let i = 0; i < 45; i++) {
           state.ambientFlakes.push({
             x: Math.random() * WORLD_W,
             y: Math.random() * STAGE_H,
-            r: 1.5 + Math.random() * 2.5,
-            spdY: 22 + Math.random() * 35,
-            drift: Math.random() * Math.PI * 2
+            r: 1.8 + Math.random() * 2.6,
+            spdY: 20 + Math.random() * 34,
+            drift: Math.random() * Math.PI * 2,
+            colorIdx: i
           });
         }
+      }
+
+      function drawMiniHeart(c, x, y, s) {
+        c.beginPath();
+        c.moveTo(x, y + s * 0.35);
+        c.bezierCurveTo(x, y, x - s, y, x - s, y + s * 0.45);
+        c.bezierCurveTo(x - s, y + s * 0.9, x, y + s * 1.2, x, y + s * 1.45);
+        c.bezierCurveTo(x, y + s * 1.2, x + s, y + s * 0.9, x + s, y + s * 0.45);
+        c.bezierCurveTo(x + s, y, x, y, x, y + s * 0.35);
+        c.fill();
       }
 
       function resizeCanvas() {
@@ -1672,18 +2035,66 @@
           ctx.fillText(`ESTÁGIO ${s + 1}`, WORLD_W / 2, sy + 72);
         }
 
-        // Neve suave do tema Natal e Fim de Ano
-        if (theme.snowParticles) {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        // Partículas temáticas ambientais (Natal, Galáxia, Oceano, Carnaval, Páscoa, Valentine's)
+        if (theme.particleType && theme.particleType !== 'none') {
           const baseStageTop = state.camY - STAGE_H / 2;
           state.ambientFlakes.forEach((f) => {
-            f.y = (f.y + f.spdY * dt) % STAGE_H;
-            f.drift += dt * 1.5;
-            const fx = f.x + Math.sin(f.drift) * 10;
+            f.drift += dt * 1.6;
+            const pType = theme.particleType;
+
+            if (pType === 'bubbles' || pType === 'hearts') {
+              f.y = (f.y - f.spdY * 0.75 * dt + STAGE_H) % STAGE_H;
+            } else if (pType === 'stars') {
+              f.y = (f.y + f.spdY * 0.2 * dt) % STAGE_H;
+            } else {
+              f.y = (f.y + f.spdY * dt) % STAGE_H;
+            }
+
+            const fx = Math.max(46, Math.min(WORLD_W - 46, f.x + Math.sin(f.drift) * 11));
             const fy = baseStageTop + f.y;
-            ctx.beginPath();
-            ctx.arc(fx, fy, f.r, 0, Math.PI * 2);
-            ctx.fill();
+
+            if (pType === 'snow') {
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.48)';
+              ctx.beginPath();
+              ctx.arc(fx, fy, f.r, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (pType === 'stars') {
+              const alpha = 0.2 + 0.55 * (0.5 + 0.5 * Math.sin(f.drift * 2.2));
+              ctx.fillStyle = f.colorIdx % 2 === 0 ? `rgba(196, 181, 253, ${alpha})` : `rgba(125, 211, 252, ${alpha})`;
+              ctx.beginPath();
+              ctx.arc(fx, fy, f.r * 0.85, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (pType === 'bubbles') {
+              ctx.strokeStyle = 'rgba(103, 232, 249, 0.35)';
+              ctx.lineWidth = 1.3;
+              ctx.beginPath();
+              ctx.arc(fx, fy, f.r * 1.45, 0, Math.PI * 2);
+              ctx.stroke();
+            } else if (pType === 'confetti') {
+              ctx.save();
+              ctx.translate(fx, fy);
+              ctx.rotate(f.drift * 1.4);
+              ctx.fillStyle = CONFETTI_COLORS[f.colorIdx % CONFETTI_COLORS.length];
+              ctx.globalAlpha = 0.55;
+              ctx.fillRect(-f.r * 1.3, -f.r * 0.7, f.r * 2.6, f.r * 1.4);
+              ctx.restore();
+            } else if (pType === 'easter') {
+              ctx.save();
+              ctx.translate(fx, fy);
+              ctx.rotate(Math.sin(f.drift) * 0.35);
+              ctx.fillStyle = EASTER_COLORS[f.colorIdx % EASTER_COLORS.length];
+              ctx.globalAlpha = 0.45;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, f.r * 1.15, f.r * 1.55, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            } else if (pType === 'hearts') {
+              ctx.save();
+              ctx.fillStyle = HEART_COLORS[f.colorIdx % HEART_COLORS.length];
+              ctx.globalAlpha = 0.42;
+              drawMiniHeart(ctx, fx, fy, f.r * 1.9);
+              ctx.restore();
+            }
           });
         }
 
@@ -2182,13 +2593,91 @@
           if (state.cleanCallMode) setCleanCallMode(false);
           if (THEMES[state.selectedThemeId]?.isPro) state.selectedThemeId = 'classic';
           if (TRACK_MODELS[state.selectedTrackId]?.isPro) state.selectedTrackId = 'classic3';
+          if (MUSIC_TRACKS[state.selectedMusicId]?.isPro) {
+            state.selectedMusicId = 'classic';
+            if (isMusicPreviewing) stopBackgroundMusic();
+          }
           if (state.finishMode === 'baskets') state.finishMode = 'podium';
         }
 
         renderTrackModelsSelector();
         renderThemesSelector();
+        renderMusicSelector();
+        updateMusicToggleUI();
         updateFinishModeUI();
         updateParticipantCounterUI();
+      }
+
+      function updateMusicToggleUI() {
+        const btn = document.getElementById('btnToggleMusicOnly');
+        if (!btn) return;
+        if (state.musicEnabled) {
+          btn.textContent = 'ON';
+          btn.className =
+            'px-2 py-0.5 rounded-lg bg-pink-500/20 border border-pink-500/40 text-[10px] font-extrabold text-pink-200 transition';
+        } else {
+          btn.textContent = 'OFF';
+          btn.className =
+            'px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-400 transition';
+        }
+      }
+
+      function renderMusicSelector() {
+        const grid = document.getElementById('musicTracksGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        Object.values(MUSIC_TRACKS).forEach((msc) => {
+          const isSelected = state.selectedMusicId === msc.id;
+          const locked = msc.isPro && !state.isPro;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className =
+            'w-full text-left px-2.5 py-2 rounded-xl border transition flex items-center justify-between gap-2 ' +
+            (isSelected
+              ? 'bg-pink-500/15 border-pink-400 text-white'
+              : 'bg-slate-900/90 hover:bg-slate-800 border-slate-800 text-slate-300');
+
+          btn.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-sm shrink-0">${msc.icon}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold truncate">${msc.name}</div>
+                <div class="text-[10px] text-slate-400 truncate">${msc.desc}</div>
+              </div>
+            </div>
+            ${
+              locked
+                ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black shrink-0">PRO 👑</span>'
+                : msc.isPro
+                ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-200 font-bold shrink-0">PRO</span>'
+                : '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold shrink-0">GRÁTIS</span>'
+            }
+          `;
+
+          btn.addEventListener('click', () => {
+            if (locked) {
+              openProModal(`A música "${msc.name}" é exclusiva da versão PRO. Desbloqueie todas as trilhas sonoras e temas!`);
+              return;
+            }
+            state.selectedMusicId = msc.id;
+            try {
+              localStorage.setItem(STORAGE_KEYS.MUSIC, msc.id);
+            } catch (e) {}
+            renderMusicSelector();
+
+            if (state.soundEnabled && state.musicEnabled) {
+              if (state.gameState === 'RACING') {
+                startBackgroundMusic(false);
+              } else {
+                startBackgroundMusic(true);
+              }
+            }
+          });
+
+          grid.appendChild(btn);
+        });
       }
 
       function renderTrackModelsSelector() {
@@ -2428,6 +2917,7 @@
       }
 
       function resetToIdleStageOne() {
+        stopBackgroundMusic();
         state.gameState = 'IDLE';
         state.previewStageIndex = 0;
         state.camY = STAGE_H / 2;
@@ -2465,6 +2955,7 @@
         state.gameState = 'RACING';
         state.gateOpen = true;
         state.raceStartTime = performance.now();
+        startBackgroundMusic(false);
         closeMobileDrawer();
         syncActionButtonsUI();
       }
@@ -2612,6 +3103,11 @@
         const icon = state.soundEnabled ? '🔊' : '🔇';
         document.getElementById('btnToggleSound').textContent = icon;
         document.getElementById('btnCallSound').textContent = icon;
+        if (!state.soundEnabled) {
+          stopBackgroundMusic();
+        } else if (state.gameState === 'RACING' && state.musicEnabled) {
+          startBackgroundMusic(false);
+        }
         showToast(state.soundEnabled ? 'Som ativado' : 'Som silenciado');
       }
 
@@ -2623,6 +3119,44 @@
 
         document.getElementById('btnToggleSound').addEventListener('click', toggleSound);
         document.getElementById('btnCallSound').addEventListener('click', toggleSound);
+
+        // Controles de Música da Corrida
+        document.getElementById('btnToggleMusicOnly').addEventListener('click', () => {
+          state.musicEnabled = !state.musicEnabled;
+          try {
+            localStorage.setItem(STORAGE_KEYS.MUSIC_ON, state.musicEnabled ? '1' : '0');
+          } catch (e) {}
+          updateMusicToggleUI();
+          if (!state.musicEnabled) {
+            stopBackgroundMusic();
+            showToast('Música de fundo desligada (efeitos mantidos)');
+          } else {
+            if (state.gameState === 'RACING' && state.soundEnabled) {
+              startBackgroundMusic(false);
+            }
+            showToast('Música de fundo ligada');
+          }
+        });
+
+        document.getElementById('btnPreviewMusic').addEventListener('click', () => {
+          if (state.gameState === 'RACING') {
+            return showToast('A música já está tocando na corrida!');
+          }
+          if (isMusicPreviewing) {
+            stopBackgroundMusic();
+            return;
+          }
+          if (!state.soundEnabled) {
+            state.soundEnabled = true;
+            document.getElementById('btnToggleSound').textContent = '🔊';
+            document.getElementById('btnCallSound').textContent = '🔊';
+          }
+          if (!state.musicEnabled) {
+            state.musicEnabled = true;
+            updateMusicToggleUI();
+          }
+          startBackgroundMusic(true);
+        });
 
         // Modo Apresentação Limpa para Call (PRO)
         document.getElementById('btnCleanCallMode').addEventListener('click', () => {
@@ -2647,8 +3181,13 @@
         // Controles de Corrida
         document.getElementById('btnStartRace').addEventListener('click', startRace);
         document.getElementById('btnPauseRace').addEventListener('click', () => {
-          if (state.gameState === 'RACING') state.gameState = 'PAUSED';
-          else if (state.gameState === 'PAUSED') state.gameState = 'RACING';
+          if (state.gameState === 'RACING') {
+            state.gameState = 'PAUSED';
+            stopBackgroundMusic();
+          } else if (state.gameState === 'PAUSED') {
+            state.gameState = 'RACING';
+            startBackgroundMusic(false);
+          }
           syncActionButtonsUI();
         });
         document.getElementById('btnResetRace').addEventListener('click', () => {
@@ -2993,6 +3532,14 @@
           const savedTrack = localStorage.getItem(STORAGE_KEYS.TRACK);
           if (savedTrack && TRACK_MODELS[savedTrack] && (!TRACK_MODELS[savedTrack].isPro || state.isPro)) {
             state.selectedTrackId = savedTrack;
+          }
+          const savedMusic = localStorage.getItem(STORAGE_KEYS.MUSIC);
+          if (savedMusic && MUSIC_TRACKS[savedMusic] && (!MUSIC_TRACKS[savedMusic].isPro || state.isPro)) {
+            state.selectedMusicId = savedMusic;
+          }
+          const savedMusicOn = localStorage.getItem(STORAGE_KEYS.MUSIC_ON);
+          if (savedMusicOn === '0') {
+            state.musicEnabled = false;
           }
         } catch (e) {}
 
