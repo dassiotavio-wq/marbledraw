@@ -163,14 +163,14 @@
       <!-- Conteúdo Rolável da Barra Lateral -->
       <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
 
-        <!-- 1. PARTICIPANTES (INICIA COM 5 NOMES GENÉRICOS EDITÁVEIS) -->
+        <!-- 1. PARTICIPANTES (INICIA COM 4 NOMES GENÉRICOS EDITÁVEIS) -->
         <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">
               👥 Participantes
             </h2>
             <span id="participantCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
-              5 / 8 (Free)
+              4 / 4 (Free)
             </span>
           </div>
 
@@ -181,7 +181,7 @@
           <textarea
             id="participantsInput"
             rows="5"
-            placeholder="Participante 1&#10;Participante 2&#10;Participante 3"
+            placeholder="Participante 1&#10;Participante 2&#10;Participante 3&#10;Participante 4"
             class="w-full rounded-xl bg-slate-900 border border-slate-700/90 focus:border-cyan-400 focus:outline-none p-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 resize-y leading-relaxed"
           ></textarea>
 
@@ -190,7 +190,7 @@
               <span>🔀</span>
               <span>Embaralhar</span>
             </button>
-            <button id="btnResetGenericNames" type="button" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition" title="Restaurar os 5 nomes genéricos">
+            <button id="btnResetGenericNames" type="button" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition" title="Restaurar os 4 nomes genéricos">
               ↺ Padrão
             </button>
           </div>
@@ -290,9 +290,9 @@
           <div id="customBasketsConfig" class="hidden pt-3 border-t border-slate-800 space-y-2.5">
             <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-2">
               <div class="text-[11px] text-slate-300 leading-tight">
-                Vagas: <strong id="totalBasketSlotsText" class="text-purple-300">5</strong>
+                Vagas: <strong id="totalBasketSlotsText" class="text-purple-300">4</strong>
                 <span class="text-slate-600 mx-1">•</span>
-                Pessoas: <strong id="totalParticipantsForBasketsText" class="text-cyan-300">5</strong>
+                Pessoas: <strong id="totalParticipantsForBasketsText" class="text-cyan-300">4</strong>
               </div>
               <button id="btnAutoDistributeSlots" type="button" class="px-2 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-[10px] font-extrabold text-purple-200 transition" title="Distribuir vagas exatamente igual ao total de participantes">
                 ⚖️ Igualar Vagas
@@ -470,11 +470,11 @@
           </li>
           <li class="flex items-center gap-2.5">
             <span class="text-emerald-400 font-bold">✔</span>
-            <span><strong>Participantes ilimitados</strong> (mais de 8 pessoas por corrida)</span>
+            <span><strong>Participantes ilimitados</strong> (mais de 4 pessoas por corrida)</span>
           </li>
           <li class="flex items-center gap-2.5">
             <span class="text-emerald-400 font-bold">✔</span>
-            <span><strong>Trajeto Personalizado</strong> (conecte até 7 estágios) + Todas as Pistas</span>
+            <span><strong>Trajeto Personalizado</strong> (conecte até 7 estágios entre 10 opções)</span>
           </li>
           <li class="flex items-center gap-2.5">
             <span class="text-emerald-400 font-bold">✔</span>
@@ -610,7 +610,7 @@
        */
       const ADMIN_MASTER_PIN = '2026#PRO';
       const LICENSE_SECRET_SALT = 'MARBLEDRAW_OTAVIO_KIWIFY_V2_9941';
-      const FREE_MAX_PARTICIPANTS = 8;
+      const FREE_MAX_PARTICIPANTS = 4;
       const MAX_CUSTOM_STAGES = 7;
       const MIN_CUSTOM_STAGES = 2;
 
@@ -631,13 +631,12 @@
         BASKET_CONFIGS: 'mdraw_v2_basket_configs'
       };
 
-      // Máximo de 5 nomes genéricos iniciais editáveis
+      // 4 nomes genéricos iniciais editáveis (compatível com o limite Free de 4 participantes)
       const DEFAULT_GENERIC_NAMES = [
         'Participante 1',
         'Participante 2',
         'Participante 3',
-        'Participante 4',
-        'Participante 5'
+        'Participante 4'
       ];
 
       /* =========================================================================
@@ -690,10 +689,7 @@
       }
 
       /* =========================================================================
-       * 3. TEMAS VISUAIS (TODOS PADRONIZADOS PARA FORMATO DE PÓDIO)
-       * FREE: Clássico Arena e Ouro Imperial
-       * PRO Gerais: Neon Cyber, Galáxia Cósmica e Oceano Abissal
-       * PRO Temáticos: Natal e Fim de Ano, Carnaval, Páscoa e Valentine's
+       * 3. TEMAS VISUAIS (TODOS PADRONIZADOS PARA PÓDIO — FREE E PRO)
        * ========================================================================= */
       const THEMES = {
         classic: {
@@ -701,160 +697,164 @@
           name: 'Clássico Arena',
           icon: '🏟️',
           isPro: false,
-          bgOuter: '#080d1a',
+          particleType: 'none',
+          bgOuter: '#060913',
           bgTrackTop: '#0f172a',
           bgTrackBottom: '#1e293b',
           wallColor: '#38bdf8',
-          pegColor: '#94a3b8',
-          bumperColor: '#38bdf8',
-          rotorColor: '#f59e0b',
-          rampColor: '#475569',
-          accentText: '#38bdf8',
-          particleType: 'none'
+          rampColor: '#64748b',
+          pegColor: '#e2e8f0',
+          bumperColor: '#f43f5e',
+          rotorColor: '#10b981',
+          accentText: '#38bdf8'
         },
         gold: {
           id: 'gold',
           name: 'Ouro Imperial',
           icon: '👑',
           isPro: false,
-          bgOuter: '#120e05',
+          particleType: 'none',
+          bgOuter: '#0c0a05',
           bgTrackTop: '#1c1608',
-          bgTrackBottom: '#291d09',
-          wallColor: '#fbbf24',
-          pegColor: '#fde68a',
-          bumperColor: '#f59e0b',
-          rotorColor: '#eab308',
-          rampColor: '#b45309',
-          accentText: '#fbbf24',
-          particleType: 'none'
+          bgTrackBottom: '#2e2209',
+          wallColor: '#f59e0b',
+          rampColor: '#d97706',
+          pegColor: '#fef08a',
+          bumperColor: '#eab308',
+          rotorColor: '#fbbf24',
+          accentText: '#fde047'
         },
         neon: {
           id: 'neon',
           name: 'Neon Cyber',
           icon: '⚡',
           isPro: true,
-          bgOuter: '#070412',
-          bgTrackTop: '#120826',
-          bgTrackBottom: '#09192b',
-          wallColor: '#e879f9',
-          pegColor: '#22d3ee',
+          particleType: 'none',
+          bgOuter: '#070312',
+          bgTrackTop: '#120726',
+          bgTrackBottom: '#1e0b3b',
+          wallColor: '#22d3ee',
+          rampColor: '#d946ef',
+          pegColor: '#67e8f9',
           bumperColor: '#f43f5e',
           rotorColor: '#a855f7',
-          rampColor: '#6366f1',
-          accentText: '#e879f9',
-          particleType: 'none'
+          accentText: '#22d3ee'
         },
         galaxy: {
           id: 'galaxy',
           name: 'Galáxia Cósmica',
           icon: '🌌',
           isPro: true,
-          bgOuter: '#040614',
-          bgTrackTop: '#0b1029',
-          bgTrackBottom: '#1e1136',
+          particleType: 'stars',
+          bgOuter: '#040510',
+          bgTrackTop: '#0b0e29',
+          bgTrackBottom: '#1b1442',
           wallColor: '#818cf8',
-          pegColor: '#c4b5fd',
-          bumperColor: '#38bdf8',
-          rotorColor: '#c084fc',
-          rampColor: '#4f46e5',
-          accentText: '#a5b4fc',
-          particleType: 'stars'
+          rampColor: '#6366f1',
+          pegColor: '#e0e7ff',
+          bumperColor: '#c084fc',
+          rotorColor: '#38bdf8',
+          accentText: '#c4b5fd'
         },
         ocean: {
           id: 'ocean',
           name: 'Oceano Abissal',
           icon: '🌊',
           isPro: true,
-          bgOuter: '#03131a',
-          bgTrackTop: '#062430',
-          bgTrackBottom: '#083645',
-          wallColor: '#22d3ee',
-          pegColor: '#67e8f9',
-          bumperColor: '#06b6d4',
-          rotorColor: '#34d399',
+          particleType: 'bubbles',
+          bgOuter: '#03111a',
+          bgTrackTop: '#062233',
+          bgTrackBottom: '#0a364f',
+          wallColor: '#06b6d4',
           rampColor: '#0284c7',
-          accentText: '#67e8f9',
-          particleType: 'bubbles'
+          pegColor: '#bae6fd',
+          bumperColor: '#14b8a6',
+          rotorColor: '#38bdf8',
+          accentText: '#67e8f9'
         },
-        holiday: {
-          id: 'holiday',
+        christmas: {
+          id: 'christmas',
           name: 'Natal e Fim de Ano',
           icon: '🎄',
           isPro: true,
-          bgOuter: '#071a12',
-          bgTrackTop: '#0b291c',
-          bgTrackBottom: '#2a0e17',
-          wallColor: '#facc15',
-          pegColor: '#fde047',
-          bumperColor: '#ef4444',
-          rotorColor: '#22c55e',
-          rampColor: '#15803d',
-          accentText: '#fde047',
-          particleType: 'snow'
+          particleType: 'snow',
+          bgOuter: '#07140d',
+          bgTrackTop: '#0d2618',
+          bgTrackBottom: '#193825',
+          wallColor: '#ef4444',
+          rampColor: '#22c55e',
+          pegColor: '#fef08a',
+          bumperColor: '#dc2626',
+          rotorColor: '#eab308',
+          accentText: '#fde047'
         },
         carnival: {
           id: 'carnival',
           name: 'Carnaval',
           icon: '🎭',
           isPro: true,
-          bgOuter: '#140524',
-          bgTrackTop: '#260b42',
-          bgTrackBottom: '#0c2e24',
+          particleType: 'confetti',
+          bgOuter: '#14061f',
+          bgTrackTop: '#260b38',
+          bgTrackBottom: '#3b0f4f',
           wallColor: '#facc15',
-          pegColor: '#f472b6',
+          rampColor: '#ec4899',
+          pegColor: '#22d3ee',
           bumperColor: '#10b981',
-          rotorColor: '#f59e0b',
-          rampColor: '#a855f7',
-          accentText: '#fde047',
-          particleType: 'confetti'
+          rotorColor: '#fb923c',
+          accentText: '#facc15'
         },
         easter: {
           id: 'easter',
           name: 'Páscoa',
           icon: '🐰',
           isPro: true,
-          bgOuter: '#170e0a',
-          bgTrackTop: '#261710',
-          bgTrackBottom: '#2e1a29',
+          particleType: 'easter',
+          bgOuter: '#140e1c',
+          bgTrackTop: '#241a33',
+          bgTrackBottom: '#322447',
           wallColor: '#f9a8d4',
+          rampColor: '#c4b5fd',
           pegColor: '#fde68a',
-          bumperColor: '#c084fc',
-          rotorColor: '#6ee7b7',
-          rampColor: '#d97706',
-          accentText: '#fbcfe8',
-          particleType: 'easter'
+          bumperColor: '#6ee7b7',
+          rotorColor: '#fbcfe8',
+          accentText: '#fde68a'
         },
         valentines: {
           id: 'valentines',
           name: 'Valentine\'s',
           icon: '💘',
           isPro: true,
-          bgOuter: '#1a050d',
-          bgTrackTop: '#2e0917',
-          bgTrackBottom: '#3b0a22',
+          particleType: 'hearts',
+          bgOuter: '#17050c',
+          bgTrackTop: '#2b0a18',
+          bgTrackBottom: '#421025',
           wallColor: '#fb7185',
-          pegColor: '#fda4af',
-          bumperColor: '#f43f5e',
-          rotorColor: '#f9a8d4',
-          rampColor: '#e11d48',
-          accentText: '#fda4af',
-          particleType: 'hearts'
+          rampColor: '#f43f5e',
+          pegColor: '#fecdd3',
+          bumperColor: '#ec4899',
+          rotorColor: '#fda4af',
+          accentText: '#fda4af'
         }
       };
 
       /* =========================================================================
-       * 4. MÓDULOS DE ESTÁGIOS E MODELOS DE TRAJETO (FREE: 2 FIXOS | PRO: + ATÉ 7 CONECTÁVEIS)
+       * 4. MÓDULOS DE ESTÁGIOS E MODELOS DE TRAJETO (10 OPÇÕES DE ESTÁGIOS)
        * ========================================================================= */
       const WORLD_W = 600;
       const STAGE_H = 800;
 
-      // Módulos existentes que podem ser conectados em qualquer posição (1º ao 7º estágio)
+      // 10 módulos distintos que podem ser conectados livremente em até 7 estágios no PRO
       const STAGE_MODULES = {
         plinko: { id: 'plinko', name: '📍 Pinos Plinko' },
         zigzag: { id: 'zigzag', name: '⚡ Rampas Zigue-Zague' },
         twin_rotors: { id: 'twin_rotors', name: '⚙️ Moinhos Duplos' },
         bumper_arena: { id: 'bumper_arena', name: '🔴 Arena Pinball (Bumpers)' },
         triple_rotors: { id: 'triple_rotors', name: '🌀 Caos Triplo Rotor' },
+        tree: { id: 'tree', name: '🌲 Árvore de Galhos' },
+        diamond: { id: 'diamond', name: '💎 Labirinto Diamante' },
+        hourglass: { id: 'hourglass', name: '⛩️ Portais Ampulheta' },
+        quad_vortex: { id: 'quad_vortex', name: '🌪️ Turbilhão Quádruplo' },
         funnel_mix: { id: 'funnel_mix', name: '⏳ Funil & Rotor Central' }
       };
 
@@ -873,10 +873,17 @@
           isPro: false,
           stages: ['zigzag', 'bumper_arena', 'funnel_mix']
         },
+        forest5: {
+          id: 'forest5',
+          name: 'Bosque & Diamante',
+          desc: 'Árvore de Galhos, Diamante, Ampulheta e Turbilhão',
+          isPro: true,
+          stages: ['tree', 'diamond', 'hourglass', 'quad_vortex', 'funnel_mix']
+        },
         marathon5: {
           id: 'marathon5',
           name: 'Mega Maratona',
-          desc: '5 Estágios completos de pura emoção',
+          desc: '5 Estágios clássicos de pura emoção',
           isPro: true,
           stages: ['plinko', 'zigzag', 'twin_rotors', 'bumper_arena', 'funnel_mix']
         },
@@ -885,12 +892,12 @@
           name: 'Caos dos Rotores',
           desc: '4 Estágios com hélices giratórias e rebatedores',
           isPro: true,
-          stages: ['zigzag', 'triple_rotors', 'bumper_arena', 'funnel_mix']
+          stages: ['zigzag', 'triple_rotors', 'quad_vortex', 'funnel_mix']
         },
         custom: {
           id: 'custom',
           name: 'Personalizado (Até 7 Estágios)',
-          desc: 'Conecte livremente até 7 estágios dos modelos',
+          desc: 'Combine até 7 estágios dentre as 10 opções',
           isPro: true,
           stages: null
         }
@@ -907,13 +914,13 @@
         selectedMusicId: 'classic',
         selectedThemeId: 'classic',
         selectedTrackId: 'classic3',
-        customTrackStages: ['plinko', 'zigzag', 'twin_rotors', 'funnel_mix'],
+        customTrackStages: ['tree', 'diamond', 'hourglass', 'quad_vortex'],
 
         // Formato padrão é SEMPRE 'podium'. Cestas com vagas exatas só existem quando ativadas no PRO.
         finishMode: 'podium',
         basketConfigs: [
           { label: 'Cesta 1', slots: 2 },
-          { label: 'Cesta 2', slots: 2 },
+          { label: 'Cesta 2', slots: 1 },
           { label: 'Cesta 3', slots: 1 }
         ],
 
@@ -1361,6 +1368,105 @@
 
           segments.push({ x1: WALL_LEFT, y1: r1 + 35, x2: 95, y2: r1 + 72 });
           segments.push({ x1: WALL_RIGHT, y1: r1 + 35, x2: WORLD_W - 95, y2: r1 + 72 });
+        } else if (moduleId === 'tree') {
+          // 🌲 Estágio em formato de Árvore: Estrela no topo, 3 copas de galhos, enfeites e tronco com raízes
+          const branchColor = '#22c55e';
+          const trunkColor = '#b45309';
+
+          // Estrela / Topo da árvore
+          bumpers.push({ x: 300, y: topY + bandH * 0.08, r: 17, flash: 0 });
+
+          // 1ª Copa (Superior)
+          pegs.push({ x: 300, y: topY + bandH * 0.15, r: 7 });
+          segments.push({ x1: 290, y1: topY + bandH * 0.16, x2: 185, y2: topY + bandH * 0.29, color: branchColor });
+          segments.push({ x1: 310, y1: topY + bandH * 0.16, x2: 415, y2: topY + bandH * 0.29, color: branchColor });
+          segments.push({ x1: WALL_LEFT, y1: topY + bandH * 0.25, x2: 98, y2: topY + bandH * 0.34 });
+          segments.push({ x1: WALL_RIGHT, y1: topY + bandH * 0.25, x2: WORLD_W - 98, y2: topY + bandH * 0.34 });
+
+          // 2ª Copa (Média com passagem central e enfeites)
+          pegs.push({ x: 300, y: topY + bandH * 0.34, r: 9 });
+          segments.push({ x1: 266, y1: topY + bandH * 0.37, x2: 138, y2: topY + bandH * 0.52, color: branchColor });
+          segments.push({ x1: 334, y1: topY + bandH * 0.37, x2: 462, y2: topY + bandH * 0.52, color: branchColor });
+          pegs.push({ x: 225, y: topY + bandH * 0.50, r: 9 });
+          pegs.push({ x: 375, y: topY + bandH * 0.50, r: 9 });
+
+          // 3ª Copa (Inferior larga)
+          segments.push({ x1: 262, y1: topY + bandH * 0.58, x2: 105, y2: topY + bandH * 0.74, color: branchColor });
+          segments.push({ x1: 338, y1: topY + bandH * 0.58, x2: 495, y2: topY + bandH * 0.74, color: branchColor });
+          bumpers.push({ x: 245, y: topY + bandH * 0.70, r: 15, flash: 0 });
+          bumpers.push({ x: 355, y: topY + bandH * 0.70, r: 15, flash: 0 });
+
+          // Tronco e raízes na base
+          segments.push({ x1: 262, y1: topY + bandH * 0.79, x2: 215, y2: topY + bandH * 0.94, color: trunkColor });
+          segments.push({ x1: 338, y1: topY + bandH * 0.79, x2: 385, y2: topY + bandH * 0.94, color: trunkColor });
+          pegs.push({ x: 300, y: topY + bandH * 0.86, r: 9 });
+          segments.push({ x1: WALL_LEFT, y1: topY + bandH * 0.80, x2: 112, y2: topY + bandH * 0.91 });
+          segments.push({ x1: WALL_RIGHT, y1: topY + bandH * 0.80, x2: WORLD_W - 112, y2: topY + bandH * 0.91 });
+        } else if (moduleId === 'diamond') {
+          // 💎 Labirinto Diamante: Estrutura geométrica central em losango com núcleo rebatedor
+          const crystalColor = '#38bdf8';
+
+          segments.push({ x1: WALL_LEFT, y1: topY + bandH * 0.06, x2: 160, y2: topY + bandH * 0.17 });
+          segments.push({ x1: WALL_RIGHT, y1: topY + bandH * 0.06, x2: WORLD_W - 160, y2: topY + bandH * 0.17 });
+
+          // Facetas superiores do diamante
+          segments.push({ x1: 264, y1: topY + bandH * 0.21, x2: 130, y2: topY + bandH * 0.45, color: crystalColor });
+          segments.push({ x1: 336, y1: topY + bandH * 0.21, x2: 470, y2: topY + bandH * 0.45, color: crystalColor });
+
+          // Núcleo central do diamante
+          bumpers.push({ x: 300, y: topY + bandH * 0.48, r: 24, flash: 0 });
+          pegs.push({ x: 215, y: topY + bandH * 0.48, r: 9 });
+          pegs.push({ x: 385, y: topY + bandH * 0.48, r: 9 });
+          bumpers.push({ x: 84, y: topY + bandH * 0.50, r: 16, flash: 0 });
+          bumpers.push({ x: 516, y: topY + bandH * 0.50, r: 16, flash: 0 });
+
+          // Facetas inferiores do diamante
+          segments.push({ x1: 130, y1: topY + bandH * 0.54, x2: 256, y2: topY + bandH * 0.78, color: crystalColor });
+          segments.push({ x1: 470, y1: topY + bandH * 0.54, x2: 344, y2: topY + bandH * 0.78, color: crystalColor });
+
+          // Saída inferior
+          segments.push({ x1: WALL_LEFT, y1: topY + bandH * 0.76, x2: 135, y2: topY + bandH * 0.88 });
+          segments.push({ x1: WALL_RIGHT, y1: topY + bandH * 0.76, x2: WORLD_W - 135, y2: topY + bandH * 0.88 });
+          bumpers.push({ x: 300, y: topY + bandH * 0.90, r: 18, flash: 0 });
+        } else if (moduleId === 'hourglass') {
+          // ⛩️ Portais Ampulheta: Funil estreito com rotor acelerado na cintura e expansão inferior
+          pegs.push({ x: 220, y: topY + bandH * 0.14, r: 9 });
+          pegs.push({ x: 300, y: topY + bandH * 0.14, r: 9 });
+          pegs.push({ x: 380, y: topY + bandH * 0.14, r: 9 });
+
+          // Câmara superior da ampulheta
+          segments.push({ x1: WALL_LEFT, y1: topY + bandH * 0.08, x2: 254, y2: topY + bandH * 0.35 });
+          segments.push({ x1: WALL_RIGHT, y1: topY + bandH * 0.08, x2: 346, y2: topY + bandH * 0.35 });
+
+          // Rotor central na cintura da ampulheta
+          rotors.push({ x: 300, y: topY + bandH * 0.47, halfLen: 64, angle: 0.25, speed: 2.75 });
+
+          // Câmara inferior divergente
+          segments.push({ x1: 266, y1: topY + bandH * 0.59, x2: 128, y2: topY + bandH * 0.78 });
+          segments.push({ x1: 334, y1: topY + bandH * 0.59, x2: 472, y2: topY + bandH * 0.78 });
+
+          bumpers.push({ x: 300, y: topY + bandH * 0.74, r: 19, flash: 0 });
+          bumpers.push({ x: 195, y: topY + bandH * 0.87, r: 17, flash: 0 });
+          bumpers.push({ x: 405, y: topY + bandH * 0.87, r: 17, flash: 0 });
+        } else if (moduleId === 'quad_vortex') {
+          // 🌪️ Turbilhão Quádruplo: 4 hélices rápidas alternadas com matriz central de pinos
+          segments.push({ x1: WALL_LEFT, y1: topY + bandH * 0.06, x2: 112, y2: topY + bandH * 0.15 });
+          segments.push({ x1: WALL_RIGHT, y1: topY + bandH * 0.06, x2: WORLD_W - 112, y2: topY + bandH * 0.15 });
+
+          rotors.push({ x: 180, y: topY + bandH * 0.26, halfLen: 62, angle: 0.1, speed: 2.65 });
+          rotors.push({ x: 420, y: topY + bandH * 0.26, halfLen: 62, angle: 0.9, speed: -2.65 });
+
+          pegs.push({ x: 135, y: topY + bandH * 0.50, r: 9 });
+          pegs.push({ x: 230, y: topY + bandH * 0.50, r: 9 });
+          bumpers.push({ x: 300, y: topY + bandH * 0.50, r: 20, flash: 0 });
+          pegs.push({ x: 370, y: topY + bandH * 0.50, r: 9 });
+          pegs.push({ x: 465, y: topY + bandH * 0.50, r: 9 });
+
+          segments.push({ x1: WALL_LEFT, y1: topY + bandH * 0.60, x2: 108, y2: topY + bandH * 0.69 });
+          segments.push({ x1: WALL_RIGHT, y1: topY + bandH * 0.60, x2: WORLD_W - 108, y2: topY + bandH * 0.69 });
+
+          rotors.push({ x: 205, y: topY + bandH * 0.78, halfLen: 60, angle: 0.5, speed: -2.75 });
+          rotors.push({ x: 395, y: topY + bandH * 0.78, halfLen: 60, angle: 1.3, speed: 2.75 });
         } else {
           // 'funnel_mix': Pinos superiores + Rotor central de suspense
           const rows = 3;
@@ -2175,7 +2281,7 @@
           const maxY = Math.max(seg.y1, seg.y2);
           if (maxY < visTop || minY > visBottom) return;
 
-          ctx.strokeStyle = seg.isWall ? theme.wallColor : theme.rampColor;
+          ctx.strokeStyle = seg.color || (seg.isWall ? theme.wallColor : theme.rampColor);
           ctx.lineWidth = seg.isWall ? 7 : 9;
           ctx.beginPath();
           ctx.moveTo(seg.x1, seg.y1);
@@ -3314,7 +3420,7 @@
           } catch (e) {}
           updateParticipantCounterUI();
           if (state.gameState === 'IDLE') spawnMarbles();
-          showToast('5 nomes genéricos restaurados!');
+          showToast('4 nomes genéricos restaurados!');
         });
 
         // Formato de Chegada: Pódio vs Cestas com Controle Exato de Vagas
@@ -3501,7 +3607,13 @@
         try {
           const savedNames = localStorage.getItem(STORAGE_KEYS.PARTICIPANTS);
           if (savedNames && savedNames.trim().length > 0) {
-            initialNamesText = savedNames;
+            const legacyFiveDefault = 'Participante 1\nParticipante 2\nParticipante 3\nParticipante 4\nParticipante 5';
+            if (!state.isPro && savedNames.trim() === legacyFiveDefault) {
+              initialNamesText = DEFAULT_GENERIC_NAMES.join('\n');
+              localStorage.setItem(STORAGE_KEYS.PARTICIPANTS, initialNamesText);
+            } else {
+              initialNamesText = savedNames;
+            }
           }
         } catch (e) {}
         participantsInput.value = initialNamesText;
