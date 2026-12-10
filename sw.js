@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marbledraw-pro-v1';
+const CACHE_NAME = 'marbledraw-pro-v3';
 const ASSETS = [
   './',
   './index.html',
