@@ -95,49 +95,99 @@
 <body class="flex flex-col h-[100dvh] w-full bg-slate-950 text-slate-100 overflow-hidden">
 
   <!-- ==================== CABEÇALHO SUPERIOR ==================== -->
-  <header id="appHeader" class="shrink-0 h-14 px-3 sm:px-5 bg-slate-900/90 border-b border-slate-800/80 backdrop-blur-md flex items-center justify-between z-20">
+  <header id="appHeader" class="shrink-0 h-14 px-2.5 sm:px-5 bg-slate-900/90 border-b border-slate-800/80 backdrop-blur-md flex items-center justify-between z-30">
     <!-- Logo (5 cliques rápidos abre o Gerador de Chaves PRO do Administrador) -->
-    <div id="brandLogoTrigger" class="flex items-center gap-2.5 cursor-pointer select-none" title="Marble Draw">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-indigo-600 p-0.5 shadow-lg shadow-cyan-500/20">
-        <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center text-lg">
+    <div id="brandLogoTrigger" class="flex items-center gap-2 cursor-pointer select-none min-w-0" title="Marble Draw">
+      <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-500 to-indigo-600 p-0.5 shadow-lg shadow-cyan-500/20 shrink-0">
+        <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center text-base sm:text-lg">
           🔮
         </div>
       </div>
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="font-black text-base sm:text-lg tracking-tight leading-none bg-gradient-to-r from-white via-slate-100 to-cyan-300 bg-clip-text text-transparent">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <h1 class="font-black text-xs sm:text-lg tracking-tight leading-none bg-gradient-to-r from-white via-slate-100 to-cyan-300 bg-clip-text text-transparent truncate">
             MARBLE DRAW
           </h1>
-          <span id="planBadge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+          <span id="planBadge" class="text-[9px] sm:text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
             FREE
           </span>
         </div>
-        <p class="text-[11px] text-slate-400 hidden sm:block leading-tight">Corrida &amp; Sorteio Justo em Tempo Real</p>
+        <p id="headerSubtitle" class="text-[11px] text-slate-400 hidden md:block leading-tight">Corrida &amp; Sorteio Justo em Tempo Real</p>
       </div>
     </div>
 
     <!-- Ações Rápidas do Topo -->
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <!-- Botão Modo Apresentação Limpa para Call (PRO) -->
-      <button id="btnCleanCallMode" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-xs font-bold text-slate-200 transition" title="Modo Apresentação Limpa para Call">
+      <button id="btnCleanCallMode" type="button" class="flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-xs font-bold text-slate-200 transition" title="Modo Apresentação Limpa para Call">
         <span>🎥</span>
-        <span class="hidden sm:inline">Modo Call</span>
-        <span id="cleanCallProBadge" class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">PRO</span>
+        <span id="cleanCallLabel" class="hidden xl:inline">Modo Call</span>
+        <span id="cleanCallProBadge" class="hidden sm:inline-block text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">PRO</span>
       </button>
 
-      <!-- Botão Som -->
-      <button id="btnToggleSound" type="button" class="p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-slate-200 transition text-sm" aria-label="Alternar som" title="Som">
-        🔊
-      </button>
+      <!-- Seletor de Idioma (Bandeiras PT / EN próximas ao volume) -->
+      <div class="flex items-center bg-slate-800/90 border border-slate-700/80 rounded-xl p-0.5" role="group" aria-label="Language">
+        <button id="btnLangPT" type="button" class="px-1.5 sm:px-2 py-1 rounded-[9px] text-xs font-extrabold transition flex items-center gap-1" title="Português (BR)">
+          <span class="text-sm leading-none">🇧🇷</span>
+          <span class="hidden sm:inline text-[10px]">PT</span>
+        </button>
+        <button id="btnLangEN" type="button" class="px-1.5 sm:px-2 py-1 rounded-[9px] text-xs font-extrabold transition flex items-center gap-1" title="English (US)">
+          <span class="text-sm leading-none">🇺🇸</span>
+          <span class="hidden sm:inline text-[10px]">EN</span>
+        </button>
+      </div>
+
+      <!-- Botão Volume + Menu Flutuante de Músicas -->
+      <div id="audioMenuWrapper" class="relative">
+        <button id="btnToggleSound" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/80 text-slate-200 transition text-xs font-bold flex items-center gap-1" aria-label="Áudio e Música" title="Áudio e Música">
+          <span id="headerSoundIcon" class="text-sm leading-none">🔊</span>
+          <span class="text-[9px] text-slate-400">▾</span>
+        </button>
+
+        <!-- Popover de Som Geral & Lista de Músicas -->
+        <div id="audioPopoverMenu" class="hidden absolute right-0 top-full mt-2 w-72 sm:w-80 bg-slate-900/95 border border-slate-700/90 backdrop-blur-xl rounded-2xl shadow-2xl p-3.5 z-50 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span id="audioPopoverTitle" class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">
+              🎧 Áudio &amp; Trilha Sonora
+            </span>
+          </div>
+
+          <!-- Botão Rápido de Mudo Geral -->
+          <button id="btnMuteAllQuick" type="button" class="w-full py-2 px-3 rounded-xl border text-xs font-extrabold transition flex items-center justify-center gap-2">
+            🔊 Som Geral: ATIVADO
+          </button>
+
+          <!-- Controles de Música da Corrida -->
+          <div class="pt-1 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="audioPopoverMusicLabel" class="text-[11px] font-extrabold uppercase tracking-wider text-pink-400">
+                🎵 Música da Corrida
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button id="btnPreviewMusic" type="button" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-slate-200 transition">
+                  🎧 Prévia
+                </button>
+                <button id="btnToggleMusicOnly" type="button" class="px-2 py-0.5 rounded-lg bg-pink-500/20 border border-pink-500/40 text-[10px] font-extrabold text-pink-200 transition">
+                  ON
+                </button>
+              </div>
+            </div>
+
+            <div id="musicTracksGrid" class="grid grid-cols-1 gap-1.5 max-h-60 overflow-y-auto pr-0.5">
+              <!-- Preenchido via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
 
       <!-- Botão Configurar no Mobile -->
-      <button id="btnOpenMobileDrawer" type="button" class="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-100 transition">
+      <button id="btnOpenMobileDrawer" type="button" class="lg:hidden flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-100 transition">
         <span>⚙️</span>
-        <span>Opções</span>
+        <span id="mobileOptionsLabel" class="hidden sm:inline">Opções</span>
       </button>
 
       <!-- Botão Seja PRO / Status PRO -->
-      <button id="btnHeaderPro" type="button" class="btn-pro-gold flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-950 tracking-wide">
+      <button id="btnHeaderPro" type="button" class="btn-pro-gold flex items-center gap-1 px-2.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-950 tracking-wide">
         <span>👑</span>
         <span id="btnHeaderProText">Seja PRO</span>
       </button>
@@ -154,7 +204,7 @@
     <aside id="configSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[88vw] max-w-[380px] lg:w-[370px] shrink-0 bg-slate-900 border-r border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
       <!-- Cabeçalho Mobile do Drawer -->
       <div class="lg:hidden flex items-center justify-between px-4 py-3.5 border-b border-slate-800 bg-slate-900">
-        <span class="font-extrabold text-sm text-white flex items-center gap-2">⚙️ Configurar Sorteio</span>
+        <span id="mobileDrawerTitle" class="font-extrabold text-sm text-white flex items-center gap-2">⚙️ Configurar Sorteio</span>
         <button id="btnCloseMobileDrawer" type="button" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 font-bold flex items-center justify-center">
           ✕
         </button>
@@ -166,7 +216,7 @@
         <!-- 1. PARTICIPANTES (INICIA COM 4 NOMES GENÉRICOS EDITÁVEIS) -->
         <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">
+            <h2 id="secParticipantsTitle" class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">
               👥 Participantes
             </h2>
             <span id="participantCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
@@ -174,13 +224,13 @@
             </span>
           </div>
 
-          <p class="text-[11px] text-slate-400 leading-tight">
+          <p id="secParticipantsHint" class="text-[11px] text-slate-400 leading-tight">
             Digite 1 nome por linha (edite livremente):
           </p>
 
           <textarea
             id="participantsInput"
-            rows="5"
+            rows="4"
             placeholder="Participante 1&#10;Participante 2&#10;Participante 3&#10;Participante 4"
             class="w-full rounded-xl bg-slate-900 border border-slate-700/90 focus:border-cyan-400 focus:outline-none p-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 resize-y leading-relaxed"
           ></textarea>
@@ -188,9 +238,9 @@
           <div class="flex items-center gap-2">
             <button id="btnShuffleNames" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition flex items-center justify-center gap-1.5">
               <span>🔀</span>
-              <span>Embaralhar</span>
+              <span id="lblShuffleNames">Embaralhar</span>
             </button>
-            <button id="btnResetGenericNames" type="button" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition" title="Restaurar os 4 nomes genéricos">
+            <button id="btnResetGenericNames" type="button" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-300 transition">
               ↺ Padrão
             </button>
           </div>
@@ -199,7 +249,7 @@
         <!-- 2. MODELOS DE TRAJETO / PISTA (FREE: CLÁSSICO E ZIGUE-ZAGUE | PRO: + PERSONALIZADO ATÉ 7 ESTÁGIOS) -->
         <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+            <h2 id="secTrackTitle" class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">
               🎢 Modelo de Trajeto
             </h2>
             <span class="text-[11px] text-slate-400" id="trackStagesLabel">3 Estágios</span>
@@ -211,13 +261,13 @@
           <!-- Construtor de Trajeto Personalizado PRO (Conecta de 2 até 7 estágios) -->
           <div id="customTrackBuilderBox" class="hidden pt-3 border-t border-slate-800 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold text-emerald-300">🛠️ Conectar Estágios (máx. 7)</span>
+              <span id="lblCustomBuilderTitle" class="text-[11px] font-bold text-emerald-300">🛠️ Conectar Estágios (máx. 7)</span>
               <span id="customStagesCountBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
                 4 / 7
               </span>
             </div>
-            <p class="text-[10px] text-slate-400 leading-snug">
-              Escolha a sequência dos estágios. Clique no número para pré-visualizar na tela:
+            <p id="lblCustomBuilderHint" class="text-[10px] text-slate-400 leading-snug">
+              Escolha a sequência dos estágios. Clique no número para pré-visualizar:
             </p>
             <div id="customStagesList" class="space-y-1.5">
               <!-- Linhas de estágios geradas via JS -->
@@ -226,42 +276,22 @@
               <button id="btnAddCustomStage" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold transition">
                 + Adicionar Estágio
               </button>
-              <button id="btnRandomCustomStages" type="button" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition" title="Sortear combinação de estágios">
+              <button id="btnRandomCustomStages" type="button" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition">
                 🎲 Sortear
               </button>
             </div>
           </div>
         </section>
 
-        <!-- 3. TEMAS VISUAIS (TODOS PADRONIZADOS PARA PÓDIO, NATAL E FIM DE ANO SEM 24/31) -->
+        <!-- 3. TEMAS VISUAIS (TODOS PADRONIZADOS PARA PÓDIO) -->
         <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">
+            <h2 id="secThemeTitle" class="text-xs font-extrabold uppercase tracking-wider text-amber-400">
               🎨 Tema Visual
             </h2>
-            <span class="text-[10px] text-slate-400">Padrão Pódio</span>
+            <span id="lblThemePodiumDefault" class="text-[10px] text-slate-400">Padrão Pódio</span>
           </div>
           <div id="themesGrid" class="grid grid-cols-2 gap-2">
-            <!-- Preenchido via JS -->
-          </div>
-        </section>
-
-        <!-- 3.5. MÚSICA / TRILHA SONORA (FREE: CLÁSSICA | PRO: +4 ESTILOS) -->
-        <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-pink-400">
-              🎵 Música
-            </h2>
-            <div class="flex items-center gap-1.5">
-              <button id="btnPreviewMusic" type="button" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-slate-200 transition" title="Ouvir prévia da música selecionada">
-                🎧 Prévia
-              </button>
-              <button id="btnToggleMusicOnly" type="button" class="px-2 py-0.5 rounded-lg bg-pink-500/20 border border-pink-500/40 text-[10px] font-extrabold text-pink-200 transition" title="Ligar ou desligar apenas a música de fundo">
-                ON
-              </button>
-            </div>
-          </div>
-          <div id="musicTracksGrid" class="grid grid-cols-1 gap-1.5">
             <!-- Preenchido via JS -->
           </div>
         </section>
@@ -269,7 +299,7 @@
         <!-- 4. FORMATO DE CHEGADA (PÓDIO PADRÃO SEMPRE ATIVO; CESTAS COM VAGAS EXATAS SÓ APARECEM AQUI NO PRO) -->
         <section class="bg-slate-950/70 border border-slate-800/90 rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-purple-400">
+            <h2 id="secFinishTitle" class="text-xs font-extrabold uppercase tracking-wider text-purple-400">
               🏁 Formato de Chegada
             </h2>
           </div>
@@ -277,11 +307,11 @@
           <div class="grid grid-cols-2 gap-2">
             <button id="btnModePodium" type="button" class="py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition">
               <span>🏆</span>
-              <span>Pódio Padrão</span>
+              <span id="lblModePodium">Pódio Padrão</span>
             </button>
             <button id="btnModeBaskets" type="button" class="py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition">
               <span>🧺</span>
-              <span>Cestas</span>
+              <span id="lblModeBaskets">Cestas</span>
               <span id="basketsProTag" class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">PRO</span>
             </button>
           </div>
@@ -290,16 +320,16 @@
           <div id="customBasketsConfig" class="hidden pt-3 border-t border-slate-800 space-y-2.5">
             <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-2">
               <div class="text-[11px] text-slate-300 leading-tight">
-                Vagas: <strong id="totalBasketSlotsText" class="text-purple-300">4</strong>
+                <span id="lblBasketSlotsWord">Vagas:</span> <strong id="totalBasketSlotsText" class="text-purple-300">4</strong>
                 <span class="text-slate-600 mx-1">•</span>
-                Pessoas: <strong id="totalParticipantsForBasketsText" class="text-cyan-300">4</strong>
+                <span id="lblBasketPeopleWord">Pessoas:</span> <strong id="totalParticipantsForBasketsText" class="text-cyan-300">4</strong>
               </div>
-              <button id="btnAutoDistributeSlots" type="button" class="px-2 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-[10px] font-extrabold text-purple-200 transition" title="Distribuir vagas exatamente igual ao total de participantes">
+              <button id="btnAutoDistributeSlots" type="button" class="px-2 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-[10px] font-extrabold text-purple-200 transition">
                 ⚖️ Igualar Vagas
               </button>
             </div>
 
-            <p class="text-[10px] text-slate-400 leading-snug">
+            <p id="lblBasketsHint" class="text-[10px] text-slate-400 leading-snug">
               Defina o nome e o limite exato de vagas de cada cesta. Ao lotar, a cesta fecha automaticamente:
             </p>
 
@@ -313,10 +343,10 @@
           </div>
         </section>
 
-        <!-- Rodapé com Privacidade (exigência Play Store) e Acesso Gerador Admin -->
+        <!-- Rodapé com Privacidade (exigência Play Store) e Acesso PRO -->
         <div class="pt-2 pb-4 text-center space-y-1.5 text-[11px] text-slate-500">
           <div class="flex items-center justify-center gap-3">
-            <a href="privacidade.html" target="_blank" rel="noopener" class="hover:text-slate-300 underline">
+            <a id="linkPrivacyPolicy" href="privacidade.html" target="_blank" rel="noopener" class="hover:text-slate-300 underline">
               Política de Privacidade
             </a>
             <span>•</span>
@@ -324,7 +354,7 @@
               Ativar Chave PRO
             </button>
           </div>
-          <p class="text-[10px] text-slate-600">Marble Draw v2.0</p>
+          <p class="text-[10px] text-slate-600">Marble Draw v2.1</p>
         </div>
 
       </div>
@@ -337,20 +367,20 @@
       <div class="absolute top-3 inset-x-3 z-10 flex items-center justify-between pointer-events-none gap-2">
         <!-- Seletor de Estágio na Tela Inicial (Mostra 1 estágio por vez com nitidez!) -->
         <div id="stagePreviewControls" class="pointer-events-auto flex items-center gap-1.5 bg-slate-900/90 border border-slate-700/80 backdrop-blur-md px-2.5 py-1.5 rounded-2xl shadow-lg">
-          <button id="btnPrevStage" type="button" class="w-7 h-7 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center transition" title="Estágio anterior">
+          <button id="btnPrevStage" type="button" class="w-7 h-7 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center transition">
             ▲
           </button>
           <span id="stageIndicatorText" class="text-xs font-extrabold text-cyan-300 px-2 whitespace-nowrap">
             Estágio 1 / 3
           </span>
-          <button id="btnNextStage" type="button" class="w-7 h-7 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center transition" title="Próximo estágio">
+          <button id="btnNextStage" type="button" class="w-7 h-7 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center justify-center transition">
             ▼
           </button>
         </div>
 
         <!-- Controle de Câmera durante a Corrida (Oculto no Idle) -->
         <div id="raceCameraControls" class="hidden pointer-events-auto items-center gap-1.5 bg-slate-900/90 border border-slate-700/80 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-lg">
-          <span class="text-[11px] text-slate-400 font-semibold">Câmera:</span>
+          <span id="lblCameraWord" class="text-[11px] text-slate-400 font-semibold">Câmera:</span>
           <button id="btnCamLeader" type="button" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
             Líder
           </button>
@@ -362,7 +392,7 @@
         <!-- Placar Ao Vivo Compacto -->
         <div id="liveRankingCard" class="pointer-events-auto bg-slate-900/90 border border-slate-700/80 backdrop-blur-md px-3 py-1.5 rounded-2xl shadow-lg max-w-[190px] sm:max-w-[230px]">
           <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between gap-2">
-            <span id="liveStatusTitle">Pronto p/ Largada</span>
+            <span id="liveStatusTitle">4 na Largada</span>
             <span id="liveFinishedCount" class="text-emerald-400"></span>
           </div>
           <div id="liveTopList" class="mt-0.5 space-y-0.5 text-xs">
@@ -377,10 +407,10 @@
 
         <!-- Barra Flutuante Discreta exclusiva do Modo Apresentação Limpa para Call (PRO) -->
         <div id="cleanCallTopBar" class="hidden absolute bottom-3 right-3 z-20 items-center gap-1.5 bg-slate-900/80 hover:bg-slate-900/95 border border-slate-700/70 backdrop-blur-md px-2.5 py-1.5 rounded-2xl shadow-xl opacity-60 hover:opacity-100 transition-opacity">
-          <button id="btnCallFullscreen" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 transition" title="Alternar Tela Cheia">
+          <button id="btnCallFullscreen" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 transition">
             ⛶ Tela Cheia
           </button>
-          <button id="btnCallSound" type="button" class="px-2 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition" title="Alternar Som">
+          <button id="btnCallSound" type="button" class="px-2 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition">
             🔊
           </button>
           <button id="btnExitCleanCall" type="button" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-[11px] font-extrabold text-rose-200 transition">
@@ -404,7 +434,7 @@
           ⏸ Pausar
         </button>
 
-        <button id="btnResetRace" type="button" class="py-3.5 px-4 sm:px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition" title="Reiniciar pista">
+        <button id="btnResetRace" type="button" class="py-3.5 px-4 sm:px-5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs sm:text-sm transition">
           🔄 Reiniciar
         </button>
       </div>
@@ -444,15 +474,15 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL UPGRADE & ATIVAÇÃO PRO (KIWIFY) ==================== -->
+  <!-- ==================== MODAL UPGRADE & ATIVAÇÃO PRO (ESTRATÉGIA A: KIWIFY WEB + GOOGLE PLAY BILLING APP) ==================== -->
   <div id="proModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900 border border-amber-500/40 rounded-3xl shadow-2xl overflow-hidden">
       <div class="px-6 py-5 bg-gradient-to-br from-amber-500/20 via-amber-600/10 to-slate-900 border-b border-slate-800 flex items-start justify-between">
         <div>
-          <span class="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1.5">
+          <span id="proModalBadge" class="inline-block text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 mb-1.5">
             ACESSO VITALÍCIO / PRO
           </span>
-          <h3 class="text-xl font-black text-white">Desbloqueie o Marble Draw PRO 👑</h3>
+          <h3 id="proModalTitle" class="text-xl font-black text-white">Desbloqueie o Marble Draw PRO 👑</h3>
           <p id="proModalReason" class="text-xs text-amber-200/90 mt-1">
             Libere todos os recursos avançados para sorteios ilimitados!
           </p>
@@ -463,58 +493,66 @@
       </div>
 
       <div class="p-6 space-y-4">
-        <ul class="space-y-2 text-xs sm:text-sm text-slate-200">
-          <li class="flex items-center gap-2.5">
-            <span class="text-emerald-400 font-bold">✔</span>
-            <span><strong>Sem Marca d'Água</strong> + <strong>Modo Apresentação Limpa para Calls</strong></span>
-          </li>
-          <li class="flex items-center gap-2.5">
-            <span class="text-emerald-400 font-bold">✔</span>
-            <span><strong>Participantes ilimitados</strong> (mais de 4 pessoas por corrida)</span>
-          </li>
-          <li class="flex items-center gap-2.5">
-            <span class="text-emerald-400 font-bold">✔</span>
-            <span><strong>Trajeto Personalizado</strong> (conecte até 7 estágios entre 10 opções)</span>
-          </li>
-          <li class="flex items-center gap-2.5">
-            <span class="text-emerald-400 font-bold">✔</span>
-            <span><strong>Cestas Personalizadas</strong> com controle exato de vagas</span>
-          </li>
-          <li class="flex items-center gap-2.5">
-            <span class="text-emerald-400 font-bold">✔</span>
-            <span><strong>Todas as Músicas &amp; Temas</strong> (Carnaval, Páscoa, Natal, Valentine's e +)</span>
-          </li>
+        <ul id="proFeaturesList" class="space-y-2 text-xs sm:text-sm text-slate-200">
+          <!-- Preenchido dinamicamente no idioma atual -->
         </ul>
 
-        <!-- Link Oficial Kiwify do Criador -->
+        <!-- OPÇÃO 1 (WEB / APK DIRETO): Link Oficial Kiwify do Criador -->
         <a
+          id="btnBuyKiwifyWeb"
           href="https://pay.kiwify.com/QgeIO7h"
           target="_blank"
           rel="noopener noreferrer"
           class="btn-pro-gold w-full py-3.5 px-5 rounded-2xl font-black text-sm text-slate-950 flex items-center justify-center gap-2 text-center shadow-lg"
         >
           <span>🛒</span>
-          <span>ADQUIRIR CHAVE PRO AGORA</span>
+          <span id="lblBuyKiwifyWeb">ADQUIRIR CHAVE PRO AGORA</span>
         </a>
 
-        <!-- Campo de Ativação da Chave -->
-        <div class="pt-3 border-t border-slate-800 space-y-2">
-          <label for="proKeyInput" class="block text-xs font-bold text-slate-300">
-            Já possui sua Chave PRO? Ative abaixo:
-          </label>
-          <div class="flex gap-2">
-            <input
-              id="proKeyInput"
-              type="text"
-              placeholder="MDPRO-XXXX-XXXX-XXXX"
-              autocomplete="off"
-              class="flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2.5 text-xs sm:text-sm font-mono uppercase text-white placeholder-slate-600"
-            />
-            <button id="btnActivateProKey" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition shrink-0">
-              Ativar
-            </button>
-          </div>
-          <p id="proKeyFeedback" class="text-xs hidden"></p>
+        <!-- OPÇÃO 2 (GOOGLE PLAY STORE TWA): Compra Nativa Google Play Billing (Oculta automaticamente o link externo!) -->
+        <div id="playStoreBillingBox" class="hidden space-y-2">
+          <button
+            id="btnBuyGooglePlay"
+            type="button"
+            class="btn-pro-gold w-full py-3.5 px-5 rounded-2xl font-black text-sm text-slate-950 flex items-center justify-center gap-2 text-center shadow-lg"
+          >
+            <span>💳</span>
+            <span id="lblBuyGooglePlay">DESBLOQUEAR PRO NO GOOGLE PLAY</span>
+          </button>
+          <button
+            id="btnRestoreGooglePlay"
+            type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition"
+          >
+            🔄 Restaurar Compra da Play Store
+          </button>
+        </div>
+
+        <!-- Campo de Ativação da Chave / Código Promocional -->
+        <div class="pt-3 border-t border-slate-800">
+          <details id="keyActivationDetails" open>
+            <summary id="keyActivationSummary" class="hidden cursor-pointer text-xs font-semibold text-slate-400 hover:text-slate-200 select-none mb-2">
+              Possui um código promocional?
+            </summary>
+            <div class="space-y-2">
+              <label id="lblProKeyInput" for="proKeyInput" class="block text-xs font-bold text-slate-300">
+                Já possui sua Chave PRO? Ative abaixo:
+              </label>
+              <div class="flex gap-2">
+                <input
+                  id="proKeyInput"
+                  type="text"
+                  placeholder="MDPRO-XXXX-XXXX-XXXX"
+                  autocomplete="off"
+                  class="flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2.5 text-xs sm:text-sm font-mono uppercase text-white placeholder-slate-600"
+                />
+                <button id="btnActivateProKey" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition shrink-0">
+                  Ativar
+                </button>
+              </div>
+              <p id="proKeyFeedback" class="text-xs hidden"></p>
+            </div>
+          </details>
         </div>
       </div>
     </div>
@@ -602,14 +640,15 @@
       'use strict';
 
       /* =========================================================================
-       * 1. CONFIGURAÇÕES DE MONETIZAÇÃO, SEGURANÇA DE CHAVES E LIMITES FREE/PRO
+       * 1. CONFIGURAÇÕES DE MONETIZAÇÃO (ESTRATÉGIA A), IDIOMAS E LIMITES
        * =========================================================================
        * DICA PARA O CRIADOR:
-       * Antes de subir para o GitHub, troque `ADMIN_MASTER_PIN` e `LICENSE_SECRET_SALT`
-       * por códigos secretos exclusivos seus.
+       * - Antes de subir para o GitHub, troque `ADMIN_MASTER_PIN` e `LICENSE_SECRET_SALT`.
+       * - No Google Play Console (Produtos no app), crie o produto com ID exato: `marbledraw_pro`
        */
       const ADMIN_MASTER_PIN = '2026#PRO';
       const LICENSE_SECRET_SALT = 'MARBLEDRAW_OTAVIO_KIWIFY_V2_9941';
+      const PLAY_STORE_PRODUCT_ID = 'marbledraw_pro';
       const FREE_MAX_PARTICIPANTS = 4;
       const MAX_CUSTOM_STAGES = 7;
       const MIN_CUSTOM_STAGES = 2;
@@ -622,6 +661,8 @@
 
       const STORAGE_KEYS = {
         PRO_LICENSE: 'mdraw_v2_pro_license',
+        PLAY_PRO: 'mdraw_v2_play_pro_owned',
+        LANG: 'mdraw_v2_lang',
         PARTICIPANTS: 'mdraw_v2_participants',
         THEME: 'mdraw_v2_theme',
         TRACK: 'mdraw_v2_track',
@@ -631,13 +672,348 @@
         BASKET_CONFIGS: 'mdraw_v2_basket_configs'
       };
 
-      // 4 nomes genéricos iniciais editáveis (compatível com o limite Free de 4 participantes)
-      const DEFAULT_GENERIC_NAMES = [
-        'Participante 1',
-        'Participante 2',
-        'Participante 3',
-        'Participante 4'
-      ];
+      /* =========================================================================
+       * 1.5. DICIONÁRIO BILÍNGUE COMPLETO (PT-BR 🇧🇷 & EN-US 🇺🇸)
+       * ========================================================================= */
+      const I18N = {
+        pt: {
+          pageTitle: 'Marble Draw — Sorteio na Corrida',
+          subtitle: 'Corrida & Sorteio Justo em Tempo Real',
+          planFree: 'FREE',
+          planPro: 'PRO ATIVO 👑',
+          callModeBtn: 'Modo Call',
+          callModeTitle: 'Modo Apresentação Limpa para Call',
+          optionsBtn: 'Opções',
+          goPro: 'Seja PRO',
+          proActive: 'PRO Ativo',
+          audioMenuTitle: '🎧 Áudio & Trilha Sonora',
+          soundOnBtn: '🔊 Som Geral: ATIVADO',
+          soundOffBtn: '🔇 Som Geral: MUDO',
+          raceMusicLabel: '🎵 Música da Corrida',
+          musicPreview: '🎧 Prévia',
+          musicStop: '⏹ Parar',
+          drawerTitle: '⚙️ Configurar Sorteio',
+          secParticipants: '👥 Participantes',
+          participantsProCount: '{n} participantes (PRO)',
+          participantsFreeCount: '{n} / {max} (Free)',
+          participantsHint: 'Digite 1 nome por linha (edite livremente):',
+          participantPrefix: 'Participante',
+          btnShuffle: 'Embaralhar',
+          btnResetNames: '↺ Padrão',
+          secTrack: '🎢 Modelo de Trajeto',
+          stagesCount: '{n} Estágios',
+          stagesShort: '{n} est.',
+          freeBadge: 'GRÁTIS',
+          customBuilderTitle: '🛠️ Conectar Estágios (máx. 7)',
+          customBuilderHint: 'Escolha a sequência dos estágios. Clique no número para pré-visualizar:',
+          btnAddStage: '+ Adicionar Estágio',
+          btnRandomStages: '🎲 Sortear',
+          secTheme: '🎨 Tema Visual',
+          podiumDefaultBadge: 'Padrão Pódio',
+          secFinish: '🏁 Formato de Chegada',
+          modePodium: 'Pódio Padrão',
+          modeBaskets: 'Cestas',
+          slotsWord: 'Vagas:',
+          peopleWord: 'Pessoas:',
+          btnEqualizeSlots: '⚖️ Igualar Vagas',
+          basketsHint: 'Defina o nome e o limite exato de vagas de cada cesta. Ao lotar, a cesta fecha automaticamente:',
+          btnAddBasket: '+ Adicionar Cesta',
+          basketWord: 'Cesta',
+          privacyLink: 'Política de Privacidade',
+          activateKeyWeb: 'Ativar Chave PRO',
+          activateKeyPlay: 'Restaurar / Código PRO',
+          stageIndicator: 'Estágio {cur} / {tot}',
+          cameraWord: 'Câmera:',
+          camLeader: 'Líder',
+          camPack: 'Pelotão',
+          liveAtStart: '{n} na Largada',
+          livePodium: 'Pódio Ao Vivo',
+          liveBaskets: 'Cestas Ao Vivo',
+          callFullscreen: '⛶ Tela Cheia',
+          callExit: '✕ Sair do Modo Call',
+          bottomNames: '👥 Nomes',
+          btnStartDraw: 'INICIAR SORTEIO',
+          btnPause: '⏸ Pausar',
+          btnResume: '▶ Continuar',
+          btnViewPodium: 'VER PÓDIO',
+          btnViewResults: 'VER RESULTADO',
+          btnResetRace: '🔄 Reiniciar',
+          canvasStage: 'ESTÁGIO',
+          canvasFinishPodium: '🏆 CHEGADA — PÓDIO',
+          canvasStartGate: 'PORTÃO DE LARGADA',
+          watermarkTitle: 'MARBLE DRAW • VERSÃO FREE',
+          watermarkSub: 'Ative o PRO para remover a marca d’água e liberar Modo Call',
+          watermarkBadge: '🔮 MARBLE DRAW FREE • Marca d’água',
+          resBasketsTitle: 'Resultado das Cestas',
+          resBasketsSub: 'Distribuição oficial conforme limite exato de vagas',
+          resNoWinner: 'Nenhum sorteado',
+          resSlotsUnit: 'vaga(s)',
+          resUnassigned: 'Fora das vagas ({n}):',
+          resPodiumTitle: 'Pódio Oficial',
+          resPodiumSub: 'Classificação final da corrida',
+          btnCopyResults: '📋 Copiar Resultado',
+          btnNewDraw: '🔄 Novo Sorteio',
+          btnCloseModal: 'Fechar janela',
+          proBadge: 'ACESSO VITALÍCIO / PRO',
+          proTitle: 'Desbloqueie o Marble Draw PRO 👑',
+          proDefaultReason: 'Libere todos os recursos avançados para sorteios ilimitados!',
+          proFeatures: [
+            '<strong>Sem Marca d’Água</strong> + <strong>Modo Apresentação Limpa para Calls</strong>',
+            '<strong>Participantes ilimitados</strong> (mais de 4 pessoas por corrida)',
+            '<strong>Trajeto Personalizado</strong> (conecte até 7 estágios entre 10 opções)',
+            '<strong>Cestas Personalizadas</strong> com controle exato de vagas',
+            '<strong>Todas as Músicas &amp; Temas</strong> (Carnaval, Páscoa, Natal, Valentine’s e +)'
+          ],
+          btnBuyKiwify: 'ADQUIRIR CHAVE PRO AGORA',
+          btnBuyPlay: 'DESBLOQUEAR PRO NO GOOGLE PLAY',
+          btnRestorePlay: '🔄 Restaurar Compra da Play Store',
+          promoCodeSummary: 'Possui um código promocional?',
+          lblKeyWeb: 'Já possui sua Chave PRO? Ative abaixo:',
+          lblKeyPlay: 'Digite seu código promocional:',
+          btnActivateKey: 'Ativar',
+          keyValidMsg: '✔ Versão PRO desbloqueada com sucesso! 👑',
+          keyInvalidMsg: '✕ Código inválido. Verifique o formato MDPRO-XXXX-XXXX-XXXX.',
+          reasonCallMode: 'O Modo Apresentação Limpa para Calls (sem menus e sem marca d’água) é exclusivo da versão PRO.',
+          reasonMusic: 'A música "{name}" é exclusiva da versão PRO. Desbloqueie todas as trilhas e temas!',
+          reasonCustomTrack: 'O Construtor de Trajeto Personalizado (conectando até 7 estágios) é exclusivo da versão PRO.',
+          reasonTrack: 'O modelo "{name}" é exclusivo da versão PRO.',
+          reasonTheme: 'O tema visual "{name}" faz parte do pacote Marble Draw PRO.',
+          reasonMaxFree: 'A versão Gratuita permite até {max} participantes por corrida (você digitou {n}). Ative o PRO para participantes ilimitados!',
+          reasonBaskets: 'Cestas Personalizadas com controle exato de vagas são exclusivas da versão PRO.',
+          toastCallOn: '🎥 Modo Apresentação Limpa ativado (ESC para sair)',
+          toastResetBeforeEdit: 'Reinicie a corrida antes de editar.',
+          toastMinPlayers: 'Adicione pelo menos 2 participantes para iniciar!',
+          toastCopied: 'Copiado para a área de transferência!',
+          toastSoundOn: '🔊 Som geral ativado',
+          toastSoundOff: '🔇 Som geral silenciado',
+          toastMusicOn: '🎵 Música da corrida ligada',
+          toastMusicOff: '🎵 Música desligada (efeitos mantidos)',
+          toastMusicAlreadyPlaying: 'A música já está tocando na corrida!',
+          toastMaxStages: 'Limite máximo de {max} estágios atingido.',
+          toastStagesRandomized: 'Sequência de estágios sorteada!',
+          toastShuffled: 'Ordem embaralhada!',
+          toastDefaultRestored: '4 nomes genéricos restaurados!',
+          toastSlotsEqualized: 'Vagas igualadas para {n} participantes!',
+          toastProAlreadyActive: 'Sua versão PRO já está ativa neste aparelho! 👑',
+          toastPlayBillingUnavailable: 'Abra o app baixado pela Google Play Store para usar o Google Play Billing.',
+          toastPurchaseRestored: '✔ Compra da Google Play restaurada com sucesso! 👑',
+          toastNoPurchaseFound: 'Nenhuma compra anterior encontrada nesta conta da Play Store.',
+          toastPlayPurchaseCancelled: 'Compra cancelada ou ainda não publicada no Google Play Console.',
+          copyBasketsHeader: '🏆 Resultado das Cestas — Marble Draw:',
+          copyPodiumHeader: '🏆 Pódio Marble Draw:',
+          placeWord: 'Lugar',
+          stages: {
+            plinko: '📍 Pinos Plinko',
+            zigzag: '⚡ Rampas Zigue-Zague',
+            twin_rotors: '⚙️ Moinhos Duplos',
+            bumper_arena: '🔴 Arena Pinball (Bumpers)',
+            triple_rotors: '🌀 Caos Triplo Rotor',
+            tree: '🌲 Árvore de Galhos',
+            diamond: '💎 Labirinto Diamante',
+            hourglass: '⛩️ Portais Ampulheta',
+            quad_vortex: '🌪️ Turbilhão Quádruplo',
+            funnel_mix: '⏳ Funil & Rotor Central'
+          },
+          tracks: {
+            classic3: { name: 'Arena Clássica', desc: 'Pinos Plinko, Moinhos Duplos e Funil Final' },
+            zigzag3: { name: 'Desafio Zigue-Zague', desc: 'Rampas Alternadas, Bumpers e Sprint' },
+            forest5: { name: 'Bosque & Diamante', desc: 'Árvore de Galhos, Diamante, Ampulheta e Turbilhão' },
+            marathon5: { name: 'Mega Maratona', desc: '5 Estágios clássicos de pura emoção' },
+            chaos4: { name: 'Caos dos Rotores', desc: '4 Estágios com hélices giratórias e rebatedores' },
+            custom: { name: 'Personalizado (Até 7 Estágios)', desc: 'Combine até 7 estágios dentre as 10 opções' }
+          },
+          themes: {
+            classic: 'Clássico Arena',
+            gold: 'Ouro Imperial',
+            neon: 'Neon Cyber',
+            galaxy: 'Galáxia Cósmica',
+            ocean: 'Oceano Abissal',
+            christmas: 'Natal e Fim de Ano',
+            carnival: 'Carnaval',
+            easter: 'Páscoa',
+            valentines: 'Valentine’s'
+          },
+          music: {
+            classic: { name: 'Clássica Arcade', desc: 'Trilha retrô animada de corrida' },
+            synthwave: { name: 'Turbo Synthwave', desc: 'Batida eletrônica neon de alta velocidade' },
+            epic: { name: 'Final Épica', desc: 'Clima heroico de grande campeonato' },
+            party: { name: 'Festa & Ritmo', desc: 'Batida festiva alegre para eventos' },
+            suspense: { name: 'Suspense Tático', desc: 'Tensão misteriosa para sorteios decisivos' }
+          }
+        },
+        en: {
+          pageTitle: 'Marble Draw — Live Marble Race Draw',
+          subtitle: 'Fair Real-Time Marble Race & Draw',
+          planFree: 'FREE',
+          planPro: 'PRO ACTIVE 👑',
+          callModeBtn: 'Call Mode',
+          callModeTitle: 'Clean Presentation Mode for Calls',
+          optionsBtn: 'Options',
+          goPro: 'Go PRO',
+          proActive: 'PRO Active',
+          audioMenuTitle: '🎧 Audio & Soundtrack',
+          soundOnBtn: '🔊 Master Sound: ON',
+          soundOffBtn: '🔇 Master Sound: MUTED',
+          raceMusicLabel: '🎵 Race Music',
+          musicPreview: '🎧 Preview',
+          musicStop: '⏹ Stop',
+          drawerTitle: '⚙️ Draw Settings',
+          secParticipants: '👥 Participants',
+          participantsProCount: '{n} participants (PRO)',
+          participantsFreeCount: '{n} / {max} (Free)',
+          participantsHint: 'Enter 1 name per line (edit freely):',
+          participantPrefix: 'Player',
+          btnShuffle: 'Shuffle',
+          btnResetNames: '↺ Default',
+          secTrack: '🎢 Track Model',
+          stagesCount: '{n} Stages',
+          stagesShort: '{n} stg.',
+          freeBadge: 'FREE',
+          customBuilderTitle: '🛠️ Connect Stages (max 7)',
+          customBuilderHint: 'Choose the stage sequence. Click a number to preview:',
+          btnAddStage: '+ Add Stage',
+          btnRandomStages: '🎲 Random',
+          secTheme: '🎨 Visual Theme',
+          podiumDefaultBadge: 'Podium Default',
+          secFinish: '🏁 Finish Format',
+          modePodium: 'Standard Podium',
+          modeBaskets: 'Baskets',
+          slotsWord: 'Slots:',
+          peopleWord: 'People:',
+          btnEqualizeSlots: '⚖️ Equalize',
+          basketsHint: 'Set each basket name and exact slot limit. When full, the basket closes automatically:',
+          btnAddBasket: '+ Add Basket',
+          basketWord: 'Basket',
+          privacyLink: 'Privacy Policy',
+          activateKeyWeb: 'Activate PRO Key',
+          activateKeyPlay: 'Restore / PRO Code',
+          stageIndicator: 'Stage {cur} / {tot}',
+          cameraWord: 'Camera:',
+          camLeader: 'Leader',
+          camPack: 'Pack',
+          liveAtStart: '{n} at Start',
+          livePodium: 'Live Podium',
+          liveBaskets: 'Live Baskets',
+          callFullscreen: '⛶ Fullscreen',
+          callExit: '✕ Exit Call Mode',
+          bottomNames: '👥 Names',
+          btnStartDraw: 'START DRAW',
+          btnPause: '⏸ Pause',
+          btnResume: '▶ Resume',
+          btnViewPodium: 'VIEW PODIUM',
+          btnViewResults: 'VIEW RESULTS',
+          btnResetRace: '🔄 Reset',
+          canvasStage: 'STAGE',
+          canvasFinishPodium: '🏆 FINISH — PODIUM',
+          canvasStartGate: 'STARTING GATE',
+          watermarkTitle: 'MARBLE DRAW • FREE VERSION',
+          watermarkSub: 'Upgrade to PRO to remove watermark & unlock Call Mode',
+          watermarkBadge: '🔮 MARBLE DRAW FREE • Watermark',
+          resBasketsTitle: 'Basket Results',
+          resBasketsSub: 'Official distribution by exact slot limits',
+          resNoWinner: 'None drawn',
+          resSlotsUnit: 'slot(s)',
+          resUnassigned: 'Outside slots ({n}):',
+          resPodiumTitle: 'Official Podium',
+          resPodiumSub: 'Final race standings',
+          btnCopyResults: '📋 Copy Results',
+          btnNewDraw: '🔄 New Draw',
+          btnCloseModal: 'Close window',
+          proBadge: 'LIFETIME ACCESS / PRO',
+          proTitle: 'Unlock Marble Draw PRO 👑',
+          proDefaultReason: 'Unlock all advanced features for unlimited marble draws!',
+          proFeatures: [
+            '<strong>No Watermark</strong> + <strong>Clean Presentation Mode for Calls</strong>',
+            '<strong>Unlimited participants</strong> (more than 4 players per race)',
+            '<strong>Custom Track Builder</strong> (connect up to 7 stages across 10 modules)',
+            '<strong>Custom Baskets</strong> with exact slot control',
+            '<strong>All Music &amp; Visual Themes</strong> (Carnival, Easter, Holidays, Valentine’s &amp; +)'
+          ],
+          btnBuyKiwify: 'GET PRO KEY NOW',
+          btnBuyPlay: 'UNLOCK PRO ON GOOGLE PLAY',
+          btnRestorePlay: '🔄 Restore Play Store Purchase',
+          promoCodeSummary: 'Have a promo code?',
+          lblKeyWeb: 'Already have a PRO Key? Activate below:',
+          lblKeyPlay: 'Enter your promo code:',
+          btnActivateKey: 'Activate',
+          keyValidMsg: '✔ PRO version unlocked successfully! 👑',
+          keyInvalidMsg: '✕ Invalid code. Check format MDPRO-XXXX-XXXX-XXXX.',
+          reasonCallMode: 'Clean Presentation Mode for Calls (no menus & no watermark) is exclusive to PRO.',
+          reasonMusic: 'The "{name}" soundtrack is exclusive to PRO. Unlock all music tracks and themes!',
+          reasonCustomTrack: 'The Custom Track Builder (connecting up to 7 stages) is exclusive to PRO.',
+          reasonTrack: 'The "{name}" track model is exclusive to PRO.',
+          reasonTheme: 'The "{name}" visual theme is part of Marble Draw PRO.',
+          reasonMaxFree: 'The Free version allows up to {max} participants per race (you entered {n}). Upgrade to PRO for unlimited players!',
+          reasonBaskets: 'Custom Baskets with exact slot limits are exclusive to PRO.',
+          toastCallOn: '🎥 Clean Call Mode enabled (press ESC to exit)',
+          toastResetBeforeEdit: 'Reset the race before editing.',
+          toastMinPlayers: 'Add at least 2 participants to start!',
+          toastCopied: 'Copied to clipboard!',
+          toastSoundOn: '🔊 Master sound enabled',
+          toastSoundOff: '🔇 Master sound muted',
+          toastMusicOn: '🎵 Race music ON',
+          toastMusicOff: '🎵 Race music OFF (SFX active)',
+          toastMusicAlreadyPlaying: 'Music is already playing in the race!',
+          toastMaxStages: 'Maximum limit of {max} stages reached.',
+          toastStagesRandomized: 'Stage sequence randomized!',
+          toastShuffled: 'Order shuffled!',
+          toastDefaultRestored: '4 generic names restored!',
+          toastSlotsEqualized: 'Slots equalized for {n} participants!',
+          toastProAlreadyActive: 'PRO version is already active on this device! 👑',
+          toastPlayBillingUnavailable: 'Open the app installed from Google Play Store to use Google Play Billing.',
+          toastPurchaseRestored: '✔ Google Play purchase restored! 👑',
+          toastNoPurchaseFound: 'No previous purchase found on this Play Store account.',
+          toastPlayPurchaseCancelled: 'Purchase cancelled or product not active yet in Google Play Console.',
+          copyBasketsHeader: '🏆 Basket Results — Marble Draw:',
+          copyPodiumHeader: '🏆 Marble Draw Podium:',
+          placeWord: 'Place',
+          stages: {
+            plinko: '📍 Plinko Pegs',
+            zigzag: '⚡ Zig-Zag Ramps',
+            twin_rotors: '⚙️ Twin Windmills',
+            bumper_arena: '🔴 Pinball Bumper Arena',
+            triple_rotors: '🌀 Triple Rotor Chaos',
+            tree: '🌲 Branching Tree',
+            diamond: '💎 Diamond Labyrinth',
+            hourglass: '⛩️ Hourglass Gates',
+            quad_vortex: '🌪️ Quad Vortex',
+            funnel_mix: '⏳ Funnel & Center Rotor'
+          },
+          tracks: {
+            classic3: { name: 'Classic Arena', desc: 'Plinko Pegs, Twin Windmills & Final Funnel' },
+            zigzag3: { name: 'Zig-Zag Challenge', desc: 'Alternating Ramps, Bumpers & Sprint' },
+            forest5: { name: 'Forest & Diamond', desc: 'Branching Tree, Diamond, Hourglass & Vortex' },
+            marathon5: { name: 'Mega Marathon', desc: '5 classic stages of pure excitement' },
+            chaos4: { name: 'Rotor Chaos', desc: '4 stages packed with spinning blades & bumpers' },
+            custom: { name: 'Custom (Up to 7 Stages)', desc: 'Connect up to 7 stages from all 10 modules' }
+          },
+          themes: {
+            classic: 'Classic Arena',
+            gold: 'Imperial Gold',
+            neon: 'Neon Cyber',
+            galaxy: 'Cosmic Galaxy',
+            ocean: 'Abyssal Ocean',
+            christmas: 'Holidays & New Year',
+            carnival: 'Carnival',
+            easter: 'Easter',
+            valentines: 'Valentine’s'
+          },
+          music: {
+            classic: { name: 'Classic Arcade', desc: 'Upbeat retro racing tune' },
+            synthwave: { name: 'Turbo Synthwave', desc: 'High-speed neon electronic beat' },
+            epic: { name: 'Epic Finale', desc: 'Heroic grand championship vibe' },
+            party: { name: 'Party & Groove', desc: 'Festive upbeat rhythm for events' },
+            suspense: { name: 'Tactical Suspense', desc: 'Mysterious tension for decisive draws' }
+          }
+        }
+      };
+
+      function getGenericNames(lang) {
+        const prefix = (I18N[lang] || I18N.pt).participantPrefix;
+        return [`${prefix} 1`, `${prefix} 2`, `${prefix} 3`, `${prefix} 4`];
+      }
+
+      const DEFAULT_GENERIC_NAMES = getGenericNames('pt');
 
       /* =========================================================================
        * 2. ALGORITMO DE GERAÇÃO E VALIDAÇÃO DE CHAVES PRO (CUSTO ZERO / OFFLINE)
@@ -904,9 +1280,11 @@
       };
 
       /* =========================================================================
-       * 5. ESTADO GLOBAL DA APLICAÇÃO
+       * 5. ESTADO GLOBAL DA APLICAÇÃO + HELPERS DE IDIOMA E GOOGLE PLAY BILLING
        * ========================================================================= */
       const state = {
+        lang: 'pt',
+        playStoreMode: false,
         isPro: false,
         cleanCallMode: false,
         soundEnabled: true,
@@ -945,6 +1323,120 @@
         raceStartTime: 0,
         lastFrameTime: 0
       };
+
+      function t(key, vars = {}) {
+        const dict = I18N[state.lang] || I18N.pt;
+        let val = dict[key] !== undefined ? dict[key] : I18N.pt[key] || key;
+        if (typeof val === 'string') {
+          Object.keys(vars).forEach((k) => {
+            val = val.replace(new RegExp(`\\{${k}\\}`, 'g'), String(vars[k]));
+          });
+        }
+        return val;
+      }
+
+      // ESTRATÉGIA A: Detecta se o jogo está rodando dentro do App da Google Play Store (TWA)
+      function detectPlayStoreEnvironment() {
+        try {
+          if (window.location.search.includes('store=apk')) {
+            sessionStorage.setItem('mdraw_store_env', 'apk');
+            return false;
+          }
+          if (window.location.search.includes('store=play')) {
+            sessionStorage.setItem('mdraw_store_env', 'play');
+            return true;
+          }
+          if (sessionStorage.getItem('mdraw_store_env') === 'play') return true;
+          if (sessionStorage.getItem('mdraw_store_env') === 'apk') return false;
+          if (typeof window.getDigitalGoodsService === 'function') return true;
+          if (document.referrer && document.referrer.startsWith('android-app://')) return true;
+        } catch (e) {}
+        return false;
+      }
+
+      function computePlayStoreToken() {
+        return 'PLAY_OWNED_' + computeSignatureBlock('PLAY', 'BILL');
+      }
+
+      function activatePlayStorePro() {
+        state.isPro = true;
+        try {
+          localStorage.setItem(STORAGE_KEYS.PLAY_PRO, computePlayStoreToken());
+        } catch (e) {}
+        updateProStatusUI();
+      }
+
+      async function checkPlayStorePurchases(silent = true) {
+        if (typeof window.getDigitalGoodsService !== 'function') {
+          if (!silent) showToast(t('toastPlayBillingUnavailable'));
+          return false;
+        }
+        try {
+          const service = await window.getDigitalGoodsService('https://play.google.com/billing');
+          if (!service) {
+            if (!silent) showToast(t('toastPlayBillingUnavailable'));
+            return false;
+          }
+          const purchases = await service.listPurchases();
+          const ownsPro =
+            Array.isArray(purchases) &&
+            purchases.some((p) => p && (p.itemId === PLAY_STORE_PRODUCT_ID || p.sku === PLAY_STORE_PRODUCT_ID));
+          if (ownsPro) {
+            activatePlayStorePro();
+            if (!silent) showToast(t('toastPurchaseRestored'));
+            return true;
+          }
+          if (!silent) showToast(t('toastNoPurchaseFound'));
+        } catch (e) {
+          if (!silent) showToast(t('toastPlayBillingUnavailable'));
+        }
+        return false;
+      }
+
+      async function buyWithGooglePlay() {
+        if (typeof window.getDigitalGoodsService !== 'function' || typeof window.PaymentRequest !== 'function') {
+          showToast(t('toastPlayBillingUnavailable'));
+          return;
+        }
+        try {
+          const service = await window.getDigitalGoodsService('https://play.google.com/billing');
+          let priceValue = '19.90';
+          let priceCurrency = 'BRL';
+          try {
+            const details = await service.getDetails([PLAY_STORE_PRODUCT_ID]);
+            if (details && details.length > 0 && details[0].price) {
+              priceValue = details[0].price.value || priceValue;
+              priceCurrency = details[0].price.currency || priceCurrency;
+            }
+          } catch (e) {}
+
+          const paymentMethods = [
+            {
+              supportedMethods: 'https://play.google.com/billing',
+              data: { sku: PLAY_STORE_PRODUCT_ID }
+            }
+          ];
+          const paymentDetails = {
+            total: {
+              label: 'Marble Draw PRO',
+              amount: { currency: priceCurrency, value: String(priceValue) }
+            }
+          };
+
+          const request = new PaymentRequest(paymentMethods, paymentDetails);
+          const response = await request.show();
+          await response.complete('success');
+
+          activatePlayStorePro();
+          playFinishFanfare();
+          showToast(t('keyValidMsg'));
+          setTimeout(closeProModal, 700);
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            showToast(t('toastPlayPurchaseCancelled'));
+          }
+        }
+      }
 
       function getActiveTrackStages() {
         if (state.selectedTrackId === 'custom' && state.isPro) {
@@ -1177,7 +1669,7 @@
           musicMasterGain = null;
         }
         const prevBtn = document.getElementById('btnPreviewMusic');
-        if (prevBtn) prevBtn.textContent = '🎧 Prévia';
+        if (prevBtn) prevBtn.textContent = t('musicPreview');
       }
 
       function startBackgroundMusic(asPreview = false) {
@@ -1197,7 +1689,7 @@
 
         const prevBtn = document.getElementById('btnPreviewMusic');
         if (prevBtn && isMusicPreviewing) {
-          prevBtn.textContent = '⏹ Parar';
+          prevBtn.textContent = t('musicStop');
         }
 
         runMusicScheduler();
@@ -1269,7 +1761,7 @@
       function getCleanParticipantList() {
         let names = getRawParticipantLines();
         if (names.length === 0) {
-          names = [...DEFAULT_GENERIC_NAMES];
+          names = getGenericNames(state.lang);
         }
         if (!state.isPro && names.length > FREE_MAX_PARTICIPANTS) {
           names = names.slice(0, FREE_MAX_PARTICIPANTS);
@@ -2055,23 +2547,21 @@
       function renderFreeWatermark() {
         if (state.isPro) return;
 
-        // 1. Marca d'água diagonal centralizada no palco (visível em qualquer gravação/call do Free)
         ctx.save();
         ctx.translate(viewW / 2, viewH / 2);
         ctx.rotate(-0.34);
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(255, 255, 255, 0.085)';
-        const mainFontSize = Math.max(22, Math.min(40, Math.floor(viewW * 0.055)));
+        const mainFontSize = Math.max(20, Math.min(38, Math.floor(viewW * 0.052)));
         ctx.font = `900 ${mainFontSize}px Inter, sans-serif`;
-        ctx.fillText('MARBLE DRAW • VERSÃO FREE', 0, -6);
-        ctx.font = `700 ${Math.max(12, Math.floor(mainFontSize * 0.45))}px Inter, sans-serif`;
+        ctx.fillText(t('watermarkTitle'), 0, -6);
+        ctx.font = `700 ${Math.max(11, Math.floor(mainFontSize * 0.44))}px Inter, sans-serif`;
         ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
-        ctx.fillText('Ative o PRO para remover a marca d’água e liberar Modo Call', 0, mainFontSize * 0.65);
+        ctx.fillText(t('watermarkSub'), 0, mainFontSize * 0.65);
         ctx.restore();
 
-        // 2. Selo fixo discreto no canto inferior direito do Canvas no modo Free
         ctx.save();
-        const badgeText = '🔮 MARBLE DRAW FREE • Marca d’água';
+        const badgeText = t('watermarkBadge');
         ctx.font = '800 11px Inter, sans-serif';
         const padX = 10;
         const bw = ctx.measureText(badgeText).width + padX * 2;
@@ -2138,10 +2628,10 @@
 
           ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
           ctx.font = '900 30px Inter, sans-serif';
-          ctx.fillText(`ESTÁGIO ${s + 1}`, WORLD_W / 2, sy + 72);
+          ctx.fillText(`${t('canvasStage')} ${s + 1}`, WORLD_W / 2, sy + 72);
         }
 
-        // Partículas temáticas ambientais (Natal, Galáxia, Oceano, Carnaval, Páscoa, Valentine's)
+        // Partículas temáticas ambientais
         if (theme.particleType && theme.particleType !== 'none') {
           const baseStageTop = state.camY - STAGE_H / 2;
           state.ambientFlakes.forEach((f) => {
@@ -2216,7 +2706,6 @@
                 : 'rgba(56, 189, 248, 0.16)';
               ctx.fillRect(bsk.x1, bsk.dividerTopY, bsk.x2 - bsk.x1, totalH - 35 - bsk.dividerTopY);
 
-              // Desenha tampa física quando a cesta atingiu todas as vagas configuradas
               if (bsk.isClosed) {
                 const lid = getClosedBasketLidSegment(bsk);
                 ctx.strokeStyle = '#ef4444';
@@ -2255,7 +2744,7 @@
 
             ctx.fillStyle = theme.accentText;
             ctx.font = '900 14px Inter, sans-serif';
-            ctx.fillText('🏆 CHEGADA — PÓDIO', WORLD_W / 2, totalH - 52);
+            ctx.fillText(t('canvasFinishPodium'), WORLD_W / 2, totalH - 52);
           }
         }
 
@@ -2271,7 +2760,7 @@
 
           ctx.fillStyle = '#fde68a';
           ctx.font = '800 11px Inter, sans-serif';
-          ctx.fillText('PORTÃO DE LARGADA', WORLD_W / 2, 214);
+          ctx.fillText(t('canvasStartGate'), WORLD_W / 2, 214);
         }
 
         // Paredes e Rampas
@@ -2386,12 +2875,11 @@
 
         ctx.restore();
 
-        // Marca d'água obrigatória na versão FREE (removida automaticamente no PRO)
         renderFreeWatermark();
       }
 
       /* =========================================================================
-       * 11. INTERFACE, CONSTRUTOR DE 7 ESTÁGIOS, CESTAS COM VAGAS E MODO CALL
+       * 11. INTERFACE, IDIOMAS (PT/EN), MENU DE ÁUDIO E MONETIZAÇÃO ESTRATÉGIA A
        * ========================================================================= */
       let toastTimer = null;
       function showToast(msg) {
@@ -2407,11 +2895,195 @@
         }, 2800);
       }
 
+      function closeAudioPopover() {
+        document.getElementById('audioPopoverMenu').classList.add('hidden');
+      }
+
+      function updateStoreMonetizationUI() {
+        const kiwifyBtn = document.getElementById('btnBuyKiwifyWeb');
+        const playBox = document.getElementById('playStoreBillingBox');
+        const detailsEl = document.getElementById('keyActivationDetails');
+        const summaryEl = document.getElementById('keyActivationSummary');
+        const lblKey = document.getElementById('lblProKeyInput');
+        const footerKeyBtn = document.getElementById('btnFooterActivateKey');
+
+        if (state.playStoreMode) {
+          // MODO GOOGLE PLAY STORE: Esconde 100% qualquer link externo (Kiwify) e exibe Google Play Billing nativo
+          kiwifyBtn.classList.add('hidden');
+          playBox.classList.remove('hidden');
+          detailsEl.removeAttribute('open');
+          summaryEl.classList.remove('hidden');
+          summaryEl.textContent = t('promoCodeSummary');
+          lblKey.textContent = t('lblKeyPlay');
+          footerKeyBtn.textContent = t('activateKeyPlay');
+        } else {
+          // MODO WEB / APK DIRETO: Exibe botão oficial da Kiwify + Ativação de Chave PRO aberta
+          kiwifyBtn.classList.remove('hidden');
+          playBox.classList.add('hidden');
+          detailsEl.setAttribute('open', '');
+          summaryEl.classList.add('hidden');
+          lblKey.textContent = t('lblKeyWeb');
+          footerKeyBtn.textContent = t('activateKeyWeb');
+        }
+      }
+
+      function updateSoundControlsUI() {
+        const icon = state.soundEnabled ? '🔊' : '🔇';
+        document.getElementById('headerSoundIcon').textContent = icon;
+        document.getElementById('btnCallSound').textContent = icon;
+
+        const muteBtn = document.getElementById('btnMuteAllQuick');
+        if (state.soundEnabled) {
+          muteBtn.textContent = t('soundOnBtn');
+          muteBtn.className =
+            'w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold transition flex items-center justify-center gap-2';
+        } else {
+          muteBtn.textContent = t('soundOffBtn');
+          muteBtn.className =
+            'w-full py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-extrabold transition flex items-center justify-center gap-2';
+        }
+      }
+
+      function applyLanguageUI() {
+        document.documentElement.lang = state.lang === 'en' ? 'en' : 'pt-BR';
+        document.title = t('pageTitle');
+
+        // Botões de Bandeira PT / EN
+        const btnPT = document.getElementById('btnLangPT');
+        const btnEN = document.getElementById('btnLangEN');
+        const activeCls =
+          'px-1.5 sm:px-2 py-1 rounded-[9px] text-xs font-extrabold transition flex items-center gap-1 bg-cyan-500/25 text-cyan-200 border border-cyan-400/50';
+        const inactiveCls =
+          'px-1.5 sm:px-2 py-1 rounded-[9px] text-xs font-extrabold transition flex items-center gap-1 text-slate-400 hover:text-white opacity-70 hover:opacity-100 border border-transparent';
+
+        btnPT.className = state.lang === 'pt' ? activeCls : inactiveCls;
+        btnEN.className = state.lang === 'en' ? activeCls : inactiveCls;
+
+        // Cabeçalho & Popover de Áudio
+        document.getElementById('headerSubtitle').textContent = t('subtitle');
+        document.getElementById('cleanCallLabel').textContent = t('callModeBtn');
+        document.getElementById('btnCleanCallMode').title = t('callModeTitle');
+        document.getElementById('mobileOptionsLabel').textContent = t('optionsBtn');
+        document.getElementById('audioPopoverTitle').textContent = t('audioMenuTitle');
+        document.getElementById('audioPopoverMusicLabel').textContent = t('raceMusicLabel');
+        document.getElementById('btnPreviewMusic').textContent = isMusicPreviewing ? t('musicStop') : t('musicPreview');
+
+        // Barra Lateral
+        document.getElementById('mobileDrawerTitle').textContent = t('drawerTitle');
+        document.getElementById('secParticipantsTitle').textContent = t('secParticipants');
+        document.getElementById('secParticipantsHint').textContent = t('participantsHint');
+        document.getElementById('participantsInput').placeholder = getGenericNames(state.lang).join('\n');
+        document.getElementById('lblShuffleNames').textContent = t('btnShuffle');
+        document.getElementById('btnResetGenericNames').textContent = t('btnResetNames');
+
+        document.getElementById('secTrackTitle').textContent = t('secTrack');
+        document.getElementById('lblCustomBuilderTitle').textContent = t('customBuilderTitle');
+        document.getElementById('lblCustomBuilderHint').textContent = t('customBuilderHint');
+        document.getElementById('btnAddCustomStage').textContent = t('btnAddStage');
+        document.getElementById('btnRandomCustomStages').textContent = t('btnRandomStages');
+
+        document.getElementById('secThemeTitle').textContent = t('secTheme');
+        document.getElementById('lblThemePodiumDefault').textContent = t('podiumDefaultBadge');
+
+        document.getElementById('secFinishTitle').textContent = t('secFinish');
+        document.getElementById('lblModePodium').textContent = t('modePodium');
+        document.getElementById('lblModeBaskets').textContent = t('modeBaskets');
+        document.getElementById('lblBasketSlotsWord').textContent = t('slotsWord');
+        document.getElementById('lblBasketPeopleWord').textContent = t('peopleWord');
+        document.getElementById('btnAutoDistributeSlots').textContent = t('btnEqualizeSlots');
+        document.getElementById('lblBasketsHint').textContent = t('basketsHint');
+        document.getElementById('btnAddBasketRow').textContent = t('btnAddBasket');
+
+        document.getElementById('linkPrivacyPolicy').textContent = t('privacyLink');
+
+        // Controles do Palco & Barra Inferior
+        document.getElementById('lblCameraWord').textContent = t('cameraWord');
+        document.getElementById('btnCamLeader').textContent = t('camLeader');
+        document.getElementById('btnCamPack').textContent = t('camPack');
+        document.getElementById('btnCallFullscreen').textContent = t('callFullscreen');
+        document.getElementById('btnExitCleanCall').textContent = t('callExit');
+        document.getElementById('btnOpenDrawerBottom').textContent = t('bottomNames');
+        document.getElementById('btnResetRace').textContent = t('btnResetRace');
+
+        // Modal Resultados
+        document.getElementById('btnCopyResults').textContent = t('btnCopyResults');
+        document.getElementById('btnPlayAgainModal').textContent = t('btnNewDraw');
+        document.getElementById('btnCloseResultsModal').textContent = t('btnCloseModal');
+
+        // Modal PRO
+        document.getElementById('proModalBadge').textContent = t('proBadge');
+        document.getElementById('proModalTitle').textContent = t('proTitle');
+        document.getElementById('lblBuyKiwifyWeb').textContent = t('btnBuyKiwify');
+        document.getElementById('lblBuyGooglePlay').textContent = t('btnBuyPlay');
+        document.getElementById('btnRestoreGooglePlay').textContent = t('btnRestorePlay');
+        document.getElementById('btnActivateProKey').textContent = t('btnActivateKey');
+
+        const featuresList = document.getElementById('proFeaturesList');
+        const featuresArr = t('proFeatures');
+        if (Array.isArray(featuresArr)) {
+          featuresList.innerHTML = featuresArr
+            .map(
+              (itemHtml) => `
+                <li class="flex items-center gap-2.5">
+                  <span class="text-emerald-400 font-bold">✔</span>
+                  <span>${itemHtml}</span>
+                </li>
+              `
+            )
+            .join('');
+        }
+
+        updateSoundControlsUI();
+        updateStoreMonetizationUI();
+        updateProStatusUI();
+        updateStageIndicatorUI();
+        updateLiveLeaderboardUI();
+        syncActionButtonsUI();
+      }
+
+      function setLanguage(newLang) {
+        if (newLang !== 'pt' && newLang !== 'en') return;
+        const prevLang = state.lang;
+        state.lang = newLang;
+        try {
+          localStorage.setItem(STORAGE_KEYS.LANG, newLang);
+        } catch (e) {}
+
+        // Se a lista de participantes ainda estiver com os 4 nomes genéricos intactos, traduz automaticamente!
+        const pInput = document.getElementById('participantsInput');
+        const prevDefaults = getGenericNames(prevLang).join('\n');
+        if (pInput && pInput.value.trim() === prevDefaults) {
+          pInput.value = getGenericNames(newLang).join('\n');
+          try {
+            localStorage.setItem(STORAGE_KEYS.PARTICIPANTS, pInput.value);
+          } catch (e) {}
+          if (state.gameState === 'IDLE') spawnMarbles();
+        }
+
+        // Traduz rótulos padrão de cestas caso não tenham sido personalizados
+        let basketsChanged = false;
+        state.basketConfigs.forEach((b, i) => {
+          const ptDef = `Cesta ${i + 1}`;
+          const enDef = `Basket ${i + 1}`;
+          if (b.label === ptDef || b.label === enDef) {
+            b.label = `${t('basketWord')} ${i + 1}`;
+            basketsChanged = true;
+          }
+        });
+        if (basketsChanged) {
+          saveBasketConfigs();
+          if (state.gameState === 'IDLE' && state.finishMode === 'baskets') buildWorld();
+        }
+
+        applyLanguageUI();
+      }
+
       function openProModal(reasonText) {
+        closeAudioPopover();
         const reasonEl = document.getElementById('proModalReason');
-        reasonEl.textContent =
-          reasonText || 'Libere todos os recursos avançados para sorteios ilimitados!';
+        reasonEl.textContent = reasonText || t('proDefaultReason');
         document.getElementById('proKeyFeedback').classList.add('hidden');
+        updateStoreMonetizationUI();
         const modal = document.getElementById('proModal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -2426,10 +3098,11 @@
       // Modo Apresentação Limpa para Call (Exclusivo PRO)
       function setCleanCallMode(enabled) {
         if (enabled && !state.isPro) {
-          openProModal('O Modo Apresentação Limpa para Calls (tela limpa sem menus e sem marca d’água) é exclusivo da versão PRO.');
+          openProModal(t('reasonCallMode'));
           return;
         }
         state.cleanCallMode = Boolean(enabled);
+        closeAudioPopover();
 
         const header = document.getElementById('appHeader');
         const sidebar = document.getElementById('configSidebar');
@@ -2443,7 +3116,7 @@
           callTopBar.classList.remove('hidden');
           callTopBar.classList.add('flex');
           btnOpenBottom.classList.add('hidden');
-          showToast('🎥 Modo Apresentação Limpa ativado (ESC para sair)');
+          showToast(t('toastCallOn'));
         } else {
           header.classList.remove('hidden');
           sidebar.classList.remove('lg:hidden');
@@ -2481,6 +3154,7 @@
         box.classList.remove('hidden');
 
         const stages = state.customTrackStages;
+        const stageNamesDict = (I18N[state.lang] || I18N.pt).stages;
         document.getElementById('customStagesCountBadge').textContent = `${stages.length} / ${MAX_CUSTOM_STAGES}`;
 
         const addBtn = document.getElementById('btnAddCustomStage');
@@ -2502,8 +3176,7 @@
             (isPreviewing
               ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200'
               : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800');
-          numBtn.textContent = `${idx + 1}º`;
-          numBtn.title = `Visualizar Estágio ${idx + 1}`;
+          numBtn.textContent = `#${idx + 1}`;
           numBtn.addEventListener('click', () => {
             if (state.gameState === 'IDLE') {
               state.previewStageIndex = idx;
@@ -2518,7 +3191,7 @@
           Object.values(STAGE_MODULES).forEach((m) => {
             const opt = document.createElement('option');
             opt.value = m.id;
-            opt.textContent = m.name;
+            opt.textContent = stageNamesDict[m.id] || m.name;
             if (m.id === modId) opt.selected = true;
             sel.appendChild(opt);
           });
@@ -2526,7 +3199,7 @@
           sel.addEventListener('change', () => {
             if (state.gameState === 'RACING') {
               sel.value = modId;
-              return showToast('Reinicie a corrida antes de editar os estágios.');
+              return showToast(t('toastResetBeforeEdit'));
             }
             state.customTrackStages[idx] = sel.value;
             saveCustomStages();
@@ -2546,10 +3219,9 @@
               ? 'bg-slate-900 hover:bg-rose-500/20 border-slate-700 hover:border-rose-500/40 text-slate-400 hover:text-rose-300'
               : 'bg-slate-900/40 border-slate-800 text-slate-600 cursor-not-allowed');
           delBtn.textContent = '✕';
-          delBtn.title = 'Remover estágio';
           delBtn.addEventListener('click', () => {
             if (!canDelete) return;
-            if (state.gameState === 'RACING') return showToast('Reinicie a corrida antes de editar os estágios.');
+            if (state.gameState === 'RACING') return showToast(t('toastResetBeforeEdit'));
             state.customTrackStages.splice(idx, 1);
             saveCustomStages();
             state.previewStageIndex = Math.min(state.previewStageIndex, state.customTrackStages.length - 1);
@@ -2593,7 +3265,7 @@
           const nameInput = document.createElement('input');
           nameInput.type = 'text';
           nameInput.value = cfg.label;
-          nameInput.placeholder = `Cesta ${idx + 1}`;
+          nameInput.placeholder = `${t('basketWord')} ${idx + 1}`;
           nameInput.className =
             'flex-1 min-w-0 h-8 rounded-lg bg-slate-900 border border-slate-700 focus:border-purple-400 focus:outline-none px-2.5 text-xs text-slate-100';
           nameInput.addEventListener('input', () => {
@@ -2604,7 +3276,6 @@
             }
           });
 
-          // Controle exato de vagas (- / input / +)
           const slotsWrap = document.createElement('div');
           slotsWrap.className = 'flex items-center bg-slate-900 border border-slate-700 rounded-lg h-8 shrink-0 overflow-hidden';
 
@@ -2618,7 +3289,6 @@
           slotsInput.min = '1';
           slotsInput.max = '99';
           slotsInput.value = String(Math.max(1, parseInt(cfg.slots, 10) || 1));
-          slotsInput.title = 'Número exato de vagas nesta cesta';
           slotsInput.className =
             'w-9 h-full bg-transparent text-center text-xs font-extrabold text-purple-300 focus:outline-none';
 
@@ -2658,7 +3328,7 @@
           delBtn.textContent = '✕';
           delBtn.addEventListener('click', () => {
             if (!canDelete) return;
-            if (state.gameState === 'RACING') return showToast('Reinicie antes de remover cestas.');
+            if (state.gameState === 'RACING') return showToast(t('toastResetBeforeEdit'));
             state.basketConfigs.splice(idx, 1);
             saveBasketConfigs();
             renderBasketConfigsUI();
@@ -2682,19 +3352,20 @@
         const cleanCallProBadge = document.getElementById('cleanCallProBadge');
 
         if (state.isPro) {
-          badge.textContent = 'PRO ATIVO 👑';
+          badge.textContent = t('planPro');
           badge.className =
-            'text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40';
-          headerBtnText.textContent = 'PRO Ativo';
+            'text-[9px] sm:text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 shrink-0';
+          headerBtnText.textContent = t('proActive');
           basketsProTag.classList.add('hidden');
           cleanCallProBadge.classList.add('hidden');
+          cleanCallProBadge.classList.remove('sm:inline-block');
         } else {
-          badge.textContent = 'FREE';
+          badge.textContent = t('planFree');
           badge.className =
-            'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
-          headerBtnText.textContent = 'Seja PRO';
+            'text-[9px] sm:text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 shrink-0';
+          headerBtnText.textContent = t('goPro');
           basketsProTag.classList.remove('hidden');
-          cleanCallProBadge.classList.remove('hidden');
+          cleanCallProBadge.classList.add('sm:inline-block');
 
           if (state.cleanCallMode) setCleanCallMode(false);
           if (THEMES[state.selectedThemeId]?.isPro) state.selectedThemeId = 'classic';
@@ -2733,9 +3404,12 @@
         if (!grid) return;
         grid.innerHTML = '';
 
+        const musicDict = (I18N[state.lang] || I18N.pt).music;
+
         Object.values(MUSIC_TRACKS).forEach((msc) => {
           const isSelected = state.selectedMusicId === msc.id;
           const locked = msc.isPro && !state.isPro;
+          const mText = musicDict[msc.id] || { name: msc.name, desc: msc.desc };
 
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -2743,14 +3417,14 @@
             'w-full text-left px-2.5 py-2 rounded-xl border transition flex items-center justify-between gap-2 ' +
             (isSelected
               ? 'bg-pink-500/15 border-pink-400 text-white'
-              : 'bg-slate-900/90 hover:bg-slate-800 border-slate-800 text-slate-300');
+              : 'bg-slate-950/80 hover:bg-slate-800 border-slate-800 text-slate-300');
 
           btn.innerHTML = `
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-sm shrink-0">${msc.icon}</span>
               <div class="min-w-0">
-                <div class="text-xs font-extrabold truncate">${msc.name}</div>
-                <div class="text-[10px] text-slate-400 truncate">${msc.desc}</div>
+                <div class="text-xs font-extrabold truncate">${mText.name}</div>
+                <div class="text-[10px] text-slate-400 truncate">${mText.desc}</div>
               </div>
             </div>
             ${
@@ -2758,13 +3432,13 @@
                 ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black shrink-0">PRO 👑</span>'
                 : msc.isPro
                 ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-200 font-bold shrink-0">PRO</span>'
-                : '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold shrink-0">GRÁTIS</span>'
+                : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold shrink-0">${t('freeBadge')}</span>`
             }
           `;
 
           btn.addEventListener('click', () => {
             if (locked) {
-              openProModal(`A música "${msc.name}" é exclusiva da versão PRO. Desbloqueie todas as trilhas sonoras e temas!`);
+              openProModal(t('reasonMusic', { name: mText.name }));
               return;
             }
             state.selectedMusicId = msc.id;
@@ -2790,10 +3464,13 @@
         const grid = document.getElementById('trackModelsGrid');
         grid.innerHTML = '';
 
+        const tracksDict = (I18N[state.lang] || I18N.pt).tracks;
+
         Object.values(TRACK_MODELS).forEach((trk) => {
           const isSelected = state.selectedTrackId === trk.id;
           const locked = trk.isPro && !state.isPro;
           const stagesLen = trk.id === 'custom' ? state.customTrackStages.length : trk.stages.length;
+          const tText = tracksDict[trk.id] || { name: trk.name, desc: trk.desc };
 
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -2806,30 +3483,30 @@
           btn.innerHTML = `
             <div class="min-w-0">
               <div class="text-xs font-extrabold flex items-center gap-1.5">
-                <span>${trk.name}</span>
+                <span class="truncate">${tText.name}</span>
                 ${
                   locked
-                    ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">PRO 👑</span>'
+                    ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black shrink-0">PRO 👑</span>'
                     : trk.isPro
-                    ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-bold">PRO</span>'
-                    : '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">GRÁTIS</span>'
+                    ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-bold shrink-0">PRO</span>'
+                    : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold shrink-0">${t('freeBadge')}</span>`
                 }
               </div>
-              <p class="text-[11px] text-slate-400 truncate mt-0.5">${trk.desc}</p>
+              <p class="text-[11px] text-slate-400 truncate mt-0.5">${tText.desc}</p>
             </div>
-            <span class="text-[11px] font-bold text-slate-400 shrink-0">${stagesLen} est.</span>
+            <span class="text-[11px] font-bold text-slate-400 shrink-0">${t('stagesShort', { n: stagesLen })}</span>
           `;
 
           btn.addEventListener('click', () => {
             if (locked) {
               const msg =
                 trk.id === 'custom'
-                  ? 'O Construtor de Trajeto Personalizado (conectando até 7 estágios) é exclusivo da versão PRO.'
-                  : `O modelo "${trk.name}" é exclusivo da versão PRO.`;
+                  ? t('reasonCustomTrack')
+                  : t('reasonTrack', { name: tText.name });
               openProModal(msg);
               return;
             }
-            if (state.gameState === 'RACING') return showToast('Reinicie a corrida antes de trocar a pista.');
+            if (state.gameState === 'RACING') return showToast(t('toastResetBeforeEdit'));
             state.selectedTrackId = trk.id;
             state.previewStageIndex = 0;
             try {
@@ -2843,7 +3520,7 @@
         });
 
         const activeLen = getActiveTrackStages().length;
-        document.getElementById('trackStagesLabel').textContent = `${activeLen} Estágios`;
+        document.getElementById('trackStagesLabel').textContent = t('stagesCount', { n: activeLen });
         renderCustomTrackBuilderUI();
       }
 
@@ -2851,9 +3528,12 @@
         const grid = document.getElementById('themesGrid');
         grid.innerHTML = '';
 
+        const themesDict = (I18N[state.lang] || I18N.pt).themes;
+
         Object.values(THEMES).forEach((thm) => {
           const isSelected = state.selectedThemeId === thm.id;
           const locked = thm.isPro && !state.isPro;
+          const thmName = themesDict[thm.id] || thm.name;
 
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -2872,12 +3552,12 @@
                   : '<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-bold">FREE</span>'
               }
             </div>
-            <div class="text-xs font-bold leading-tight mt-0.5">${thm.name}</div>
+            <div class="text-xs font-bold leading-tight mt-0.5">${thmName}</div>
           `;
 
           btn.addEventListener('click', () => {
             if (locked) {
-              openProModal(`O tema visual "${thm.name}" faz parte do pacote Marble Draw PRO.`);
+              openProModal(t('reasonTheme', { name: thmName }));
               return;
             }
             state.selectedThemeId = thm.id;
@@ -2896,7 +3576,6 @@
         const btnBaskets = document.getElementById('btnModeBaskets');
         const basketsBox = document.getElementById('customBasketsConfig');
 
-        // A configuração de Cestas e Vagas SÓ aparece quando PRO + modo 'baskets' estiverem ativos!
         if (state.finishMode === 'baskets' && state.isPro) {
           btnBaskets.className =
             'py-2.5 px-3 rounded-xl border border-purple-400 bg-purple-500/20 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition';
@@ -2919,11 +3598,14 @@
         const badge = document.getElementById('participantCountBadge');
 
         if (state.isPro) {
-          badge.textContent = `${lines.length} participantes (PRO)`;
+          badge.textContent = t('participantsProCount', { n: lines.length });
           badge.className =
             'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
         } else {
-          badge.textContent = `${Math.min(lines.length, FREE_MAX_PARTICIPANTS)} / ${FREE_MAX_PARTICIPANTS} (Free)`;
+          badge.textContent = t('participantsFreeCount', {
+            n: Math.min(lines.length, FREE_MAX_PARTICIPANTS),
+            max: FREE_MAX_PARTICIPANTS
+          });
           badge.className =
             lines.length > FREE_MAX_PARTICIPANTS
               ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300'
@@ -2937,7 +3619,10 @@
 
       function updateStageIndicatorUI() {
         const total = getActiveTrackStages().length;
-        document.getElementById('stageIndicatorText').textContent = `Estágio ${state.previewStageIndex + 1} / ${total}`;
+        document.getElementById('stageIndicatorText').textContent = t('stageIndicator', {
+          cur: state.previewStageIndex + 1,
+          tot: total
+        });
       }
 
       function escapeHtml(str) {
@@ -2958,10 +3643,10 @@
         const inBasketsMode = state.finishMode === 'baskets' && state.isPro;
 
         if (state.gameState === 'IDLE') {
-          statusTitle.textContent = `${total} na Largada`;
+          statusTitle.textContent = t('liveAtStart', { n: total });
           finishedCountEl.textContent = '';
         } else {
-          statusTitle.textContent = inBasketsMode ? 'Cestas Ao Vivo' : 'Pódio Ao Vivo';
+          statusTitle.textContent = inBasketsMode ? t('liveBaskets') : t('livePodium');
           finishedCountEl.textContent = `${done}/${total}`;
         }
 
@@ -2979,7 +3664,7 @@
             const tag = inBasketsMode && m.finishBasket ? ` <span class="text-purple-300">(${escapeHtml(m.finishBasket)})</span>` : '';
             return `
               <div class="flex items-center gap-1.5 truncate">
-                <span>${inBasketsMode ? `${idx + 1}º` : medals[idx] || `${idx + 1}º`}</span>
+                <span>${inBasketsMode ? `#${idx + 1}` : medals[idx] || `#${idx + 1}`}</span>
                 <span class="w-2 h-2 rounded-full shrink-0" style="background:${m.color}"></span>
                 <span class="font-bold text-slate-100 truncate">${escapeHtml(m.name)}${tag}</span>
               </div>
@@ -2996,7 +3681,7 @@
 
         if (state.gameState === 'IDLE') {
           btnStart.classList.remove('hidden');
-          btnStart.innerHTML = '<span>▶</span><span>INICIAR SORTEIO</span>';
+          btnStart.innerHTML = `<span>▶</span><span>${t('btnStartDraw')}</span>`;
           btnPause.classList.add('hidden');
           stageCtrl.classList.remove('hidden');
           stageCtrl.classList.add('flex');
@@ -3005,7 +3690,7 @@
         } else if (state.gameState === 'RACING') {
           btnStart.classList.add('hidden');
           btnPause.classList.remove('hidden');
-          btnPause.textContent = '⏸ Pausar';
+          btnPause.textContent = t('btnPause');
           stageCtrl.classList.add('hidden');
           stageCtrl.classList.remove('flex');
           camCtrl.classList.remove('hidden');
@@ -3013,10 +3698,10 @@
         } else if (state.gameState === 'PAUSED') {
           btnStart.classList.add('hidden');
           btnPause.classList.remove('hidden');
-          btnPause.textContent = '▶ Continuar';
+          btnPause.textContent = t('btnResume');
         } else if (state.gameState === 'FINISHED') {
           btnStart.classList.remove('hidden');
-          const label = state.finishMode === 'baskets' && state.isPro ? 'VER RESULTADO' : 'VER PÓDIO';
+          const label = state.finishMode === 'baskets' && state.isPro ? t('btnViewResults') : t('btnViewPodium');
           btnStart.innerHTML = `<span>🏆</span><span>${label}</span>`;
           btnPause.classList.add('hidden');
         }
@@ -3035,6 +3720,7 @@
       }
 
       function startRace() {
+        closeAudioPopover();
         if (state.gameState === 'FINISHED') {
           openResultsModal();
           return;
@@ -3043,14 +3729,12 @@
         const rawLines = getRawParticipantLines();
 
         if (!state.isPro && rawLines.length > FREE_MAX_PARTICIPANTS) {
-          openProModal(
-            `A versão Gratuita permite até ${FREE_MAX_PARTICIPANTS} participantes por corrida (você digitou ${rawLines.length}). Ative o PRO para participantes ilimitados ou remova alguns nomes!`
-          );
+          openProModal(t('reasonMaxFree', { max: FREE_MAX_PARTICIPANTS, n: rawLines.length }));
           return;
         }
 
         if (rawLines.length < 2) {
-          showToast('Adicione pelo menos 2 participantes para iniciar o sorteio!');
+          showToast(t('toastMinPlayers'));
           return;
         }
 
@@ -3077,11 +3761,10 @@
         const inBasketsMode = state.finishMode === 'baskets' && state.isPro;
 
         if (inBasketsMode) {
-          titleEl.textContent = 'Resultado das Cestas';
-          subEl.textContent = 'Distribuição oficial conforme limite exato de vagas';
+          titleEl.textContent = t('resBasketsTitle');
+          subEl.textContent = t('resBasketsSub');
           podiumBox.classList.add('hidden');
 
-          // Agrupa resultados por cesta respeitando as vagas configuradas (só aparece no modo Cestas PRO!)
           const groupedHtml = state.obstacles.baskets
             .map((bsk) => {
               const members = winners.filter((m) => m.finishBasket === bsk.label);
@@ -3093,13 +3776,13 @@
                           `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white"><span class="w-2 h-2 rounded-full" style="background:${m.color}"></span>${escapeHtml(m.name)}</span>`
                       )
                       .join(' ')
-                  : '<span class="text-[11px] text-slate-500 italic">Nenhum sorteado</span>';
+                  : `<span class="text-[11px] text-slate-500 italic">${t('resNoWinner')}</span>`;
 
               return `
                 <div class="p-3 rounded-xl bg-slate-950/90 border border-purple-500/30 space-y-1.5">
                   <div class="flex items-center justify-between text-xs">
                     <span class="font-extrabold text-purple-300">🧺 ${escapeHtml(bsk.label)}</span>
-                    <span class="text-[11px] font-bold text-slate-400">${members.length} / ${bsk.maxSlots} vaga(s)</span>
+                    <span class="text-[11px] font-bold text-slate-400">${members.length} / ${bsk.maxSlots} ${t('resSlotsUnit')}</span>
                   </div>
                   <div class="flex flex-wrap gap-1.5">${membersTags}</div>
                 </div>
@@ -3112,15 +3795,15 @@
             unassigned.length > 0
               ? `
                 <div class="p-2.5 rounded-xl bg-slate-950/50 border border-slate-800 text-[11px] text-slate-400">
-                  <strong>Fora das vagas (${unassigned.length}):</strong> ${unassigned.map((m) => escapeHtml(m.name)).join(', ')}
+                  <strong>${t('resUnassigned', { n: unassigned.length })}</strong> ${unassigned.map((m) => escapeHtml(m.name)).join(', ')}
                 </div>
               `
               : '';
 
           listBox.innerHTML = groupedHtml + unassignedHtml;
         } else {
-          titleEl.textContent = 'Pódio Oficial';
-          subEl.textContent = 'Classificação final da corrida';
+          titleEl.textContent = t('resPodiumTitle');
+          subEl.textContent = t('resPodiumSub');
           podiumBox.classList.remove('hidden');
 
           const first = winners[0];
@@ -3129,6 +3812,7 @@
 
           const renderPedestal = (m, place, heightClass, medal, bgBorder) => {
             if (!m) return '';
+            const ord = state.lang === 'en' ? `#${place}` : `${place}º`;
             return `
               <div class="flex-1 flex flex-col items-center max-w-[115px]">
                 <div class="w-8 h-8 rounded-full mb-1 border-2 border-white shadow-md flex items-center justify-center text-sm" style="background:${m.color}">
@@ -3136,7 +3820,7 @@
                 </div>
                 <div class="text-xs font-extrabold text-white truncate w-full text-center mb-1.5">${escapeHtml(m.name)}</div>
                 <div class="w-full ${heightClass} rounded-t-2xl border ${bgBorder} flex items-center justify-center font-black text-lg text-white">
-                  ${place}º
+                  ${ord}
                 </div>
               </div>
             `;
@@ -3150,10 +3834,11 @@
           listBox.innerHTML = winners
             .map((m, idx) => {
               const sec = (m.finishTimeMs / 1000).toFixed(2) + 's';
+              const ord = state.lang === 'en' ? `#${idx + 1}` : `${idx + 1}º`;
               return `
                 <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800/80 text-xs">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="font-black text-slate-400 w-6">${idx + 1}º</span>
+                    <span class="font-black text-slate-400 w-7">${ord}</span>
                     <span class="w-3 h-3 rounded-full shrink-0" style="background:${m.color}"></span>
                     <span class="font-bold text-white truncate">${escapeHtml(m.name)}</span>
                   </div>
@@ -3183,15 +3868,16 @@
         temp.select();
         try {
           document.execCommand('copy');
-          showToast(successMsg || 'Copiado para a área de transferência!');
+          showToast(successMsg || t('toastCopied'));
         } catch (e) {
-          showToast('Não foi possível copiar automaticamente.');
+          showToast('Copy error');
         }
         document.body.removeChild(temp);
       }
 
       function openMobileDrawer() {
         if (state.cleanCallMode) return;
+        closeAudioPopover();
         document.getElementById('configSidebar').classList.remove('-translate-x-full');
         document.getElementById('drawerBackdrop').classList.remove('hidden');
       }
@@ -3204,29 +3890,47 @@
       /* =========================================================================
        * 12. EVENTOS E INICIALIZAÇÃO
        * ========================================================================= */
-      function toggleSound() {
+      function toggleMasterSound() {
         state.soundEnabled = !state.soundEnabled;
-        const icon = state.soundEnabled ? '🔊' : '🔇';
-        document.getElementById('btnToggleSound').textContent = icon;
-        document.getElementById('btnCallSound').textContent = icon;
+        updateSoundControlsUI();
         if (!state.soundEnabled) {
           stopBackgroundMusic();
         } else if (state.gameState === 'RACING' && state.musicEnabled) {
           startBackgroundMusic(false);
         }
-        showToast(state.soundEnabled ? 'Som ativado' : 'Som silenciado');
+        showToast(state.soundEnabled ? t('toastSoundOn') : t('toastSoundOff'));
       }
 
       function bindUIEvents() {
+        // Bandeiras de Idioma (PT / EN)
+        document.getElementById('btnLangPT').addEventListener('click', () => setLanguage('pt'));
+        document.getElementById('btnLangEN').addEventListener('click', () => setLanguage('en'));
+
         document.getElementById('btnOpenMobileDrawer').addEventListener('click', openMobileDrawer);
         document.getElementById('btnOpenDrawerBottom').addEventListener('click', openMobileDrawer);
         document.getElementById('btnCloseMobileDrawer').addEventListener('click', closeMobileDrawer);
         document.getElementById('drawerBackdrop').addEventListener('click', closeMobileDrawer);
 
-        document.getElementById('btnToggleSound').addEventListener('click', toggleSound);
-        document.getElementById('btnCallSound').addEventListener('click', toggleSound);
+        // Botão de Volume no Topo -> Abre/Fecha Menu Flutuante de Áudio & Músicas
+        document.getElementById('btnToggleSound').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const pop = document.getElementById('audioPopoverMenu');
+          pop.classList.toggle('hidden');
+        });
 
-        // Controles de Música da Corrida
+        // Fecha o Popover de Áudio ao clicar fora dele
+        document.addEventListener('click', (e) => {
+          const wrapper = document.getElementById('audioMenuWrapper');
+          if (wrapper && !wrapper.contains(e.target)) {
+            closeAudioPopover();
+          }
+        });
+
+        // Botão de Mudo Geral Rápido dentro do Popover e no Modo Call
+        document.getElementById('btnMuteAllQuick').addEventListener('click', toggleMasterSound);
+        document.getElementById('btnCallSound').addEventListener('click', toggleMasterSound);
+
+        // Controles de Música da Corrida (dentro do Popover do canto superior direito)
         document.getElementById('btnToggleMusicOnly').addEventListener('click', () => {
           state.musicEnabled = !state.musicEnabled;
           try {
@@ -3235,18 +3939,18 @@
           updateMusicToggleUI();
           if (!state.musicEnabled) {
             stopBackgroundMusic();
-            showToast('Música de fundo desligada (efeitos mantidos)');
+            showToast(t('toastMusicOff'));
           } else {
             if (state.gameState === 'RACING' && state.soundEnabled) {
               startBackgroundMusic(false);
             }
-            showToast('Música de fundo ligada');
+            showToast(t('toastMusicOn'));
           }
         });
 
         document.getElementById('btnPreviewMusic').addEventListener('click', () => {
           if (state.gameState === 'RACING') {
-            return showToast('A música já está tocando na corrida!');
+            return showToast(t('toastMusicAlreadyPlaying'));
           }
           if (isMusicPreviewing) {
             stopBackgroundMusic();
@@ -3254,8 +3958,7 @@
           }
           if (!state.soundEnabled) {
             state.soundEnabled = true;
-            document.getElementById('btnToggleSound').textContent = '🔊';
-            document.getElementById('btnCallSound').textContent = '🔊';
+            updateSoundControlsUI();
           }
           if (!state.musicEnabled) {
             state.musicEnabled = true;
@@ -3279,8 +3982,9 @@
           }
         });
         window.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && state.cleanCallMode) {
-            setCleanCallMode(false);
+          if (e.key === 'Escape') {
+            closeAudioPopover();
+            if (state.cleanCallMode) setCleanCallMode(false);
           }
         });
 
@@ -3304,9 +4008,9 @@
         // Construtor de Trajeto Personalizado (Até 7 estágios no PRO)
         document.getElementById('btnAddCustomStage').addEventListener('click', () => {
           if (!state.isPro) return;
-          if (state.gameState === 'RACING') return showToast('Reinicie antes de adicionar estágios.');
+          if (state.gameState === 'RACING') return showToast(t('toastResetBeforeEdit'));
           if (state.customTrackStages.length >= MAX_CUSTOM_STAGES) {
-            return showToast(`Limite máximo de ${MAX_CUSTOM_STAGES} estágios atingido.`);
+            return showToast(t('toastMaxStages', { max: MAX_CUSTOM_STAGES }));
           }
           const modKeys = Object.keys(STAGE_MODULES);
           const nextMod = modKeys[state.customTrackStages.length % modKeys.length];
@@ -3320,7 +4024,7 @@
 
         document.getElementById('btnRandomCustomStages').addEventListener('click', () => {
           if (!state.isPro) return;
-          if (state.gameState === 'RACING') return showToast('Reinicie antes de sortear a pista.');
+          if (state.gameState === 'RACING') return showToast(t('toastResetBeforeEdit'));
           const modKeys = Object.keys(STAGE_MODULES);
           const len = state.customTrackStages.length;
           state.customTrackStages = Array.from({ length: len }, () => modKeys[Math.floor(Math.random() * modKeys.length)]);
@@ -3329,7 +4033,7 @@
           buildWorld();
           updateStageIndicatorUI();
           renderCustomTrackBuilderUI();
-          showToast('Sequência de estágios sorteada!');
+          showToast(t('toastStagesRandomized'));
         });
 
         // Navegação entre estágios na tela inicial (1 estágio por vez)
@@ -3410,22 +4114,22 @@
             localStorage.setItem(STORAGE_KEYS.PARTICIPANTS, participantsInput.value);
           } catch (e) {}
           if (state.gameState === 'IDLE') spawnMarbles();
-          showToast('Ordem embaralhada!');
+          showToast(t('toastShuffled'));
         });
 
         document.getElementById('btnResetGenericNames').addEventListener('click', () => {
-          participantsInput.value = DEFAULT_GENERIC_NAMES.join('\n');
+          participantsInput.value = getGenericNames(state.lang).join('\n');
           try {
             localStorage.setItem(STORAGE_KEYS.PARTICIPANTS, participantsInput.value);
           } catch (e) {}
           updateParticipantCounterUI();
           if (state.gameState === 'IDLE') spawnMarbles();
-          showToast('4 nomes genéricos restaurados!');
+          showToast(t('toastDefaultRestored'));
         });
 
         // Formato de Chegada: Pódio vs Cestas com Controle Exato de Vagas
         document.getElementById('btnModePodium').addEventListener('click', () => {
-          if (state.gameState === 'RACING') return showToast('Reinicie antes de mudar o formato.');
+          if (state.gameState === 'RACING') return showToast(t('toastResetBeforeEdit'));
           state.finishMode = 'podium';
           updateFinishModeUI();
           buildWorld();
@@ -3433,10 +4137,10 @@
 
         document.getElementById('btnModeBaskets').addEventListener('click', () => {
           if (!state.isPro) {
-            openProModal('Cestas Personalizadas com controle exato de vagas são exclusivas da versão PRO.');
+            openProModal(t('reasonBaskets'));
             return;
           }
-          if (state.gameState === 'RACING') return showToast('Reinicie antes de mudar o formato.');
+          if (state.gameState === 'RACING') return showToast(t('toastResetBeforeEdit'));
           state.finishMode = 'baskets';
           updateFinishModeUI();
           buildWorld();
@@ -3444,9 +4148,9 @@
 
         document.getElementById('btnAddBasketRow').addEventListener('click', () => {
           if (!state.isPro || state.basketConfigs.length >= 8) return;
-          if (state.gameState === 'RACING') return showToast('Reinicie antes de adicionar cestas.');
+          if (state.gameState === 'RACING') return showToast(t('toastResetBeforeEdit'));
           state.basketConfigs.push({
-            label: `Cesta ${state.basketConfigs.length + 1}`,
+            label: `${t('basketWord')} ${state.basketConfigs.length + 1}`,
             slots: 1
           });
           saveBasketConfigs();
@@ -3456,7 +4160,7 @@
 
         document.getElementById('btnAutoDistributeSlots').addEventListener('click', () => {
           if (!state.isPro) return;
-          if (state.gameState === 'RACING') return showToast('Reinicie antes de redistribuir vagas.');
+          if (state.gameState === 'RACING') return showToast(t('toastResetBeforeEdit'));
           const totalPeople = Math.max(state.basketConfigs.length, getCleanParticipantList().length);
           const count = state.basketConfigs.length;
           const base = Math.floor(totalPeople / count);
@@ -3468,7 +4172,7 @@
           saveBasketConfigs();
           renderBasketConfigsUI();
           if (state.gameState === 'IDLE' && state.finishMode === 'baskets') buildWorld();
-          showToast(`Vagas igualadas para ${totalPeople} participantes!`);
+          showToast(t('toastSlotsEqualized', { n: totalPeople }));
         });
 
         // Modal Resultados
@@ -3484,20 +4188,30 @@
               const members = state.finishedOrder.filter((m) => m.finishBasket === bsk.label).map((m) => m.name);
               return `🧺 ${bsk.label} (${members.length}/${bsk.maxSlots}): ${members.join(', ') || '-'}`;
             });
-            copyTextSafe('🏆 Resultado das Cestas — Marble Draw:\n' + lines.join('\n'), 'Resultado das cestas copiado!');
+            copyTextSafe(t('copyBasketsHeader') + '\n' + lines.join('\n'), t('toastCopied'));
           } else {
-            const lines = state.finishedOrder.map((m, idx) => `${idx + 1}º Lugar: ${m.name}`);
-            copyTextSafe('🏆 Pódio Marble Draw:\n' + lines.join('\n'), 'Pódio copiado!');
+            const lines = state.finishedOrder.map((m, idx) => {
+              const ord = state.lang === 'en' ? `#${idx + 1}` : `${idx + 1}º ${t('placeWord')}`;
+              return `${ord}: ${m.name}`;
+            });
+            copyTextSafe(t('copyPodiumHeader') + '\n' + lines.join('\n'), t('toastCopied'));
           }
         });
 
-        // Modal PRO & Ativação
+        // Modal PRO: Compra Google Play Billing (App) + Kiwify (Web) + Ativação de Chave
         document.getElementById('btnHeaderPro').addEventListener('click', () => {
-          if (state.isPro) showToast('Sua versão PRO já está ativa neste dispositivo! 👑');
+          if (state.isPro) showToast(t('toastProAlreadyActive'));
           else openProModal();
         });
         document.getElementById('btnFooterActivateKey').addEventListener('click', () => openProModal());
         document.getElementById('btnCloseProModal').addEventListener('click', closeProModal);
+
+        document.getElementById('btnBuyGooglePlay').addEventListener('click', () => {
+          buyWithGooglePlay();
+        });
+        document.getElementById('btnRestoreGooglePlay').addEventListener('click', () => {
+          checkPlayStorePurchases(false);
+        });
 
         document.getElementById('btnActivateProKey').addEventListener('click', () => {
           const keyVal = document.getElementById('proKeyInput').value;
@@ -3509,13 +4223,13 @@
             try {
               localStorage.setItem(STORAGE_KEYS.PRO_LICENSE, keyVal.trim().toUpperCase());
             } catch (e) {}
-            feedback.textContent = '✔ Chave válida! Versão PRO desbloqueada com sucesso!';
+            feedback.textContent = t('keyValidMsg');
             feedback.className = 'text-xs font-bold text-emerald-400';
             playFinishFanfare();
             updateProStatusUI();
             setTimeout(closeProModal, 900);
           } else {
-            feedback.textContent = '✕ Chave inválida. Verifique o código no formato MDPRO-XXXX-XXXX-XXXX.';
+            feedback.textContent = t('keyInvalidMsg');
             feedback.className = 'text-xs font-bold text-rose-400';
           }
         });
@@ -3564,13 +4278,13 @@
             }
           }
           document.getElementById('generatedKeysOutput').value = keys.join('\n');
-          showToast(`${qty} chave(s) PRO gerada(s) com sucesso!`);
+          showToast(`${qty} chave(s) PRO gerada(s)!`);
         });
 
         document.getElementById('btnCopyGeneratedKeys').addEventListener('click', () => {
           const val = document.getElementById('generatedKeysOutput').value;
           if (!val) return showToast('Gere as chaves primeiro.');
-          copyTextSafe(val, 'Lote de chaves PRO copiado!');
+          copyTextSafe(val, t('toastCopied'));
         });
 
         document.getElementById('btnToggleTestProAdmin').addEventListener('click', () => {
@@ -3578,11 +4292,12 @@
           if (!state.isPro) {
             try {
               localStorage.removeItem(STORAGE_KEYS.PRO_LICENSE);
+              localStorage.removeItem(STORAGE_KEYS.PLAY_PRO);
             } catch (e) {}
           }
           updateProStatusUI();
           resetToIdleStageOne();
-          showToast(state.isPro ? 'Modo PRO ativado para teste' : 'Voltou para modo FREE (com marca d’água)');
+          showToast(state.isPro ? 'PRO ON' : 'FREE ON');
         });
 
         window.addEventListener('resize', resizeCanvas);
@@ -3595,21 +4310,42 @@
       }
 
       function loadInitialState() {
+        // 1. Detecta ambiente Google Play Store (TWA) vs Web
+        state.playStoreMode = detectPlayStoreEnvironment();
+
+        // 2. Carrega Idioma salvo (ou detecta idioma do navegador)
+        try {
+          const savedLang = localStorage.getItem(STORAGE_KEYS.LANG);
+          if (savedLang === 'pt' || savedLang === 'en') {
+            state.lang = savedLang;
+          } else if (navigator.language && !navigator.language.toLowerCase().startsWith('pt')) {
+            state.lang = 'en';
+          }
+        } catch (e) {}
+
+        // 3. Verifica Licença PRO (Chave MDPRO ou Compra Google Play salva)
         try {
           const savedKey = localStorage.getItem(STORAGE_KEYS.PRO_LICENSE);
-          if (savedKey && validateProKey(savedKey)) {
+          const savedPlayToken = localStorage.getItem(STORAGE_KEYS.PLAY_PRO);
+          if ((savedKey && validateProKey(savedKey)) || savedPlayToken === computePlayStoreToken()) {
             state.isPro = true;
           }
         } catch (e) {}
 
+        // 4. Sincroniza automaticamente compras da Google Play caso esteja no App TWA
+        if (state.playStoreMode || typeof window.getDigitalGoodsService === 'function') {
+          checkPlayStorePurchases(true);
+        }
+
+        // 5. Carrega Participantes
         const participantsInput = document.getElementById('participantsInput');
-        let initialNamesText = DEFAULT_GENERIC_NAMES.join('\n');
+        let initialNamesText = getGenericNames(state.lang).join('\n');
         try {
           const savedNames = localStorage.getItem(STORAGE_KEYS.PARTICIPANTS);
           if (savedNames && savedNames.trim().length > 0) {
             const legacyFiveDefault = 'Participante 1\nParticipante 2\nParticipante 3\nParticipante 4\nParticipante 5';
             if (!state.isPro && savedNames.trim() === legacyFiveDefault) {
-              initialNamesText = DEFAULT_GENERIC_NAMES.join('\n');
+              initialNamesText = getGenericNames(state.lang).join('\n');
               localStorage.setItem(STORAGE_KEYS.PARTICIPANTS, initialNamesText);
             } else {
               initialNamesText = savedNames;
@@ -3618,6 +4354,7 @@
         } catch (e) {}
         participantsInput.value = initialNamesText;
 
+        // 6. Carrega Estágios Personalizados, Cestas, Tema e Música
         try {
           const savedCustomStages = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_STAGES) || 'null');
           if (Array.isArray(savedCustomStages) && savedCustomStages.length >= MIN_CUSTOM_STAGES) {
@@ -3630,9 +4367,15 @@
           const savedBaskets = JSON.parse(localStorage.getItem(STORAGE_KEYS.BASKET_CONFIGS) || 'null');
           if (Array.isArray(savedBaskets) && savedBaskets.length >= 2) {
             state.basketConfigs = savedBaskets.slice(0, 8).map((b, i) => ({
-              label: String(b.label || `Cesta ${i + 1}`),
+              label: String(b.label || `${t('basketWord')} ${i + 1}`),
               slots: Math.max(1, Math.min(99, parseInt(b.slots, 10) || 1))
             }));
+          } else {
+            state.basketConfigs = [
+              { label: `${t('basketWord')} 1`, slots: 2 },
+              { label: `${t('basketWord')} 2`, slots: 1 },
+              { label: `${t('basketWord')} 3`, slots: 1 }
+            ];
           }
         } catch (e) {}
 
@@ -3686,7 +4429,7 @@
         loadInitialState();
         bindUIEvents();
         resizeCanvas();
-        updateProStatusUI();
+        applyLanguageUI();
         resetToIdleStageOne();
         requestAnimationFrame(mainLoop);
       };
